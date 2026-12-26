@@ -3,74 +3,102 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#0f4c4c">
+  <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>Studio Di Nardo v2.0</title>
+  <title>DI NARDO — Gestionale v3.1</title>
   <style>
     :root {
-      --bg: #f1f5f6; --card: #ffffff; --teal: #0f4c4c; --teal-light: #e6f2f2;
-      --blue: #0077c8; --text: #1b2a2f; --muted: #607278; --border: #e1eaec;
-      --red: #c62828; --ok: #1b7e3c; --gold: #c99700;
+      --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
+      --petrolio: #0f4c4c; --petrolio-light: #e6f2f2;
+      --text: #1b2a2f; --muted: #68737a; --border: #e3e3de;
+      --red: #c62828; --ok: #1b7e3c; --blu: #1565c0;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; }
-    .app-shell { width: 100%; max-width: 520px; min-height: 100vh; padding-bottom: 88px; position: relative; }
+    .app-shell { width: 100%; max-width: 520px; min-height: 100vh; padding-bottom: 92px; position: relative; }
 
-    /* LOGIN SCREEN */
+    /* LOGIN */
     .login-wrap { padding: 28px 18px; display: flex; flex-direction: column; justify-content: center; min-height: 92vh; }
-    .login-card { background: var(--card); border-radius: 20px; padding: 24px 20px; box-shadow: 0 6px 24px rgba(15,76,76,0.08); }
-    .brand-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-    .logo-box { width: 44px; height: 44px; border-radius: 12px; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
-    .brand-title { font-size: 18px; font-weight: 800; color: var(--text); line-height: 1.1; }
-    .brand-sub { font-size: 12px; color: var(--muted); }
+    .login-card { background: var(--card); border-radius: 20px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.10); }
+    .login-band { background: var(--nero); color: #fff; padding: 18px 20px; border-bottom: 3px solid var(--oro); }
+    .login-band .brand-title { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+    .login-band .brand-sub { font-size: 12px; color: #cfcfcf; margin-top: 2px; }
+    .login-body { padding: 20px; }
     label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 4px; }
-    input, textarea, select { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 15px; background: #fafcfc; color: var(--text); }
+    input, textarea, select { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 15px; background: #fafafa; color: var(--text); }
     .btn { width: 100%; padding: 12px 14px; border-radius: 12px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 14px; }
-    .btn-teal { background: var(--teal); color: #fff; }
-    .btn-outline { background: transparent; border: 1px solid var(--teal); color: var(--teal); }
+    .btn-petrolio { background: var(--petrolio); color: #fff; }
+    .btn-nero { background: var(--nero); color: #fff; }
+    .btn-oro { background: var(--oro); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--petrolio); color: var(--petrolio); }
+    .btn-small { width: auto; padding: 8px 12px; margin-top: 8px; font-size: 13px; }
     .msg { font-size: 13px; margin-top: 10px; font-weight: 600; }
     .msg-err { color: var(--red); }
     .msg-ok { color: var(--ok); }
 
-    /* HEADER */
-    header { background: var(--card); padding: 12px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; }
-    .hdr-left { display: flex; align-items: center; gap: 10px; }
-    .hdr-badge { background: var(--teal-light); color: var(--teal); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+    /* HEADER NERO (come gestionale Muse) */
+    header { background: var(--nero); color: #fff; padding: 12px 16px; border-bottom: 3px solid var(--oro); position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; }
+    .hdr-title { font-weight: 800; font-size: 16px; letter-spacing: 1px; }
+    .hdr-sub { font-size: 11px; color: #cfcfcf; }
+    .hdr-user { font-size: 11px; color: #e8e8e8; text-align: right; }
 
-    /* HOME GRID (MUSE / LOVABLE STYLE) */
     main { padding: 14px; }
-    .sec-title { font-size: 12px; font-weight: 800; letter-spacing: 1px; color: var(--muted); margin: 14px 2px 8px; text-transform: uppercase; }
+    .sec-title { font-size: 12px; font-weight: 800; letter-spacing: 1px; color: var(--muted); margin: 16px 2px 8px; text-transform: uppercase; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .tile { background: var(--card); border-radius: 16px; padding: 14px 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.03); text-align: left; }
-    .tile:active { transform: scale(0.98); background: var(--teal-light); }
-    .tile-ico { font-size: 20px; color: var(--teal); }
+    .tile { background: var(--card); border-radius: 16px; padding: 14px 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.03); text-align: left; }
+    .tile:active { transform: scale(0.98); background: var(--petrolio-light); }
+    .tile-ico { font-size: 20px; }
     .tile-label { font-size: 13px; font-weight: 700; color: var(--text); }
+    .tile-count { font-size: 11px; color: var(--muted); font-weight: 600; }
 
-    /* CARDS & LISTS */
     .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
-    .card h3 { margin: 0 0 6px; font-size: 15px; color: var(--teal); }
-    .card p { margin: 4px 0; font-size: 13px; line-height: 1.4; }
-    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-right: 4px; }
-    .b-teal { background: var(--teal-light); color: var(--teal); }
-    .b-red { background: #fce8e6; color: var(--red); }
-    .b-ok { background: #e6f4ea; color: var(--ok); }
-    .b-gold { background: #fef3c7; color: #92400e; }
+    .card h3 { margin: 0 0 6px; font-size: 15px; color: var(--petrolio); }
+    .card p { margin: 4px 0; font-size: 13px; line-height: 1.45; }
+    .meta { font-size: 12px; color: var(--muted); }
+    .testo { white-space: pre-wrap; font-size: 13px; line-height: 1.5; margin-top: 8px; }
 
-    /* TABLES */
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin: 0 4px 4px 0; }
+    .b-teal { background: var(--petrolio-light); color: var(--petrolio); }
+    .b-giallo { background: #fef3c7; color: #92400e; }
+    .b-rosso { background: #fce8e6; color: var(--red); }
+    .b-blu { background: #e3f0fb; color: var(--blu); }
+    .b-ok { background: #e6f4ea; color: var(--ok); }
+    .b-grigio { background: #eeeeee; color: #555; }
+
+    /* Banner aggiornamento + pannello chiusura */
+    .update-banner { background: #fdf3d7; border: 1px solid var(--oro); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+    .update-banner h3 { margin: 0 0 4px; color: #7a5b00; font-size: 15px; }
+    .closure-panel { background: #fdecea; border: 1px solid var(--red); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+    .closure-panel h3 { margin: 0 0 4px; color: var(--red); font-size: 15px; }
+    .closure-panel p { margin: 3px 0; font-size: 13px; }
+
+    /* Filtri */
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .chip { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 99px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .chip.active { background: var(--petrolio); color: #fff; border-color: var(--petrolio); }
+    .filtri-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Breadcrumb protocolli */
+    .crumb { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 4px 0 12px; font-size: 13px; }
+    .crumb button { background: none; border: none; color: var(--petrolio); font-weight: 700; font-size: 13px; cursor: pointer; padding: 4px 2px; }
+    .crumb .sep { color: var(--muted); }
+    .crumb .here { color: var(--text); font-weight: 800; }
+    .btn-back { background: var(--card); border: 1px solid var(--border); border-radius: 99px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { color: var(--teal); background: #f7fafa; font-weight: 700; }
+    th { color: var(--petrolio); background: #f7fafa; font-weight: 700; }
 
-    /* FLOATING DETTA */
-    .fab-detta { position: fixed; right: 16px; bottom: 72px; z-index: 40; background: var(--teal); color: #fff; border: none; border-radius: 99px; padding: 12px 16px; font-weight: 700; font-size: 13px; box-shadow: 0 6px 16px rgba(15,76,76,0.35); display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    .fab-detta.listening { background: var(--red); }
-    .detta-panel { position: fixed; left: 50%; transform: translateX(-50%); bottom: 68px; width: calc(100% - 20px); max-width: 500px; background: #142224; color: #fff; border-radius: 16px; padding: 14px; z-index: 50; }
+    /* DETTA (come gestionale Muse: tondo petrolio; FERMA ASCOLTO rosso sempre visibile) */
+    .fab-detta { position: fixed; right: 16px; bottom: 84px; z-index: 40; width: 56px; height: 56px; border-radius: 50%; background: var(--petrolio); color: #fff; border: none; font-size: 22px; box-shadow: 0 6px 16px rgba(15,76,76,0.35); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .fab-detta.stop { width: auto; height: auto; border-radius: 99px; padding: 14px 18px; background: var(--red); font-size: 13px; font-weight: 800; box-shadow: 0 6px 16px rgba(198,40,40,0.4); }
+    .detta-panel { position: fixed; left: 50%; transform: translateX(-50%); bottom: 150px; width: calc(100% - 20px); max-width: 500px; max-height: 40vh; overflow-y: auto; background: #142224; color: #fff; border-radius: 16px; padding: 14px; z-index: 39; }
 
-    /* BOTTOM NAV */
-    nav { position: fixed; bottom: 0; width: 100%; max-width: 520px; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 10px; z-index: 30; }
-    nav button { background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
-    nav button.active { color: var(--teal); font-weight: 800; }
+    /* BARRA INFERIORE NERA (come gestionale Muse) */
+    nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; background: var(--nero); display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 30; }
+    nav button { background: none; border: none; color: #bdbdbd; font-size: 10px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+    nav button.active { color: var(--oro); font-weight: 800; }
     nav button .ico { font-size: 18px; }
     .hidden { display: none !important; }
   </style>
@@ -81,160 +109,277 @@
     <!-- ==================== LOGIN 2FA ==================== -->
     <div id="loginScreen" class="login-wrap">
       <div class="login-card">
-        <div class="brand-logo">
-          <div class="logo-box">🦷</div>
-          <div>
-            <div class="brand-title">Studio Di Nardo</div>
-            <div class="brand-sub">Accesso protetto 2FA · v2.0</div>
+        <div class="login-band">
+          <div class="brand-title">DI NARDO</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.1</div>
+        </div>
+        <div class="login-body">
+          <div id="step1">
+            <label>Email personale abilitata</label>
+            <input type="email" id="loginEmail" placeholder="es. nome@esempio.it">
+            <label>PIN personale</label>
+            <input type="password" id="loginPin" inputmode="numeric" placeholder="••••••">
+            <button class="btn btn-petrolio" onclick="request2FA()">Invia codice 2FA via email</button>
           </div>
+          <div id="step2" class="hidden">
+            <label>Codice a 6 cifre ricevuto via email</label>
+            <input type="text" id="loginOtp" inputmode="numeric" maxlength="6" placeholder="000000">
+            <button class="btn btn-petrolio" onclick="verify2FA()">Verifica ed Entra</button>
+            <button class="btn btn-outline" onclick="backToStep1()">Cambia email / PIN</button>
+          </div>
+          <div id="loginMsg" class="msg"></div>
         </div>
-
-        <div id="step1">
-          <label>Email personale abilitata</label>
-          <input type="email" id="loginEmail" placeholder="es. alessdinardo@gmail.com">
-          <label>PIN personale</label>
-          <input type="password" id="loginPin" inputmode="numeric" placeholder="••••">
-          <button class="btn btn-teal" onclick="request2FA()">Invia codice 2FA via email</button>
-        </div>
-
-        <div id="step2" class="hidden">
-          <label>Codice a 6 cifre ricevuto via email</label>
-          <input type="text" id="loginOtp" inputmode="numeric" maxlength="6" placeholder="000000">
-          <button class="btn btn-teal" onclick="verify2FA()">Verifica ed Entra</button>
-          <button class="btn btn-outline" onclick="backToStep1()">Cambia email / PIN</button>
-        </div>
-
-        <div id="loginMsg" class="msg"></div>
       </div>
     </div>
 
     <!-- ==================== APP AUTENTICATA ==================== -->
     <div id="appContent" class="hidden">
       <header>
-        <div class="hdr-left">
-          <div class="logo-box" style="width:34px;height:34px;font-size:16px;">🦷</div>
-          <div>
-            <div style="font-weight:800;font-size:14px;">Studio Di Nardo</div>
-            <div id="hdrUser" style="font-size:11px;color:var(--muted);"></div>
-          </div>
+        <div>
+          <div class="hdr-title">DI NARDO</div>
+          <div class="hdr-sub">Gestionale · v3.1</div>
         </div>
-        <button class="hdr-badge" onclick="logout()" style="border:none;cursor:pointer;">Esci</button>
+        <div class="hdr-user" id="hdrUser"></div>
       </header>
 
       <main>
-        <!-- HOME / MENU A CARD -->
-        <section id="view-home">
-          <div class="card" style="background:var(--teal);color:#fff;border:none;">
-            <div style="font-size:11px;opacity:0.85;font-weight:700;">DASHBOARD OGGI · v2.0</div>
-            <div style="font-size:16px;font-weight:800;margin-top:4px;">Riapertura Studio: 07/01/2027</div>
-            <div style="font-size:12px;opacity:0.9;margin-top:4px;" id="syncLabel">Sincronizzazione in corso...</div>
+        <!-- ========== OGGI ========== -->
+        <section id="view-oggi">
+          <div id="oggiUpdate"></div>
+
+          <div class="closure-panel">
+            <h3>🔴 Studio chiuso 24/12/2026 – 06/01/2027</h3>
+            <p><strong>Riapertura: 07/01/2027.</strong> In chiusura niente sale e niente turni normali.</p>
+            <p><strong>Reperibilità medica:</strong> Isabella Favorito 27–31/12/2026 · Alessandro Di Nardo 01–06/01/2027</p>
+            <p><strong>Reperibilità ASO:</strong> Enrica De Simone 28–29/12 · Alessia Bonacci 30–31/12 · Ilenia Di Nardo 04–05/01</p>
+            <p class="meta">Nessun reperibile 24–26/12/2026.</p>
           </div>
 
-          <div class="sec-title">STUDIO</div>
+          <div class="sec-title">Scorciatoie</div>
           <div class="grid-2">
-            <button class="tile" onclick="switchView('scadenze')"><span class="tile-ico">☑️</span><span class="tile-label">Scadenze e Checklist</span></button>
-            <button class="tile" onclick="switchView('protocolli')"><span class="tile-ico">📚</span><span class="tile-label">Protocolli / Archivio</span></button>
-            <button class="tile" onclick="switchView('turni')"><span class="tile-ico">📅</span><span class="tile-label">Turni &amp; Sale</span></button>
-            <button class="tile" onclick="alert('Collegato al foglio Riunioni / Calendario.')"><span class="tile-ico">🗓️</span><span class="tile-label">Calendario annuale</span></button>
+            <button class="tile" onclick="apriCartellaClinici(false)"><span class="tile-ico">🩺</span><span class="tile-label">Protocolli clinici 2027</span><span class="tile-count" id="countClinici">…</span></button>
+            <button class="tile" onclick="apriCartellaClinici(true)"><span class="tile-ico">💶</span><span class="tile-label">Listini consultabili</span><span class="tile-count" id="countListini">…</span></button>
           </div>
 
-          <div class="sec-title">LAVORO</div>
-          <div class="grid-2">
-            <button class="tile" onclick="switchView('triage')"><span class="tile-ico">🩺</span><span class="tile-label">Triage &amp; Richiami</span></button>
-            <button class="tile" onclick="switchView('triage')"><span class="tile-ico">📞</span><span class="tile-label">Registro chiamate</span></button>
-            <button class="tile" onclick="alert('Modulo Laboratori & Protesi pronto per il collegamento al foglio.')"><span class="tile-ico">🧪</span><span class="tile-label">Laboratori &amp; Protesi</span></button>
-            <button class="tile" onclick="alert('Modulo Magazzino & Ordini pronto per il collegamento al foglio.')"><span class="tile-ico">📦</span><span class="tile-label">Magazzino &amp; Ordini</span></button>
-          </div>
+          <div class="sec-title">Il mio turno di oggi</div>
+          <div id="oggiTurno"><div class="card"><p class="meta">Caricamento…</p></div></div>
 
-          <div class="sec-title">TEAM</div>
-          <div class="grid-2">
-            <button class="tile" onclick="switchView('audit')"><span class="tile-ico">🛡️</span><span class="tile-label">Accessi reali &amp; Firme</span></button>
-            <button class="tile" onclick="sendTestPush()"><span class="tile-ico">🔔</span><span class="tile-label">Test Notifica Push</span></button>
-          </div>
-        </section>
+          <div class="sec-title">I miei compiti (oggi e scaduti)</div>
+          <div id="oggiCompiti"><div class="card"><p class="meta">Caricamento…</p></div></div>
 
-        <!-- SCADENZIARIO -->
-        <section id="view-scadenze" class="hidden">
-          <div class="sec-title">SCADENZIARIO (Annuale / Mensile)</div>
-          <div id="scadenzeContainer">Caricamento...</div>
-        </section>
+          <div class="sec-title">Le mie scadenze</div>
+          <div id="oggiScadenze"><div class="card"><p class="meta">Caricamento…</p></div></div>
 
-        <!-- PROTOCOLLI -->
-        <section id="view-protocolli" class="hidden">
-          <div class="sec-title">PROTOCOLLI &amp; ARCHIVIO</div>
-          <input type="text" id="searchProto" placeholder="Cerca protocollo, codice o branca..." oninput="renderProtocolli()" style="margin-bottom:10px;">
-          <button id="btnAddProto" class="btn btn-teal hidden" style="margin:0 0 12px;" onclick="toggleAddProtoForm()">+ Aggiungi / Aggiorna Protocollo</button>
-
-          <div id="addProtoForm" class="card hidden">
-            <h3>Nuovo Protocollo (con firma)</h3>
-            <label>Codice</label><input id="pCod" placeholder="es. PR-2027">
-            <label>Titolo</label><input id="pTit" placeholder="Titolo protocollo">
-            <label>Branca</label><input id="pBra" placeholder="es. Chirurgia, ASO, Segreteria">
-            <label>Dettaglio / Passaggi</label><textarea id="pDet" rows="3" placeholder="Scrivi le fasi operative..."></textarea>
-            <button class="btn btn-teal" onclick="saveProtocollo()">Salva &amp; Firma Protocollo</button>
-          </div>
-
-          <div id="protocolliContainer">Caricamento...</div>
-        </section>
-
-        <!-- TURNI -->
-        <section id="view-turni" class="hidden">
-          <div class="sec-title">TURNI &amp; SALE (Live da Google Sheets)</div>
-          <div class="card table-wrap" id="turniContainer">Caricamento...</div>
-        </section>
-
-        <!-- TRIAGE -->
-        <section id="view-triage" class="hidden">
-          <div class="sec-title">TRIAGE &amp; REGISTRO CHIAMATE</div>
           <div class="card">
-            <h3>Nuova nota / chiamata (senza nomi completi)</h3>
+            <p class="meta" id="syncLabel">Sessione attiva</p>
+          </div>
+        </section>
+
+        <!-- ========== COMPITI ========== -->
+        <section id="view-compiti" class="hidden">
+          <div class="sec-title">Compiti</div>
+          <div class="filtri-row">
+            <div>
+              <label>Persona</label>
+              <select id="filtroPersona" onchange="loadCompiti()"></select>
+            </div>
+            <div>
+              <label>Stato</label>
+              <select id="filtroStato" onchange="loadCompiti()">
+                <option value="tutti">Tutti</option>
+                <option value="aperto">In corso</option>
+                <option value="scaduto">Scaduti</option>
+                <option value="completato">Completati</option>
+              </select>
+            </div>
+          </div>
+          <div class="chips">
+            <button class="chip" data-stato="tutti" onclick="setStatoChip('tutti')">Tutti</button>
+            <button class="chip" data-stato="aperto" onclick="setStatoChip('aperto')">🟡 In corso</button>
+            <button class="chip" data-stato="scaduto" onclick="setStatoChip('scaduto')">🔴 Scaduti</button>
+            <button class="chip" data-stato="completato" onclick="setStatoChip('completato')">🔵 Completati</button>
+          </div>
+          <button class="btn btn-petrolio" style="margin-top:0;" onclick="toggleFormCompito()">＋ Nuovo compito</button>
+          <div id="formCompito" class="card hidden" style="margin-top:10px;">
+            <h3>Nuovo compito (con firma)</h3>
+            <label>Titolo</label><input id="cTit" placeholder="Cosa va fatto">
+            <label>Dettaglio</label><textarea id="cDet" rows="2" placeholder="Dettagli utili…"></textarea>
+            <label>Assegnatario</label><select id="cAss"></select>
+            <label>Scadenza</label><input type="date" id="cScad">
+            <button class="btn btn-petrolio" onclick="creaCompito()">Crea compito</button>
+          </div>
+          <div id="compitiContainer" style="margin-top:12px;">Caricamento…</div>
+        </section>
+
+        <!-- ========== TURNI ========== -->
+        <section id="view-turni" class="hidden">
+          <div class="sec-title">Turni &amp; Sale (sola lettura)</div>
+          <div class="closure-panel">
+            <h3>🔴 Chiusura 24/12/2026 – 06/01/2027</h3>
+            <p>Solo reperibilità (vedi Oggi). Turni normali dalla riapertura del 07/01/2027.</p>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin:6px 0;">
+            <input type="checkbox" id="chkMieiTurni" style="width:auto;" onchange="renderTurni()"> Solo i miei turni
+          </label>
+          <input type="text" id="searchTurni" placeholder="Cerca nei turni (nome, sala, data)…" oninput="renderTurni()" style="margin-bottom:10px;">
+          <div class="card table-wrap" id="turniContainer">Caricamento…</div>
+        </section>
+
+        <!-- ========== CHIAMATE / TRIAGE ========== -->
+        <section id="view-chiamate" class="hidden">
+          <div class="sec-title">Chiamate &amp; Triage</div>
+          <div class="card">
+            <h3>Nuova nota / chiamata (pazienti solo iniziali)</h3>
             <label>Codice GSO + Iniziali paziente</label>
             <input id="trCod" placeholder="es. #4821 - M.R.">
             <label>Nota operativa</label>
-            <textarea id="trNota" rows="2" placeholder="Motivo della chiamata o azione richiesta..."></textarea>
-            <button class="btn btn-teal" onclick="firmaTriage()">Registra &amp; Firma</button>
+            <textarea id="trNota" rows="2" placeholder="Motivo della chiamata o azione richiesta…"></textarea>
+            <button class="btn btn-petrolio" onclick="firmaTriage()">Registra &amp; Firma</button>
+            <p class="meta">La nota va nel Registro Triage del database, firmata con il tuo nome. Non è l'audit di sicurezza.</p>
           </div>
         </section>
 
-        <!-- AUDIT / ACCESSI REALI -->
+        <!-- ========== PROTOCOLLI (cartelle stile Notion) ========== -->
+        <section id="view-protocolli" class="hidden">
+          <div class="sec-title">Protocolli</div>
+          <input type="text" id="searchProto" placeholder="Cerca in tutti i protocolli (titolo, codice, testo)…" oninput="onSearchProto()" style="margin-bottom:8px;">
+          <div class="chips">
+            <button class="chip" onclick="apriCartellaClinici(false)">🩺 Clinici 2027</button>
+            <button class="chip" onclick="apriCartellaClinici(true)">💶 Listini consultabili</button>
+            <button class="chip" onclick="vaiCartella('')">📚 Tutte le cartelle</button>
+          </div>
+          <button id="btnAddProto" class="btn btn-petrolio hidden" style="margin:0 0 10px;" onclick="openProtoForm('save')">＋ Aggiungi / Aggiorna Protocollo</button>
+          <button id="btnProponiProto" class="btn btn-outline hidden" style="margin:0 0 10px;" onclick="openProtoForm('proponi')">✎ Proponi modifica</button>
+
+          <div id="addProtoForm" class="card hidden">
+            <h3 id="protoFormTitle">Nuovo Protocollo (con firma)</h3>
+            <label>Titolo</label><input id="pTit" placeholder="Titolo protocollo">
+            <label>Branca / Cartella</label><input id="pBra" placeholder="es. Chirurgia, Segreteria, ASO">
+            <label>Percorso (opzionale)</label><input id="pPerc" placeholder="MANUALE / Cartella / Titolo">
+            <label>Dettaglio / Testo completo</label><textarea id="pDet" rows="4" placeholder="Fasi operative, materiali, tempi…"></textarea>
+            <label id="lblMotivo">Motivo (solo proposte)</label><input id="pMot" placeholder="Perché proponi questa modifica">
+            <button class="btn btn-petrolio" id="btnSaveProto" onclick="submitProtoForm()">Salva &amp; Firma Protocollo</button>
+          </div>
+
+          <div id="crumbBar" class="crumb"></div>
+          <div id="protocolliContainer">Caricamento…</div>
+        </section>
+
+        <!-- ========== DETTAGLIO PROTOCOLLO ========== -->
+        <section id="view-protocollo" class="hidden">
+          <button class="btn-back" onclick="tornaAProtocolli()">← Torna ai Protocolli</button>
+          <div id="protocolloDettaglio">Caricamento…</div>
+        </section>
+
+        <!-- ========== SCADENZIARIO ========== -->
+        <section id="view-scadenziario" class="hidden">
+          <div class="sec-title">Scadenziario</div>
+          <div class="chips">
+            <button class="chip" id="chipScadTutte" onclick="setScadFiltro(false)">Tutte</button>
+            <button class="chip" id="chipScadMie" onclick="setScadFiltro(true)">Solo le mie</button>
+          </div>
+          <div id="scadenzeContainer">Caricamento…</div>
+        </section>
+
+        <!-- ========== PROPOSTE (Enrica / titolari) ========== -->
+        <section id="view-proposte" class="hidden">
+          <div class="sec-title">Proposte protocolli</div>
+          <div class="card">
+            <h3>Nuova proposta firmata</h3>
+            <p class="meta">Il master Protocolli resta in sola lettura: la proposta la valuta e la applica solo Alessandro.</p>
+            <label>Titolo protocollo</label><input id="prTit" placeholder="Titolo del protocollo">
+            <label>Percorso (se lo conosci)</label><input id="prPerc" placeholder="MANUALE / …">
+            <label>Modifica proposta</label><textarea id="prDet" rows="3" placeholder="Cosa va corretto o aggiunto…"></textarea>
+            <label>Motivo</label><input id="prMot" placeholder="Perché serve la modifica">
+            <button class="btn btn-petrolio" onclick="inviaProposta()">Invia proposta firmata</button>
+          </div>
+          <div class="sec-title">Proposte inviate</div>
+          <div id="proposteContainer">Caricamento…</div>
+        </section>
+
+        <!-- ========== AUDIT (solo titolari) ========== -->
         <section id="view-audit" class="hidden">
-          <div class="sec-title">REGISTRO LOGIN &amp; FIRME (Solo Titolare)</div>
-          <div class="card table-wrap" id="auditContainer">Caricamento...</div>
+          <div class="sec-title">Registro accessi &amp; firme (solo titolari)</div>
+          <div class="card table-wrap" id="auditContainer">Caricamento…</div>
+        </section>
+
+        <!-- ========== ALTRO ========== -->
+        <section id="view-altro" class="hidden">
+          <div class="sec-title">Altro</div>
+          <div class="grid-2">
+            <button class="tile" onclick="switchView('protocolli')"><span class="tile-ico">📚</span><span class="tile-label">Protocolli</span></button>
+            <button class="tile" onclick="apriOrganigramma()"><span class="tile-ico">👥</span><span class="tile-label">Organigramma</span></button>
+            <button class="tile" onclick="switchView('scadenziario')"><span class="tile-ico">☑️</span><span class="tile-label">Scadenziario</span></button>
+            <button class="tile" id="tileProposte" onclick="switchView('proposte')"><span class="tile-ico">✎</span><span class="tile-label">Proposte protocolli</span></button>
+            <button class="tile" id="tileAudit" onclick="switchView('audit')"><span class="tile-ico">🛡️</span><span class="tile-label">Accessi &amp; Firme</span></button>
+            <button class="tile" id="tilePush" onclick="sendTestPush()"><span class="tile-ico">🔔</span><span class="tile-label">Test notifica push</span></button>
+          </div>
+
+          <div class="sec-title">Versione app</div>
+          <div class="card" id="versioniCard">
+            <p><strong>Installata:</strong> v3.1</p>
+            <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
+            <div id="altroUpdate"></div>
+          </div>
+
+          <div class="sec-title">Account</div>
+          <div class="grid-2">
+            <button class="tile" onclick="cambiaPin()"><span class="tile-ico">🔑</span><span class="tile-label">Cambia PIN</span></button>
+            <button class="tile" onclick="logout()"><span class="tile-ico">🚪</span><span class="tile-label">Esci</span></button>
+          </div>
         </section>
       </main>
 
       <!-- DETTA -->
       <div id="dettaPanel" class="detta-panel hidden">
-        <div style="font-size:11px;color:#ffd54f;font-weight:700;">ASCOLTO ATTIVO — DETTA</div>
-        <div id="dettaText" style="margin:6px 0;font-size:14px;">Parla ora per cercare un protocollo...</div>
-        <button class="btn" style="background:var(--red);color:#fff;margin-top:6px;" onclick="stopDetta()">FERMA ASCOLTO</button>
+        <div style="font-size:11px;color:#ffd54f;font-weight:700;">🎤 ASCOLTO ATTIVO — DETTA</div>
+        <div id="dettaText" style="margin:6px 0;font-size:14px;">Parla ora: cerco il protocollo per te…</div>
+        <div id="dettaNota" style="font-size:12px;color:#ffd54f;"></div>
       </div>
-      <button id="fabDetta" class="fab-detta" onclick="toggleDetta()">🎤 Detta</button>
+      <button id="fabDetta" class="fab-detta" onclick="toggleDetta()" title="Detta — ricerca vocale protocolli">🎤</button>
 
-      <!-- BOTTOM NAV -->
+      <!-- BARRA INFERIORE NERA: Oggi · Compiti · Turni · Chiamate · Altro -->
       <nav>
-        <button id="nav-home" class="active" onclick="switchView('home')"><span class="ico">🏠</span><span>Home</span></button>
-        <button id="nav-scadenze" onclick="switchView('scadenze')"><span class="ico">☑️</span><span>Scadenze</span></button>
+        <button id="nav-oggi" class="active" onclick="switchView('oggi')"><span class="ico">🏠</span><span>Oggi</span></button>
+        <button id="nav-compiti" onclick="switchView('compiti')"><span class="ico">☑️</span><span>Compiti</span></button>
         <button id="nav-turni" onclick="switchView('turni')"><span class="ico">📅</span><span>Turni</span></button>
-        <button id="nav-protocolli" onclick="switchView('protocolli')"><span class="ico">📚</span><span>Protocolli</span></button>
-        <button id="nav-triage" onclick="switchView('triage')"><span class="ico">📞</span><span>Triage</span></button>
+        <button id="nav-chiamate" onclick="switchView('chiamate')"><span class="ico">📞</span><span>Chiamate</span></button>
+        <button id="nav-altro" onclick="switchView('altro')"><span class="ico">⋯</span><span>Altro</span></button>
       </nav>
     </div>
   </div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
+    const VERSIONE_APP = 'v3.1';
+    const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
-    let allProtocolli = [];
-    let recognition = null, isListening = false;
+    let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
 
     async function apiPost(payload) {
+      // Il token di sessione viene allegato a ogni azione autenticata (v3).
+      if (sessionToken && payload.action !== 'request_2fa' && payload.action !== 'verify_2fa') {
+        payload.token = sessionToken;
+      }
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      return res.json();
+      const data = await res.json();
+      // Sessione assente/scaduta/revocata: torno alla schermata di login.
+      if (data && data.sessioneScaduta) {
+        sessionToken = null;
+        localStorage.removeItem(TOKEN_KEY);
+        currentUser = null;
+        document.getElementById('appContent').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+        backToStep1();
+        const msg = document.getElementById('loginMsg');
+        msg.className = 'msg msg-err';
+        msg.textContent = 'Sessione scaduta. Accedi di nuovo.';
+      }
+      return data;
     }
 
     // --- LOGIN 2FA ---
@@ -263,14 +408,9 @@
       try {
         const res = await apiPost({ action: 'verify_2fa', email, otp });
         if (res.ok) {
-          currentUser = res.user;
-          document.getElementById('loginScreen').classList.add('hidden');
-          document.getElementById('appContent').classList.remove('hidden');
-          document.getElementById('hdrUser').textContent = currentUser.nome + ' · ' + currentUser.ruolo + ' (L' + currentUser.livello + ')';
-          if (currentUser.livello >= 3 || currentUser.canEditProtocolli) {
-            document.getElementById('btnAddProto').classList.remove('hidden');
-          }
-          loadAllData();
+          sessionToken = res.token;
+          localStorage.setItem(TOKEN_KEY, sessionToken);
+          enterApp(res.user);
         } else {
           msg.className = 'msg msg-err'; msg.textContent = res.error;
         }
@@ -282,150 +422,760 @@
       document.getElementById('step1').classList.remove('hidden');
     }
 
-    function logout() {
+    // --- SESSIONE: ingresso app, ripristino e uscita ---
+    function enterApp(user) {
+      currentUser = user;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appContent').classList.remove('hidden');
+      document.getElementById('hdrUser').innerHTML =
+        esc(currentUser.nome) + '<br>' + esc(currentUser.ruolo) + ' · L' + currentUser.livello;
+      // Permessi interfaccia (il server riverifica comunque a ogni azione):
+      // modifica master protocolli SOLO Titolare-admin; proposte livello >= 2.
+      document.getElementById('btnAddProto').classList.toggle('hidden', !currentUser.isAdmin);
+      document.getElementById('btnProponiProto').classList.toggle('hidden', currentUser.isAdmin || currentUser.livello < 2);
+      document.getElementById('tileProposte').classList.toggle('hidden', currentUser.livello < 2);
+      document.getElementById('tileAudit').classList.toggle('hidden', currentUser.livello < 3);
+      document.getElementById('tilePush').classList.toggle('hidden', currentUser.livello < 2);
+      buildAssegnatarioOptions();
+      switchView('oggi');
+      loadProtocolliLight();
+      loadOggiCompiti();
+      loadScadenze();
+      loadTurni();
+      loadAppStatus();
+      // Refresh automatico leggero ogni 90 secondi (come la sync del gestionale Muse).
+      setInterval(() => {
+        if (currentUser && !document.hidden) { loadOggiCompiti(); loadScadenze(); loadAppStatus(); }
+      }, 90000);
+    }
+
+    // Al caricamento: se esiste un token, lo valido con 'me' e salto il login.
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (!sessionToken) return;
+      try {
+        const res = await apiPost({ action: 'me' });
+        if (res.ok && res.user) enterApp(res.user);
+      } catch (e) { /* resto sulla schermata di login */ }
+    });
+
+    async function logout() {
+      try { await apiPost({ action: 'logout' }); } catch (e) {}
+      sessionToken = null;
+      localStorage.removeItem(TOKEN_KEY);
       currentUser = null;
       location.reload();
     }
 
-    // --- NAVIGAZIONE ---
-    function switchView(v) {
-      ['home', 'scadenze', 'protocolli', 'turni', 'triage', 'audit'].forEach(id => {
-        document.getElementById('view-' + id).classList.toggle('hidden', id !== v);
-        const nav = document.getElementById('nav-' + id);
-        if (nav) nav.classList.toggle('active', id === v);
-      });
+    async function cambiaPin() {
+      const attuale = prompt('PIN attuale:');
+      if (attuale === null) return;
+      const nuovo = prompt('Nuovo PIN (almeno 6 cifre):');
+      if (nuovo === null) return;
+      const conferma = prompt('Ripeti il nuovo PIN:');
+      if (conferma === null) return;
+      if (nuovo !== conferma) { alert('I due PIN non coincidono.'); return; }
+      const res = await apiPost({ action: 'cambia_pin', pinAttuale: attuale, pinNuovo: nuovo });
+      alert(res.ok ? res.msg : res.error);
     }
 
-    // --- CARICAMENTO DATI ---
-    async function loadAllData() {
-      try {
-        const data = await apiPost({ action: 'load_all', email: currentUser.email });
-        if (!data.ok) { alert(data.error); return; }
-        document.getElementById('syncLabel').textContent = 'Sincronizzato live: ' + (data.status?.syncTime || '');
+    // --- NAVIGAZIONE (barra nera: Oggi · Compiti · Turni · Chiamate · Altro) ---
+    const NAVMAP = { oggi: 'oggi', compiti: 'compiti', turni: 'turni', chiamate: 'chiamate', altro: 'altro',
+                     protocolli: 'altro', protocollo: 'altro', scadenziario: 'altro', proposte: 'altro', audit: 'altro' };
+    function switchView(v) {
+      ['oggi', 'compiti', 'turni', 'chiamate', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit']
+        .forEach(id => document.getElementById('view-' + id).classList.toggle('hidden', id !== v));
+      const nav = NAVMAP[v];
+      ['oggi', 'compiti', 'turni', 'chiamate', 'altro'].forEach(id =>
+        document.getElementById('nav-' + id).classList.toggle('active', id === nav));
+      window.scrollTo(0, 0);
+      if (v === 'compiti') loadCompiti();
+      if (v === 'turni') loadTurni();
+      if (v === 'scadenziario') loadScadenze();
+      if (v === 'proposte') loadProposte();
+      if (v === 'audit') loadAudit();
+    }
 
-        allProtocolli = data.protocolli?.items || [];
-        renderProtocolli();
-        renderScadenze(data.scadenziario?.items || []);
-        renderTurni(data.turni || {});
-        renderAudit(data.audit || []);
-      } catch (e) {
-        document.getElementById('syncLabel').textContent = 'Errore sincronizzazione';
+    // --- VERSIONI / BANNER «AGGIORNA APP» (dal master Versioni, via backend) ---
+    let appStatus = null;
+    function confrontaVersioni(a, b) {
+      const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+      const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        const d = (pa[i] || 0) - (pb[i] || 0);
+        if (d !== 0) return d;
+      }
+      return 0;
+    }
+    async function loadAppStatus() {
+      try {
+        const data = await apiPost({ action: 'get_app_status' });
+        if (!data.ok) return;
+        appStatus = data;
+        renderUpdateBanners();
+        const vp = document.getElementById('versionePubblicata');
+        if (data.pubblicata) {
+          vp.innerHTML = '<strong>Pubblicata:</strong> ' + esc(data.pubblicata.versione) +
+            ' · ' + esc(data.pubblicata.aggiornatoIl) + '<br>' +
+            esc(data.pubblicata.changelog || '').slice(0, 300) + '<br>' + esc(data.pubblicata.firma || '');
+        } else {
+          vp.textContent = 'Nessuna versione pubblicata trovata nel master Versioni.';
+        }
+      } catch (e) {}
+    }
+    function aggiornamentoDisponibile() {
+      return !!(appStatus && appStatus.pubblicata &&
+        confrontaVersioni(appStatus.pubblicata.versione, VERSIONE_APP) > 0);
+    }
+    function renderUpdateBanners() {
+      let html = '';
+      if (aggiornamentoDisponibile()) {
+        html = '<div class="update-banner"><h3>⬆️ Aggiornamento disponibile ' + esc(appStatus.pubblicata.versione) + '</h3>' +
+          '<p>' + esc(appStatus.pubblicata.changelog || '') + '</p>' +
+          '<p class="meta">' + esc(appStatus.pubblicata.firma || '') + '</p>' +
+          '<button class="btn btn-oro" onclick="aggiornaApp()">Aggiorna app</button></div>';
+      }
+      document.getElementById('oggiUpdate').innerHTML = html;
+      document.getElementById('altroUpdate').innerHTML = html;
+    }
+    function aggiornaApp() {
+      const u = new URL(location.href);
+      u.searchParams.set('v', Date.now());
+      location.href = u.toString();
+    }
+
+    // ================= COMPITI =================
+    let compitiPersone = [];
+    function buildPersonaOptions() {
+      const sel = document.getElementById('filtroPersona');
+      const corrente = sel.value || 'tutti';
+      let html = '<option value="tutti">Tutto il team</option><option value="me">Solo miei</option>';
+      compitiPersone.forEach(p => { html += '<option value="' + esc(p) + '">' + esc(p) + '</option>'; });
+      sel.innerHTML = html;
+      sel.value = [...sel.options].some(o => o.value === corrente) ? corrente : 'tutti';
+    }
+    function buildAssegnatarioOptions() {
+      const sel = document.getElementById('cAss');
+      if (!currentUser) return;
+      if (currentUser.livello < 2) {
+        sel.innerHTML = '<option value="' + esc(currentUser.nome) + '">' + esc(currentUser.nome) + ' (tu)</option>';
+        sel.disabled = true;
+        return;
+      }
+      sel.disabled = false;
+      const nomi = new Set([currentUser.nome, ...compitiPersone]);
+      sel.innerHTML = [...nomi].map(p => '<option value="' + esc(p) + '">' + esc(p) + '</option>').join('');
+    }
+    function setStatoChip(s) {
+      document.getElementById('filtroStato').value = s;
+      loadCompiti();
+    }
+    function syncChips() {
+      const s = document.getElementById('filtroStato').value;
+      document.querySelectorAll('.chip[data-stato]').forEach(ch =>
+        ch.classList.toggle('active', ch.dataset.stato === s));
+    }
+    async function loadCompiti() {
+      syncChips();
+      const sel = document.getElementById('filtroPersona');
+      let persona = sel.value || 'tutti';
+      if (persona === 'me') persona = currentUser.nome;
+      const stato = document.getElementById('filtroStato').value;
+      const box = document.getElementById('compitiContainer');
+      try {
+        const data = await apiPost({ action: 'get_compiti', persona: persona === 'tutti' ? '' : persona, stato });
+        if (!data.ok) { box.innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore caricamento.') + '</p></div>'; return; }
+        if (data.persone && data.persone.length) {
+          compitiPersone = data.persone;
+          buildPersonaOptions();
+          buildAssegnatarioOptions();
+        }
+        renderCompiti(data.items || [], box);
+      } catch (e) { box.innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
+    }
+    function compitoCard(c, compatto) {
+      const badge = c.completato ? '<span class="badge b-blu">Completato</span>'
+        : c.scaduto ? '<span class="badge b-rosso">Scaduto</span>'
+        : '<span class="badge b-giallo">In corso</span>';
+      const canAct = currentUser.livello >= 2 || c.assegnatario === currentUser.nome;
+      let btn = '';
+      if (canAct && !c.completato) btn = '<button class="btn btn-petrolio btn-small" data-compito="' + esc(c.id) + '" data-azione="completa_compito">Segna completato</button>';
+      if (canAct && c.completato) btn = '<button class="btn btn-outline btn-small" data-compito="' + esc(c.id) + '" data-azione="riapri_compito">Riapri</button>';
+      return '<div class="card">' + badge +
+        '<h3>' + esc(c.titolo) + '</h3>' +
+        (c.dettaglio ? '<p>' + esc(c.dettaglio) + '</p>' : '') +
+        '<p class="meta">Assegnatario: <strong>' + esc(c.assegnatario) + '</strong> · Creato da: ' + esc(c.creatoDa) +
+        (c.scadenza ? ' · Scadenza: <strong>' + esc(formatData(c.scadenza)) + '</strong>' : ' · Senza scadenza') + '</p>' +
+        (c.completato && c.firma ? '<p class="meta">✍️ ' + esc(c.firma) + '</p>' : '') +
+        btn + '</div>';
+    }
+    function renderCompiti(items, box) {
+      if (!items.length) { box.innerHTML = '<div class="card"><p>Nessun compito con questi filtri.</p></div>'; return; }
+      box.innerHTML = items.map(c => compitoCard(c)).join('');
+      bindCompitiButtons(box);
+    }
+    function bindCompitiButtons(box) {
+      box.querySelectorAll('[data-compito]').forEach(b => b.addEventListener('click', async () => {
+        const res = await apiPost({ action: b.dataset.azione, id: b.dataset.compito });
+        alert(res.ok ? res.msg : res.error);
+        if (res.ok) { loadCompiti(); loadOggiCompiti(); }
+      }));
+    }
+    function toggleFormCompito() {
+      document.getElementById('formCompito').classList.toggle('hidden');
+    }
+    async function creaCompito() {
+      const payload = {
+        action: 'crea_compito',
+        titolo: document.getElementById('cTit').value.trim(),
+        dettaglio: document.getElementById('cDet').value.trim(),
+        assegnatario: document.getElementById('cAss').value,
+        scadenza: document.getElementById('cScad').value
+      };
+      if (!payload.titolo) { alert('Inserisci il titolo.'); return; }
+      const res = await apiPost(payload);
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) {
+        document.getElementById('cTit').value = '';
+        document.getElementById('cDet').value = '';
+        document.getElementById('formCompito').classList.add('hidden');
+        loadCompiti();
+        loadOggiCompiti();
       }
     }
-
-    function renderScadenze(items) {
-      const box = document.getElementById('scadenzeContainer');
-      if (!items.length) { box.innerHTML = '<div class="card"><p>Nessuna scadenza registrata.</p></div>'; return; }
-      box.innerHTML = items.map(s => `
-        <div class="card">
-          <span class="badge b-teal">${esc(s.frequenza)}</span>
-          <span class="badge ${s.stato === 'Completata' ? 'b-ok' : 'b-gold'}">${esc(s.stato)}</span>
-          <h3>${esc(s.titolo)}</h3>
-          <p><strong>Scadenza:</strong> ${esc(s.dataScadenza)} · <strong>Resp.:</strong> ${esc(s.responsabile)}</p>
-          ${s.ultimaFirma ? `<p style="color:var(--ok);font-size:12px;"><strong>Firmato da:</strong> ${esc(s.ultimaFirma)} (${esc(s.dataFirma)})</p>` : ''}
-          ${s.stato !== 'Completata' ? `<button class="btn btn-teal" style="margin-top:8px;" onclick="firmaScadenza('${esc(s.id)}')">Firma &amp; Completa</button>` : ''}
-        </div>
-      `).join('');
+    async function loadOggiCompiti() {
+      const box = document.getElementById('oggiCompiti');
+      try {
+        const data = await apiPost({ action: 'get_compiti', persona: currentUser.nome, stato: 'tutti' });
+        if (!data.ok) { box.innerHTML = '<div class="card"><p class="meta">Compiti non disponibili.</p></div>'; return; }
+        const aperti = (data.items || []).filter(c => !c.completato).slice(0, 6);
+        box.innerHTML = aperti.length ? aperti.map(c => compitoCard(c, true)).join('')
+          : '<div class="card"><p>🎉 Nessun compito aperto per te.</p></div>';
+        bindCompitiButtons(box);
+        document.getElementById('syncLabel').textContent =
+          'Sessione attiva · ' + currentUser.nome + ' · aggiornato ' +
+          new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {}
+    }
+    function formatData(s) {
+      const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? m[3] + '/' + m[2] + '/' + m[1] : s;
     }
 
-    async function firmaScadenza(id) {
-      const res = await apiPost({ action: 'firma_scadenza', email: currentUser.email, id });
-      alert(res.ok ? res.msg : res.error);
-      if (res.ok) loadAllData();
+    // ================= PROTOCOLLI: cartelle stile Notion =================
+    let protoItems = [];
+    let currentFolder = '';      // chiave cartella senza «MANUALE», es. '4.Protocolli Aso / Manuale Sale'
+    let flatMode = false;        // Listini consultabili: elenco piatto della cartella clinici
+    let flatFolder = '';
+    let protoSearching = false;
+    let currentProtocollo = null;
+    let protoFormMode = 'save';
+    let protoFormRef = '';
+
+    function segs(p) { return String(p || '').split(' / ').map(s => s.trim()).filter(Boolean); }
+    function pageKey(item) { return segs(item.percorso).slice(1).join(' / '); }
+    function parentKey(item) { return segs(item.percorso).slice(1, -1).join(' / '); }
+    function folderParentKey(fk) { const s = fk.split(' / '); return s.slice(0, -1).join(' / '); }
+    function folderName(fk) { const s = fk.split(' / '); return s[s.length - 1]; }
+    function allFolders() {
+      const set = {};
+      protoItems.forEach(it => {
+        let pk = parentKey(it);
+        while (pk) { set[pk] = true; pk = folderParentKey(pk); }
+      });
+      return Object.keys(set);
+    }
+    function countSubtree(fk) {
+      let n = protoItems.filter(it => {
+        const pk = parentKey(it);
+        return pk === fk || (fk && pk.startsWith(fk + ' / '));
+      }).length;
+      if (fk && protoItems.some(it => pageKey(it) === fk)) n += 1; // la pagina-cartella stessa
+      return n;
+    }
+    function cartellaCliniciKey() {
+      return allFolders().find(fk => folderName(fk).startsWith('7.Protocolli Clinici')) || '';
+    }
+
+    async function loadProtocolliLight() {
+      try {
+        const data = await apiPost({ action: 'get_protocolli', light: true, limit: 600 });
+        if (!data.ok) return;
+        protoItems = data.items || [];
+        const ck = cartellaCliniciKey();
+        if (ck) {
+          document.getElementById('countClinici').textContent = countSubtree(ck) + ' protocolli';
+          const listini = protoItems.filter(it => {
+            const pk = parentKey(it);
+            return (pk === ck || pk.startsWith(ck + ' / ')) && (it.stato || '').toLowerCase() === 'attivo';
+          }).length;
+          document.getElementById('countListini').textContent = listini + ' voci';
+        }
+        renderProtocolli();
+      } catch (e) {}
+    }
+
+    function badgeStato(p) {
+      const s = (p.stato || '').toLowerCase();
+      let h = '';
+      if (s.includes('non operativo') || s.includes('non usare')) h += '<span class="badge b-rosso">' + esc(p.stato) + '</span>';
+      else if (s.includes('complet')) h += '<span class="badge b-giallo">' + esc(p.stato) + '</span>';
+      else if (s === 'contenitore') h += '<span class="badge b-grigio">Cartella</span>';
+      else if (p.stato) h += '<span class="badge b-teal">' + esc(p.stato) + '</span>';
+      if (p.badge) h += '<span class="badge b-giallo">' + esc(p.badge) + '</span>';
+      if (p.fotoMancanti) h += '<span class="badge b-rosso">📷 Foto mancanti</span>';
+      else if (p.fotoN > 0) h += '<span class="badge b-ok">📷 ' + p.fotoN + ' foto</span>';
+      return h;
+    }
+    function protoCard(p, conPercorso, testo) {
+      return '<div class="card">' +
+        (p.codice ? '<span class="badge b-teal">' + esc(p.codice) + '</span>' : '') + badgeStato(p) +
+        '<h3>' + esc(p.titolo) + '</h3>' +
+        (conPercorso ? '<p class="meta">' + esc(p.percorso) + '</p>' : '') +
+        (testo ? '<p style="color:var(--muted);">' + esc(testo) + '</p>' : '') +
+        '<button class="btn btn-outline btn-small" data-proto="' + esc(p.id) + '">Apri protocollo</button></div>';
+    }
+    function bindProtoCards(box) {
+      box.querySelectorAll('[data-proto]').forEach(b =>
+        b.addEventListener('click', () => openProtocollo(b.dataset.proto)));
+    }
+
+    function renderCrumb() {
+      const bar = document.getElementById('crumbBar');
+      if (flatMode) {
+        bar.innerHTML = '<button onclick="vaiCartella(\'\')">MANUALE</button><span class="sep">›</span>' +
+          '<span class="here">Listini consultabili</span>';
+        return;
+      }
+      const parts = currentFolder ? currentFolder.split(' / ') : [];
+      window._crumbPaths = [''];
+      let acc = '', html = '<button onclick="vaiCartellaIdx(0)">MANUALE</button>';
+      parts.forEach((seg, i) => {
+        acc = acc ? acc + ' / ' + seg : seg;
+        window._crumbPaths.push(acc);
+        const last = i === parts.length - 1;
+        html += '<span class="sep">›</span>' + (last
+          ? '<span class="here">' + esc(seg) + '</span>'
+          : '<button onclick="vaiCartellaIdx(' + (i + 1) + ')">' + esc(seg) + '</button>');
+      });
+      bar.innerHTML = html;
+    }
+    function vaiCartellaIdx(i) { vaiCartella(window._crumbPaths[i]); }
+    function vaiCartella(fk) {
+      currentFolder = fk || '';
+      flatMode = false;
+      protoSearching = false;
+      document.getElementById('searchProto').value = '';
+      switchView('protocolli');
+      renderProtocolli();
+    }
+    function indietroCartella() { vaiCartella(folderParentKey(currentFolder)); }
+    function apriCartellaIdx(i) { vaiCartella(window._folderList[i]); }
+    function apriCartellaClinici(flat) {
+      const ck = cartellaCliniciKey();
+      if (!ck) { switchView('protocolli'); return; }
+      if (flat) {
+        flatMode = true; flatFolder = ck; protoSearching = false;
+        document.getElementById('searchProto').value = '';
+        switchView('protocolli');
+        renderProtocolli();
+      } else {
+        vaiCartella(ck);
+      }
+    }
+    function apriOrganigramma() {
+      const ok = allFolders().find(fk => folderName(fk).startsWith('1.Organigramma'));
+      if (ok) vaiCartella(ok); else switchView('protocolli');
     }
 
     function renderProtocolli() {
-      const q = (document.getElementById('searchProto').value || '').trim().toLowerCase();
+      if (protoSearching) return;
+      renderCrumb();
       const box = document.getElementById('protocolliContainer');
-      const filt = allProtocolli.filter(p => !q || (p.titolo + ' ' + p.codice + ' ' + p.branca).toLowerCase().includes(q));
-      if (!filt.length) { box.innerHTML = '<div class="card"><p>Nessun protocollo trovato.</p></div>'; return; }
-      box.innerHTML = filt.slice(0, 80).map(p => `
-        <div class="card">
-          ${p.codice ? `<span class="badge b-teal">${esc(p.codice)}</span>` : ''}
-          <span class="badge b-gold">${esc(p.branca)}</span>
-          <h3>${esc(p.titolo)}</h3>
-          ${p.responsabile ? `<p><strong>Resp.:</strong> ${esc(p.responsabile)}</p>` : ''}
-          ${p.dettaglio ? `<p style="color:var(--muted);">${esc(p.dettaglio).slice(0, 260)}</p>` : ''}
-        </div>
-      `).join('');
+      if (flatMode) {
+        const items = protoItems.filter(it => {
+          const pk = parentKey(it);
+          return pk === flatFolder || pk.startsWith(flatFolder + ' / ') || pageKey(it) === flatFolder;
+        }).slice().sort((a, b) => (a.titolo || '').localeCompare(b.titolo || ''));
+        box.innerHTML = items.length ? items.map(p => protoCard(p, true, p.anteprima)).join('')
+          : '<div class="card"><p>Nessun protocollo consultabile.</p></div>';
+        bindProtoCards(box);
+        return;
+      }
+      const folders = allFolders().filter(fk => folderParentKey(fk) === currentFolder).sort();
+      const folderPage = currentFolder ? protoItems.find(it => pageKey(it) === currentFolder) : null;
+      const direct = protoItems.filter(it => parentKey(it) === currentFolder && it !== folderPage);
+      let html = '';
+      if (currentFolder) html += '<button class="btn-back" onclick="indietroCartella()">← Indietro</button>';
+      if (folders.length) {
+        window._folderList = folders;
+        html += '<div class="grid-2">' + folders.map((fk, i) =>
+          '<button class="tile" onclick="apriCartellaIdx(' + i + ')"><span class="tile-ico">📁</span>' +
+          '<span class="tile-label">' + esc(folderName(fk)) + '</span>' +
+          '<span class="tile-count">' + countSubtree(fk) + ' protocolli</span></button>').join('') + '</div>';
+      }
+      if (folderPage) {
+        html += '<div class="card" style="border-color:var(--oro);"><span class="badge b-giallo">Pagina della cartella</span>' +
+          '<h3>' + esc(folderPage.titolo) + '</h3>' +
+          '<button class="btn btn-outline btn-small" data-proto="' + esc(folderPage.id) + '">Apri pagina</button></div>';
+      }
+      if (direct.length) html += direct.map(p => protoCard(p, false, p.anteprima)).join('');
+      if (!folders.length && !direct.length && !folderPage) {
+        html += '<div class="card"><p>Nessun protocollo in questa cartella.</p></div>';
+      }
+      box.innerHTML = html;
+      bindProtoCards(box);
     }
 
-    function toggleAddProtoForm() {
-      document.getElementById('addProtoForm').classList.toggle('hidden');
+    let searchTimer = null;
+    function onSearchProto() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(async () => {
+        const q = document.getElementById('searchProto').value.trim();
+        const box = document.getElementById('protocolliContainer');
+        if (!q) { protoSearching = false; renderProtocolli(); return; }
+        protoSearching = true;
+        document.getElementById('crumbBar').innerHTML =
+          '<span class="here">Risultati per: ' + esc(q) + '</span>';
+        box.innerHTML = '<div class="card"><p class="meta">Ricerca nel master in corso…</p></div>';
+        try {
+          const data = await apiPost({ action: 'get_protocolli', q, limit: 80 });
+          if (!data.ok) { box.innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore ricerca.') + '</p></div>'; return; }
+          const items = data.items || [];
+          box.innerHTML = items.length ? items.map(p => protoCard(p, true, p.snippet || p.anteprima)).join('')
+            : '<div class="card"><p>Nessun protocollo trovato per questa ricerca.</p></div>';
+          bindProtoCards(box);
+        } catch (e) { box.innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
+      }, 450);
     }
 
-    async function saveProtocollo() {
+    async function openProtocollo(id) {
+      switchView('protocollo');
+      const box = document.getElementById('protocolloDettaglio');
+      box.innerHTML = '<div class="card"><p class="meta">Caricamento…</p></div>';
+      try {
+        const data = await apiPost({ action: 'get_protocolli', id });
+        if (!data.ok || !data.item) {
+          box.innerHTML = '<div class="card"><p>' + esc((data && data.error) || 'Protocollo non trovato.') + '</p></div>';
+          return;
+        }
+        const p = data.item;
+        currentProtocollo = p;
+        let azioni = '';
+        if (currentUser.isAdmin) azioni = '<button class="btn btn-petrolio" onclick="openProtoForm(\'save\', true)">Modifica protocollo</button>';
+        else if (currentUser.livello >= 2) azioni = '<button class="btn btn-outline" onclick="openProtoForm(\'proponi\', true)">✎ Proponi modifica</button>';
+        box.innerHTML = '<div class="card">' +
+          (p.codice ? '<span class="badge b-teal">' + esc(p.codice) + '</span>' : '') + badgeStato(p) +
+          '<h3>' + esc(p.titolo) + '</h3>' +
+          '<p class="meta">' + esc(p.percorso) + '</p>' +
+          '<div class="testo">' + esc(p.testo || 'Testo non presente nel master.') + '</div>' +
+          '<p class="meta" style="margin-top:10px;">Categoria: ' + esc(p.categoria) +
+          (p.approvatoDa ? ' · Approvato: ' + esc(p.approvatoDa) : '') +
+          (p.versione ? ' · Versione: ' + esc(p.versione) : '') +
+          (p.prossimaRevisione ? ' · Prossima revisione: ' + esc(p.prossimaRevisione) : '') +
+          (p.fotoStato ? ' · Foto: ' + esc(p.fotoStato) : '') + '</p>' +
+          (p.archivioDrive ? '<a class="btn btn-outline btn-small" style="display:inline-block;text-decoration:none;" target="_blank" rel="noopener" href="' + esc(p.archivioDrive) + '">📷 Apri cartella foto su Drive</a> ' : '') +
+          (p.notionUrl ? '<a class="btn btn-outline btn-small" style="display:inline-block;text-decoration:none;" target="_blank" rel="noopener" href="' + esc(p.notionUrl) + '">Pagina Notion</a>' : '') +
+          azioni + '</div>';
+      } catch (e) { box.innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
+    }
+    function tornaAProtocolli() {
+      protoSearching = false;
+      document.getElementById('searchProto').value = '';
+      switchView('protocolli');
+      renderProtocolli();
+    }
+
+    function openProtoForm(mode, daDettaglio) {
+      protoFormMode = mode;
+      const p = daDettaglio ? currentProtocollo : null;
+      protoFormRef = p ? p.id : '';
+      document.getElementById('protoFormTitle').textContent =
+        mode === 'save' ? 'Protocollo (con firma del Titolare)' : 'Proponi modifica / nuovo protocollo';
+      document.getElementById('btnSaveProto').textContent =
+        mode === 'save' ? 'Salva & Firma Protocollo' : 'Invia proposta al Titolare';
+      document.getElementById('pTit').value = p ? p.titolo : '';
+      document.getElementById('pBra').value = p ? p.categoria : '';
+      document.getElementById('pPerc').value = p ? p.percorso : '';
+      document.getElementById('pDet').value = (p && mode === 'save') ? (p.testo || '') : '';
+      document.getElementById('pMot').value = '';
+      document.getElementById('lblMotivo').classList.toggle('hidden', mode === 'save');
+      document.getElementById('pMot').classList.toggle('hidden', mode === 'save');
+      switchView('protocolli');
+      document.getElementById('addProtoForm').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+    async function submitProtoForm() {
       const payload = {
-        action: 'save_protocollo', email: currentUser.email,
-        codice: document.getElementById('pCod').value,
+        action: protoFormMode === 'save' ? 'save_protocollo' : 'proponi_protocollo',
         titolo: document.getElementById('pTit').value,
         branca: document.getElementById('pBra').value,
-        dettaglio: document.getElementById('pDet').value
+        percorso: document.getElementById('pPerc').value,
+        dettaglio: document.getElementById('pDet').value,
+        motivo: document.getElementById('pMot').value,
+        protocolloId: protoFormRef
       };
       const res = await apiPost(payload);
       alert(res.ok ? res.msg : res.error);
-      if (res.ok) { toggleAddProtoForm(); loadAllData(); }
+      if (res.ok) {
+        document.getElementById('addProtoForm').classList.add('hidden');
+        if (protoFormMode === 'save') loadProtocolliLight();
+      }
     }
 
-    function renderTurni(tr) {
+    // ================= TURNI =================
+    let turniData = null;
+    async function loadTurni() {
+      if (turniData) { renderTurni(); renderOggiTurno(); return; }
+      try {
+        const data = await apiPost({ action: 'get_turni' });
+        if (data.ok) { turniData = data; renderTurni(); renderOggiTurno(); }
+      } catch (e) {}
+    }
+    function rigaTurnoTesto(r) { return (r || []).join(' ').toLowerCase(); }
+    function mieiTurniFilter(r) {
+      const t = rigaTurnoTesto(r);
+      const parti = currentUser.nome.toLowerCase().split(' ');
+      return parti.some(w => w.length > 2 && t.includes(w));
+    }
+    function renderTurni() {
       const box = document.getElementById('turniContainer');
-      if (!tr.ok || !tr.headers) { box.innerHTML = '<p>Nessun turno trovato.</p>'; return; }
-      box.innerHTML = '<table><thead><tr>' + tr.headers.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
-        (tr.rows || []).slice(0, 60).map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') +
+      if (!turniData || !turniData.headers) { box.innerHTML = '<p>Nessun turno trovato.</p>'; return; }
+      const soloMiei = document.getElementById('chkMieiTurni').checked;
+      const q = (document.getElementById('searchTurni').value || '').trim().toLowerCase();
+      let rows = turniData.rows || [];
+      if (soloMiei) rows = rows.filter(mieiTurniFilter);
+      if (q) rows = rows.filter(r => rigaTurnoTesto(r).includes(q));
+      const tot = rows.length;
+      box.innerHTML = '<p class="meta" style="margin:0 0 6px;">' + tot + ' righe' + (tot > 120 ? ' (mostrate 120)' : '') + '</p>' +
+        '<table><thead><tr>' + turniData.headers.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+        rows.slice(0, 120).map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') +
         '</tbody></table>';
     }
+    function renderOggiTurno() {
+      const box = document.getElementById('oggiTurno');
+      if (!turniData) { box.innerHTML = '<div class="card"><p class="meta">Turni non disponibili.</p></div>'; return; }
+      const oggi = new Date();
+      const iso = oggi.getFullYear() + '-' + String(oggi.getMonth() + 1).padStart(2, '0') + '-' + String(oggi.getDate()).padStart(2, '0');
+      const ita = String(oggi.getDate()).padStart(2, '0') + '/' + String(oggi.getMonth() + 1).padStart(2, '0') + '/' + oggi.getFullYear();
+      const righe = (turniData.rows || []).filter(r => {
+        const t = (r || []).join(' ');
+        return (t.includes(iso) || t.includes(ita)) && mieiTurniFilter(r);
+      }).slice(0, 3);
+      box.innerHTML = righe.length
+        ? righe.map(r => '<div class="card"><p>' + esc(r.filter(Boolean).join(' · ').slice(0, 180)) + '</p></div>').join('')
+        : '<div class="card"><p class="meta">Nessun turno a tuo nome per oggi (studio chiuso o dato da confermare).</p></div>';
+    }
 
-    function renderAudit(rows) {
+    // ================= SCADENZIARIO =================
+    let scadenzeData = [];
+    let scadSoloMie = false;
+    function setScadFiltro(mie) {
+      scadSoloMie = mie;
+      document.getElementById('chipScadTutte').classList.toggle('active', !mie);
+      document.getElementById('chipScadMie').classList.toggle('active', mie);
+      renderScadenze();
+    }
+    function scadDiMe(s) {
+      const resp = (s.responsabile || '').toLowerCase();
+      if (!resp) return false;
+      return resp.includes(currentUser.nome.toLowerCase()) ||
+        resp.includes((currentUser.ruolo || '').toLowerCase());
+    }
+    async function loadScadenze() {
+      try {
+        const data = await apiPost({ action: 'get_scadenziario' });
+        if (data.ok) { scadenzeData = data.items || []; renderScadenze(); renderOggiScadenze(); }
+      } catch (e) {}
+    }
+    function scadenzaCard(s) {
+      return '<div class="card">' +
+        '<span class="badge b-teal">' + esc(s.frequenza) + '</span>' +
+        '<span class="badge ' + (s.stato === 'Completata' ? 'b-ok' : 'b-giallo') + '">' + esc(s.stato) + '</span>' +
+        '<h3>' + esc(s.titolo) + '</h3>' +
+        '<p><strong>Scadenza:</strong> ' + esc(s.dataScadenza) + ' · <strong>Resp.:</strong> ' + esc(s.responsabile) + '</p>' +
+        (s.ultimaFirma ? '<p style="color:var(--ok);font-size:12px;"><strong>Firmato da:</strong> ' + esc(s.ultimaFirma) + ' (' + esc(s.dataFirma) + ')</p>' : '') +
+        (s.stato !== 'Completata' ? '<button class="btn btn-petrolio btn-small" data-firma="' + esc(s.id) + '">Firma &amp; Completa</button>' : '') +
+        '</div>';
+    }
+    function bindFirme(box) {
+      box.querySelectorAll('[data-firma]').forEach(b =>
+        b.addEventListener('click', () => firmaScadenza(b.dataset.firma)));
+    }
+    function renderScadenze() {
+      const box = document.getElementById('scadenzeContainer');
+      const items = scadSoloMie ? scadenzeData.filter(scadDiMe) : scadenzeData;
+      box.innerHTML = items.length ? items.map(scadenzaCard).join('')
+        : '<div class="card"><p>Nessuna scadenza registrata.</p></div>';
+      bindFirme(box);
+    }
+    function renderOggiScadenze() {
+      const box = document.getElementById('oggiScadenze');
+      const items = scadenzeData.filter(s => s.stato !== 'Completata' && scadDiMe(s)).slice(0, 5);
+      box.innerHTML = items.length ? items.map(scadenzaCard).join('')
+        : '<div class="card"><p class="meta">Nessuna scadenza aperta a tuo nome.</p></div>';
+      bindFirme(box);
+    }
+    async function firmaScadenza(id) {
+      const res = await apiPost({ action: 'firma_scadenza', id });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) loadScadenze(); // ricarico SOLO lo scadenziario
+    }
+
+    // ================= PROPOSTE =================
+    async function loadProposte() {
+      const box = document.getElementById('proposteContainer');
+      try {
+        const data = await apiPost({ action: 'get_proposte' });
+        if (!data.ok) { box.innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore.') + '</p></div>'; return; }
+        const items = data.items || [];
+        box.innerHTML = items.length ? items.map(p =>
+          '<div class="card"><span class="badge b-giallo">In attesa di valutazione</span>' +
+          '<h3>' + esc(p.titolo || '(senza titolo)') + '</h3>' +
+          (p.percorso ? '<p class="meta">' + esc(p.percorso) + '</p>' : '') +
+          (p.modifica ? '<p>' + esc(p.modifica) + '</p>' : '') +
+          (p.motivo ? '<p class="meta">Motivo: ' + esc(p.motivo) + '</p>' : '') +
+          '<p class="meta">Proposta da ' + esc(p.propostoDa) + ' · ' + esc(p.creatoIl) + '</p></div>').join('')
+          : '<div class="card"><p>Nessuna proposta inviata.</p></div>';
+      } catch (e) { box.innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
+    }
+    async function inviaProposta() {
+      const payload = {
+        action: 'proponi_protocollo',
+        titolo: document.getElementById('prTit').value.trim(),
+        percorso: document.getElementById('prPerc').value.trim(),
+        dettaglio: document.getElementById('prDet').value.trim(),
+        motivo: document.getElementById('prMot').value.trim()
+      };
+      if (!payload.titolo || !payload.dettaglio) { alert('Inserisci titolo e modifica proposta.'); return; }
+      const res = await apiPost(payload);
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) {
+        document.getElementById('prTit').value = '';
+        document.getElementById('prPerc').value = '';
+        document.getElementById('prDet').value = '';
+        document.getElementById('prMot').value = '';
+        loadProposte();
+      }
+    }
+
+    // ================= AUDIT / TRIAGE / PUSH =================
+    async function loadAudit() {
       const box = document.getElementById('auditContainer');
-      if (currentUser.livello < 3) { box.innerHTML = '<p>Sezione riservata al Titolare (Livello 3).</p>'; return; }
-      if (!rows.length) { box.innerHTML = '<p>Nessun evento registrato.</p>'; return; }
-      box.innerHTML = '<table><thead><tr><th>Data/Ora</th><th>Utente</th><th>Azione</th><th>Dettaglio</th><th>Esito</th></tr></thead><tbody>' +
-        rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[3]) + '</td><td>' + esc(r[5]) + '</td><td>' + esc(r[6]) + '</td></tr>').join('') +
-        '</tbody></table>';
+      if (currentUser.livello < 3) { box.innerHTML = '<p>Sezione riservata ai Titolari (Livello 3).</p>'; return; }
+      try {
+        const data = await apiPost({ action: 'get_audit' });
+        if (!data.ok) { box.innerHTML = '<p>' + esc(data.error || 'Errore.') + '</p>'; return; }
+        const rows = data.audit || [];
+        if (!rows.length) { box.innerHTML = '<p>Nessun evento registrato.</p>'; return; }
+        box.innerHTML = '<table><thead><tr><th>Data/Ora</th><th>Utente</th><th>Azione</th><th>Dettaglio</th><th>Esito</th></tr></thead><tbody>' +
+          rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[3]) + '</td><td>' + esc(r[5]) + '</td><td>' + esc(r[6]) + '</td></tr>').join('') +
+          '</tbody></table>';
+      } catch (e) { box.innerHTML = '<p>Errore di rete.</p>'; }
     }
-
     async function firmaTriage() {
       const cod = document.getElementById('trCod').value.trim();
       const nota = document.getElementById('trNota').value.trim();
       if (!cod) { alert('Inserisci codice GSO e iniziali.'); return; }
-      const res = await apiPost({ action: 'log_firma', email: currentUser.email, sezione: 'Triage', dettaglio: cod + ' - ' + nota });
-      alert(res.ok ? 'Triage firmato e registrato!' : res.error);
-      document.getElementById('trCod').value = ''; document.getElementById('trNota').value = '';
+      const res = await apiPost({ action: 'log_triage', sezione: 'Triage', dettaglio: cod + ' - ' + nota });
+      alert(res.ok ? 'Nota registrata e firmata!' : res.error);
+      if (res.ok) { document.getElementById('trCod').value = ''; document.getElementById('trNota').value = ''; }
     }
-
     async function sendTestPush() {
-      const res = await apiPost({ action: 'push', email: currentUser.email });
-      alert(res.ok ? 'Notifica di test inviata!' : 'Errore invio notifica.');
+      const res = await apiPost({ action: 'push' });
+      alert(res.ok ? 'Notifica di test inviata!' : (res.error || 'Errore invio notifica.'));
     }
 
-    // --- DETTA ---
+    // ================= DETTA =================
+    // Ricerca vocale dei protocolli (Web Speech API), come nella vecchia app
+    // di Alessandro e nel gestionale Muse: pulsante tondo petrolio, pannello
+    // dentro lo schermo, FERMA ASCOLTO rosso sempre visibile, stop automatico
+    // a fine frase o dopo 45 secondi.
+    //
+    // ── PUNTO DI ESTENSIONE: DETTA DOMANDE/RISPOSTE ──────────────────────
+    // Nel gestionale Muse, Detta RISPONDE alle domande (tempi, prezzi dei
+    // listini, responsabile, fasi/sottofasi, farmaci) leggendo i dati
+    // approvati con un modello AI lato Muse. Questa app autonoma NON ha un
+    // backend AI: Apps Script non ospita un modello linguistico e una chiave
+    // API non può stare nel codice pubblico su GitHub.
+    // Per attivarla in futuro:
+    //   1) aggiungere nel backend Codice.gs un'azione 'detta_chiedi' che
+    //      inoltri la domanda a un servizio AI, con la chiave custodita
+    //      nelle Proprietà dello script (mai nel codice);
+    //   2) impostare qui DETTA_QA_ATTIVA = true.
+    // dettaGestisciTesto() instraderà le domande a dettaChiedi() invece
+    // che alla ricerca protocolli.
+    // ─────────────────────────────────────────────────────────────────────
+    const DETTA_QA_ATTIVA = false;
+    let recognition = null, isListening = false, dettaTimer = null, lastTranscript = '';
+
+    function sembraDomanda(t) {
+      const s = String(t || '').trim();
+      return /\?$/.test(s) || /^(quanto|quanti|chi|come|quale|quali|quando|dove|perché|perche|cosa)\b/i.test(s);
+    }
+    function dettaGestisciTesto(t) {
+      const testo = String(t || '').trim();
+      if (!testo) return;
+      if (DETTA_QA_ATTIVA && sembraDomanda(testo)) { dettaChiedi(testo); return; }
+      if (sembraDomanda(testo)) {
+        // Nessun backend AI in questa app: lo dico e uso la ricerca.
+        setTimeout(() => alert('Detta domande/risposte non è attiva in questa app autonoma: cerco il protocollo per te.'), 50);
+      }
+      switchView('protocolli');
+      document.getElementById('searchProto').value = testo;
+      onSearchProto();
+    }
+    function dettaChiedi(testo) {
+      // ESTENSIONE FUTURA (vedi nota sopra): chiamerà l'azione backend
+      // 'detta_chiedi' e mostrerà la risposta citando codice/branca/fonte.
+      // Per ora ripiega sulla ricerca protocolli.
+      switchView('protocolli');
+      document.getElementById('searchProto').value = testo;
+      onSearchProto();
+    }
     function toggleDetta() {
-      if (isListening) { stopDetta(); return; }
+      if (isListening) { stopDetta(true); return; }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { alert('Dettatura vocale non supportata su questo browser.'); return; }
-      recognition = new SR(); recognition.lang = 'it-IT'; recognition.interimResults = true;
+      recognition = new SR();
+      recognition.lang = 'it-IT';
+      recognition.interimResults = true;
       isListening = true;
-      document.getElementById('fabDetta').classList.add('listening');
+      lastTranscript = '';
+      const fab = document.getElementById('fabDetta');
+      fab.classList.add('stop');
+      fab.textContent = '■ FERMA ASCOLTO';
       document.getElementById('dettaPanel').classList.remove('hidden');
+      document.getElementById('dettaText').textContent = 'Parla ora: cerco il protocollo per te…';
+      document.getElementById('dettaNota').textContent = '';
       recognition.onresult = (e) => {
-        const txt = Array.from(e.results).map(r => r[0].transcript).join(' ');
-        document.getElementById('dettaText').textContent = txt;
-        document.getElementById('searchProto').value = txt;
+        let finalTxt = '', interim = '';
+        for (const r of e.results) {
+          if (r.isFinal) finalTxt += r[0].transcript;
+          else interim += r[0].transcript;
+        }
+        lastTranscript = (finalTxt || interim).trim();
+        document.getElementById('dettaText').textContent = lastTranscript || 'Parla ora…';
+        if (finalTxt) stopDetta(true);
       };
-      recognition.onend = () => stopDetta();
-      recognition.start();
+      recognition.onend = () => { if (isListening) stopDetta(false); };
+      recognition.onerror = () => { if (isListening) stopDetta(false); };
+      try { recognition.start(); } catch (e) { stopDetta(false); return; }
+      dettaTimer = setTimeout(() => stopDetta(true), 45000); // stop automatico 45s (come v1.8 Muse)
     }
-
-    function stopDetta() {
+    function stopDetta(elabora) {
+      if (!isListening && !recognition) return;
       isListening = false;
-      if (recognition) { try { recognition.stop(); } catch (e) {} }
-      document.getElementById('fabDetta').classList.remove('listening');
+      clearTimeout(dettaTimer);
+      if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+      const fab = document.getElementById('fabDetta');
+      fab.classList.remove('stop');
+      fab.textContent = '🎤';
       document.getElementById('dettaPanel').classList.add('hidden');
-      if (document.getElementById('searchProto').value.trim()) { switchView('protocolli'); renderProtocolli(); }
+      if (elabora && lastTranscript) dettaGestisciTesto(lastTranscript);
     }
 
     function esc(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
   </script>
 </body>
