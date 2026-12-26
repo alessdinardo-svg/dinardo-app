@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.1</title>
+  <title>DI NARDO — Gestionale v3.2</title>
   <style>
     :root {
       --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
@@ -56,6 +56,18 @@
     .card p { margin: 4px 0; font-size: 13px; line-height: 1.45; }
     .meta { font-size: 12px; color: var(--muted); }
     .testo { white-space: pre-wrap; font-size: 13px; line-height: 1.5; margin-top: 8px; }
+
+    /* COMPITI v3.2: schede compatte, riepilogo e gruppi, dettaglio compito */
+    .clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .clamp3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .compito-card { cursor: pointer; }
+    .compito-card:active { background: var(--petrolio-light); }
+    .leggi-tutto { font-size: 12px; font-weight: 700; color: var(--petrolio); margin-top: 6px; }
+    .gruppo-title { font-size: 12px; font-weight: 800; letter-spacing: 1px; color: var(--muted); margin: 18px 2px 8px; text-transform: uppercase; }
+    .riepilogo-compiti { font-size: 13px; font-weight: 700; color: var(--text); margin: 0; }
+    /* Spazio di sicurezza in fondo agli elenchi Compiti: l'ultima scheda resta
+       leggibile e cliccabile senza finire sotto il pulsante microfono (FAB). */
+    #compitiContainer, #compitoDettaglio { padding-bottom: 84px; }
 
     .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin: 0 4px 4px 0; }
     .b-teal { background: var(--petrolio-light); color: var(--petrolio); }
@@ -111,7 +123,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.1</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.2</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -137,7 +149,7 @@
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.1</div>
+          <div class="hdr-sub">Gestionale · v3.2</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -209,6 +221,12 @@
             <button class="btn btn-petrolio" onclick="creaCompito()">Crea compito</button>
           </div>
           <div id="compitiContainer" style="margin-top:12px;">Caricamento…</div>
+        </section>
+
+        <!-- ========== DETTAGLIO COMPITO ========== -->
+        <section id="view-compito" class="hidden">
+          <button class="btn-back" onclick="switchView('compiti')">← Torna ai Compiti</button>
+          <div id="compitoDettaglio">Caricamento…</div>
         </section>
 
         <!-- ========== TURNI ========== -->
@@ -317,7 +335,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.1</p>
+            <p><strong>Installata:</strong> v3.2</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -351,7 +369,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.1';
+    const VERSIONE_APP = 'v3.2';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -479,10 +497,10 @@
     }
 
     // --- NAVIGAZIONE (barra nera: Oggi · Compiti · Turni · Chiamate · Altro) ---
-    const NAVMAP = { oggi: 'oggi', compiti: 'compiti', turni: 'turni', chiamate: 'chiamate', altro: 'altro',
+    const NAVMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', altro: 'altro',
                      protocolli: 'altro', protocollo: 'altro', scadenziario: 'altro', proposte: 'altro', audit: 'altro' };
     function switchView(v) {
-      ['oggi', 'compiti', 'turni', 'chiamate', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit']
+      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit']
         .forEach(id => document.getElementById('view-' + id).classList.toggle('hidden', id !== v));
       const nav = NAVMAP[v];
       ['oggi', 'compiti', 'turni', 'chiamate', 'altro'].forEach(id =>
@@ -608,10 +626,90 @@
         (c.completato && c.firma ? '<p class="meta">✍️ ' + esc(c.firma) + '</p>' : '') +
         btn + '</div>';
     }
+    // --- COMPITI v3.2: elenco compatto raggruppato + dettaglio ---
+    let compitiUltimi = {}; // id -> compito, per aprire il dettaglio dall'elenco
+    function oggiStrLocale() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function gruppoCompito(c, oggiStr) {
+      if (c.completato) return 'completati';
+      if (!c.scadenza) return 'senza';
+      const sc = String(c.scadenza).slice(0, 10);
+      if (c.scaduto || sc < oggiStr) return 'scaduti';
+      if (sc === oggiStr) return 'oggi';
+      return 'prossimi';
+    }
+    function badgeCompito(c) {
+      return c.completato ? '<span class="badge b-blu">Completato</span>'
+        : c.scaduto ? '<span class="badge b-rosso">Scaduto</span>'
+        : '<span class="badge b-giallo">In corso</span>';
+    }
+    function compitoCardCompatta(c) {
+      return '<div class="card compito-card" data-apri-compito="' + esc(c.id) + '">' + badgeCompito(c) +
+        '<h3 class="clamp2">' + esc(c.titolo) + '</h3>' +
+        (c.dettaglio ? '<p class="clamp3">' + esc(c.dettaglio) + '</p>' : '') +
+        '<p class="meta">Assegnatario: <strong>' + esc(c.assegnatario) + '</strong>' +
+        (c.scadenza ? ' · Scadenza: <strong>' + esc(formatData(c.scadenza)) + '</strong>' : ' · Senza scadenza') + '</p>' +
+        '<div class="leggi-tutto">Leggi tutto ›</div></div>';
+    }
     function renderCompiti(items, box) {
+      compitiUltimi = {};
+      (items || []).forEach(c => { compitiUltimi[c.id] = c; });
       if (!items.length) { box.innerHTML = '<div class="card"><p>Nessun compito con questi filtri.</p></div>'; return; }
-      box.innerHTML = items.map(c => compitoCard(c)).join('');
-      bindCompitiButtons(box);
+      const oggiStr = oggiStrLocale();
+      const gruppiDef = [
+        { key: 'scaduti', label: '🔴 Scaduti' },
+        { key: 'oggi', label: '📅 Oggi' },
+        { key: 'prossimi', label: '🗓️ Prossimi' },
+        { key: 'senza', label: '📌 Senza scadenza' },
+        { key: 'completati', label: '🔵 Completati' }
+      ];
+      const perGruppo = {};
+      gruppiDef.forEach(g => { perGruppo[g.key] = []; });
+      items.forEach(c => { perGruppo[gruppoCompito(c, oggiStr)].push(c); });
+      gruppiDef.forEach(g => {
+        perGruppo[g.key].sort((a, b) => String(a.scadenza || '9999').localeCompare(String(b.scadenza || '9999')));
+      });
+      let html = '<div class="card"><p class="riepilogo-compiti">Scaduti ' + perGruppo.scaduti.length +
+        ' · Oggi ' + perGruppo.oggi.length +
+        ' · Prossimi ' + perGruppo.prossimi.length +
+        ' · Senza scadenza ' + perGruppo.senza.length + '</p></div>';
+      gruppiDef.forEach(g => {
+        const arr = perGruppo[g.key];
+        if (!arr.length) return;
+        html += '<div class="gruppo-title">' + g.label + ' · ' + arr.length + '</div>' +
+          arr.map(c => compitoCardCompatta(c)).join('');
+      });
+      box.innerHTML = html;
+      box.querySelectorAll('[data-apri-compito]').forEach(el =>
+        el.addEventListener('click', () => apriCompito(el.dataset.apriCompito)));
+    }
+    function apriCompito(id) {
+      const c = compitiUltimi[id];
+      if (!c) { switchView('compiti'); return; }
+      const canAct = currentUser.livello >= 2 || c.assegnatario === currentUser.nome;
+      let btn = '';
+      if (canAct && !c.completato) btn = '<button class="btn btn-petrolio btn-small" data-compito="' + esc(c.id) + '" data-azione="completa_compito">Segna completato</button>';
+      if (canAct && c.completato) btn = '<button class="btn btn-outline btn-small" data-compito="' + esc(c.id) + '" data-azione="riapri_compito">Riapri</button>';
+      document.getElementById('compitoDettaglio').innerHTML =
+        '<div class="card">' + badgeCompito(c) +
+        '<h3>' + esc(c.titolo) + '</h3>' +
+        (c.dettaglio ? '<div class="testo">' + esc(c.dettaglio) + '</div>' : '') +
+        '<p class="meta">Assegnatario: <strong>' + esc(c.assegnatario) + '</strong> · Creato da: ' + esc(c.creatoDa) +
+        (c.scadenza ? ' · Scadenza: <strong>' + esc(formatData(c.scadenza)) + '</strong>' : ' · Senza scadenza') + '</p>' +
+        (c.completato && c.firma ? '<p class="meta">✍️ ' + esc(c.firma) + '</p>' : '') +
+        btn + '</div>';
+      bindCompitoDettaglioButtons();
+      switchView('compito');
+    }
+    function bindCompitoDettaglioButtons() {
+      const box = document.getElementById('compitoDettaglio');
+      box.querySelectorAll('[data-compito]').forEach(b => b.addEventListener('click', async () => {
+        const res = await apiPost({ action: b.dataset.azione, id: b.dataset.compito });
+        alert(res.ok ? res.msg : res.error);
+        if (res.ok) { loadOggiCompiti(); switchView('compiti'); }
+      }));
     }
     function bindCompitiButtons(box) {
       box.querySelectorAll('[data-compito]').forEach(b => b.addEventListener('click', async () => {
