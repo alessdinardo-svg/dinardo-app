@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.2</title>
+  <title>DI NARDO — Gestionale v3.3</title>
   <style>
     :root {
       --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
@@ -69,6 +69,31 @@
        leggibile e cliccabile senza finire sotto il pulsante microfono (FAB). */
     #compitiContainer, #compitoDettaglio { padding-bottom: 84px; }
 
+    /* TURNI v3.3: viste giorno/settimana/mese, nome colorato per sala, griglia mese */
+    .turni-nav { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .turni-nav input[type="date"] { flex: 1; width: auto; }
+    .turno-giorno { cursor: pointer; }
+    .turno-giorno:active { background: var(--petrolio-light); }
+    .turno-oggi { border-color: var(--oro); border-width: 2px; }
+    .turno-riga { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-top: 6px; }
+    .turno-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    #turniContainer { padding-bottom: 84px; }
+    .mese-head, .mese-row { display: grid; grid-template-columns: 16px repeat(7, 1fr); gap: 4px; margin-bottom: 4px; }
+    .mese-head div { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 2px 0; }
+    .mese-sett { background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--petrolio); font-weight: 800; cursor: pointer; padding: 0; font-size: 13px; }
+    .mese-sett:active { background: var(--petrolio-light); }
+    .mese-cella { background: var(--card); border: 1px solid var(--border); border-radius: 10px; min-height: 52px; padding: 4px; cursor: pointer; overflow: hidden; }
+    .mese-cella:active { background: var(--petrolio-light); }
+    .mese-cella.fuori { opacity: .38; }
+    .mese-cella.festivo { background: #fdf6ec; }
+    .mese-cella.chiusura { background: #fdecea; }
+    .mese-cella.oggi { border-color: var(--oro); border-width: 2px; }
+    .mese-cella.sel { box-shadow: 0 0 0 2px var(--petrolio) inset; }
+    .mese-num { font-size: 12px; font-weight: 800; }
+    .mese-dots { display: flex; gap: 3px; margin-top: 3px; min-height: 8px; flex-wrap: wrap; }
+    .mese-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .mese-count { font-size: 9px; color: var(--muted); margin-top: 2px; }
+
     .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin: 0 4px 4px 0; }
     .b-teal { background: var(--petrolio-light); color: var(--petrolio); }
     .b-giallo { background: #fef3c7; color: #92400e; }
@@ -123,7 +148,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.2</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.3</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -149,7 +174,7 @@
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.2</div>
+          <div class="hdr-sub">Gestionale · v3.3</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -236,11 +261,23 @@
             <h3>🔴 Chiusura 24/12/2026 – 06/01/2027</h3>
             <p>Solo reperibilità (vedi Oggi). Turni normali dalla riapertura del 07/01/2027.</p>
           </div>
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin:6px 0;">
-            <input type="checkbox" id="chkMieiTurni" style="width:auto;" onchange="renderTurni()"> Solo i miei turni
-          </label>
-          <input type="text" id="searchTurni" placeholder="Cerca nei turni (nome, sala, data)…" oninput="renderTurni()" style="margin-bottom:10px;">
-          <div class="card table-wrap" id="turniContainer">Caricamento…</div>
+          <div class="chips">
+            <button class="chip" id="chipVistaGiorno" onclick="setVistaTurni('giorno')">Giorno</button>
+            <button class="chip" id="chipVistaSettimana" onclick="setVistaTurni('settimana')">Settimana</button>
+            <button class="chip" id="chipVistaMese" onclick="setVistaTurni('mese')">Mese</button>
+          </div>
+          <div class="turni-nav">
+            <button class="btn-back" style="margin:0;" onclick="turniNav(-1)">◀</button>
+            <input type="date" id="turniDataInput" onchange="turniVaiData(this.value)">
+            <button class="btn-back" style="margin:0;" onclick="turniNav(1)">▶</button>
+          </div>
+          <div id="turniFiltriTutti" class="hidden">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin:6px 0;">
+              <input type="checkbox" id="chkMieiTurni" style="width:auto;" onchange="renderTurni()"> Solo i miei turni
+            </label>
+            <input type="text" id="searchTurni" placeholder="Cerca nei turni (nome, sala)…" oninput="renderTurni()" style="margin-bottom:10px;">
+          </div>
+          <div id="turniContainer">Caricamento…</div>
         </section>
 
         <!-- ========== CHIAMATE / TRIAGE ========== -->
@@ -335,7 +372,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.2</p>
+            <p><strong>Installata:</strong> v3.3</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -369,7 +406,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.2';
+    const VERSIONE_APP = 'v3.3';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -1020,47 +1057,293 @@
       }
     }
 
-    // ================= TURNI =================
-    let turniData = null;
-    async function loadTurni() {
-      if (turniData) { renderTurni(); renderOggiTurno(); return; }
+    // ================= TURNI v3.3 =================
+    // Viste Giorno / Settimana / Mese. I dati arrivano dal backend GIÀ
+    // filtrati per permessi: un utente normale riceve solo i propri turni;
+    // Titolari ed Enrica ricevono quelli di tutti (vedeTutti = true) e solo
+    // per loro compaiono «Solo i miei turni» e la ricerca.
+    // Cache per mese: ogni get_turni scarica solo il mese richiesto (dal/al).
+    const TURNI_COLORI_SALA = [
+      { k: 'verde', c: '#1b7e3c', bg: '#e6f4ea' },
+      { k: 'blu', c: '#1565c0', bg: '#e3f0fb' },
+      { k: 'arancio', c: '#e65100', bg: '#fdeee0' },
+      { k: 'segreteria', c: '#6a1b9a', bg: '#f3e8f8' },
+      { k: 'igiene', c: '#00838f', bg: '#e0f4f6' },
+      { k: 'sterilizzazione', c: '#5d4037', bg: '#efebe9' },
+      { k: 'ufficio', c: '#455a64', bg: '#eceff1' },
+      { k: 'reperibilita', c: '#ad1457', bg: '#fbe4ee' }
+    ];
+    function coloreSala(sala) {
+      const s = String(sala || '').toLowerCase();
+      for (const m of TURNI_COLORI_SALA) if (s.indexOf(m.k) >= 0) return m;
+      let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      const palette = ['#33691e', '#283593', '#4e342e', '#00695c', '#4527a0', '#bf360c'];
+      return { c: palette[h % palette.length], bg: '#eeeeee' };
+    }
+    // Chiusure studio: rispecchiano il pannello chiusura già presente in app
+    // (sezioni Oggi e Turni) — al momento è l'unica fonte registrata.
+    const TURNI_CHIUSURE = [
+      { dal: '2026-12-24', al: '2027-01-06', label: 'Chiusura studio' }
+    ];
+    function chiusuraDel(iso) {
+      return TURNI_CHIUSURE.find(c => iso >= c.dal && iso <= c.al) || null;
+    }
+    function pasqua(year) { // Computus (algoritmo di Meeus/Jones/Butcher)
+      const a = year % 19, b = Math.floor(year / 100), c = year % 100,
+        d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+        g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+        i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7,
+        m = Math.floor((a + 11 * h + 22 * l) / 451),
+        mese = Math.floor((h + l - 7 * m + 114) / 31),
+        giorno = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, mese - 1, giorno);
+    }
+    function festivitaItaliane(year) {
+      const f = {};
+      ['01-01', '01-06', '04-25', '05-01', '06-02', '08-15', '11-01', '12-08', '12-25', '12-26']
+        .forEach(md => { f[year + '-' + md] = true; });
+      const p = pasqua(year);
+      f[isoData(new Date(p.getFullYear(), p.getMonth(), p.getDate() + 1))] = true; // Pasquetta
+      return f;
+    }
+    const _festCache = {};
+    function isFestivo(d) {
+      const y = d.getFullYear();
+      if (!_festCache[y]) _festCache[y] = festivitaItaliane(y);
+      return d.getDay() === 0 || !!_festCache[y][isoData(d)];
+    }
+    function isoData(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function parseIsoData(iso) {
+      const p = String(iso || '').split('-');
+      return new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1);
+    }
+    const TURNI_GIORNI = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+    const TURNI_MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+
+    let turniVista = 'giorno'; // giorno | settimana | mese
+    let turniDataSel = isoData(new Date());
+    let turniMesiCache = {};   // 'yyyy-MM' -> { turni: [], assenze: [] }
+    let turniVedeTutti = false;
+
+    function chiaveMese(iso) { return String(iso).slice(0, 7); }
+    async function ensureTurniMese(isoGiorno) {
+      const k = chiaveMese(isoGiorno);
+      if (turniMesiCache[k]) return turniMesiCache[k];
+      const p = k.split('-');
+      const ultimo = isoData(new Date(+p[0], +p[1], 0));
       try {
-        const data = await apiPost({ action: 'get_turni' });
-        if (data.ok) { turniData = data; renderTurni(); renderOggiTurno(); }
-      } catch (e) {}
+        const data = await apiPost({ action: 'get_turni', dal: k + '-01', al: ultimo });
+        if (data && data.ok) {
+          turniVedeTutti = !!data.vedeTutti;
+          turniMesiCache[k] = { turni: data.turni || [], assenze: data.assenze || [] };
+        } else {
+          turniMesiCache[k] = { turni: [], assenze: [] };
+        }
+      } catch (e) {
+        turniMesiCache[k] = { turni: [], assenze: [] };
+      }
+      return turniMesiCache[k];
     }
-    function rigaTurnoTesto(r) { return (r || []).join(' ').toLowerCase(); }
-    function mieiTurniFilter(r) {
-      const t = rigaTurnoTesto(r);
-      const parti = currentUser.nome.toLowerCase().split(' ');
-      return parti.some(w => w.length > 2 && t.includes(w));
+    async function ensureTurniRange(dalIso, alIso) {
+      let d = parseIsoData(dalIso);
+      const fine = parseIsoData(alIso);
+      while (d <= fine) {
+        await ensureTurniMese(isoData(d));
+        d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+      }
     }
-    function renderTurni() {
+    function stessoNomeClient(persona) {
+      // Solo per il filtro «Solo i miei turni» di chi vede tutti:
+      // il filtro vero, per gli altri utenti, lo applica il server.
+      const norm = s => String(s || '').toLowerCase()
+        .replace(/\b(dott|dottssa|dr)\b/g, ' ').replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      const a = norm(persona), b = norm(currentUser ? currentUser.nome : '');
+      if (!a || !b) return false;
+      if (a === b) return true;
+      const ta = a.split(' '), tb = b.split(' ');
+      return ta.every(t => tb.indexOf(t) >= 0) || tb.every(t => ta.indexOf(t) >= 0);
+    }
+    function turniDelGiorno(iso) {
+      const m = turniMesiCache[chiaveMese(iso)];
+      let t = m ? m.turni.filter(x => x.data === iso) : [];
+      let ass = m ? m.assenze.filter(a => iso >= a.dal && iso <= a.al) : [];
+      if (turniVedeTutti) {
+        const chk = document.getElementById('chkMieiTurni');
+        if (chk && chk.checked) {
+          t = t.filter(x => stessoNomeClient(x.persona));
+          ass = ass.filter(a => stessoNomeClient(a.persona));
+        }
+        const q = (document.getElementById('searchTurni').value || '').trim().toLowerCase();
+        if (q) t = t.filter(x => (x.persona + ' ' + x.sala + ' ' + (x.tipo || '')).toLowerCase().indexOf(q) >= 0);
+      }
+      return { turni: t, assenze: ass };
+    }
+    function badgeTipoGiorno(iso) {
+      let h = '';
+      if (chiusuraDel(iso)) h += '<span class="badge b-rosso">🔴 Chiusura studio</span>';
+      if (isFestivo(parseIsoData(iso))) h += '<span class="badge b-giallo">🎉 Festivo</span>';
+      return h;
+    }
+    function turnoCard(t) {
+      const col = coloreSala(t.sala);
+      return '<div class="card" style="border-left:6px solid ' + col.c + ';">' +
+        '<div style="font-weight:800;font-size:15px;color:' + col.c + ';">' + esc(t.persona) + '</div>' +
+        '<p style="margin:2px 0;"><span class="badge" style="background:' + col.bg + ';color:' + col.c + ';">' + esc(t.sala || 'Turno') + '</span>' +
+        (t.tipo ? '<span class="meta">' + esc(t.tipo) + '</span>' : '') + '</p>' +
+        '<p style="margin:2px 0;font-size:14px;"><strong>🕘 ' + esc(t.dalle || '') + (t.alle ? ' – ' + esc(t.alle) : '') + '</strong>' +
+        (t.pausa ? ' · ☕ Pausa: ' + esc(t.pausa) : '') + '</p>' +
+        (t.note ? '<p class="meta">' + esc(t.note) + '</p>' : '') +
+        '</div>';
+    }
+    function assenzaCard(a) {
+      return '<div class="card" style="border-left:6px solid #f9a825;">' +
+        '<div style="font-weight:800;font-size:15px;color:#8d6e00;">🏖️ ' + esc(a.persona) + '</div>' +
+        '<p style="margin:2px 0;">Assenza / ferie' + (a.motivo ? ': ' + esc(a.motivo) : '') + '</p>' +
+        '<p class="meta">Dal ' + esc(a.dal) + ' al ' + esc(a.al) + '</p></div>';
+    }
+    async function loadTurni() {
+      await ensureTurniMese(turniDataSel);
+      aggiornaControlliTurni();
+      renderTurni();
+      renderOggiTurno();
+    }
+    function aggiornaControlliTurni() {
+      document.getElementById('turniFiltriTutti').classList.toggle('hidden', !turniVedeTutti);
+    }
+    function setVistaTurni(v) { turniVista = v; renderTurni(); }
+    function turniNav(dir) {
+      const d = parseIsoData(turniDataSel);
+      if (turniVista === 'giorno') d.setDate(d.getDate() + dir);
+      else if (turniVista === 'settimana') d.setDate(d.getDate() + 7 * dir);
+      else d.setMonth(d.getMonth() + dir);
+      turniDataSel = isoData(d);
+      loadTurni();
+    }
+    function turniVaiData(val) { if (val) { turniDataSel = val; loadTurni(); } }
+    function apriGiornoTurni(iso) { turniDataSel = iso; turniVista = 'giorno'; loadTurni(); }
+    function apriSettimanaTurni(iso) { turniDataSel = iso; turniVista = 'settimana'; loadTurni(); }
+    function inizioSettimana(d) {
+      const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); // lunedì
+      return x;
+    }
+    async function renderTurni() {
       const box = document.getElementById('turniContainer');
-      if (!turniData || !turniData.headers) { box.innerHTML = '<p>Nessun turno trovato.</p>'; return; }
-      const soloMiei = document.getElementById('chkMieiTurni').checked;
-      const q = (document.getElementById('searchTurni').value || '').trim().toLowerCase();
-      let rows = turniData.rows || [];
-      if (soloMiei) rows = rows.filter(mieiTurniFilter);
-      if (q) rows = rows.filter(r => rigaTurnoTesto(r).includes(q));
-      const tot = rows.length;
-      box.innerHTML = '<p class="meta" style="margin:0 0 6px;">' + tot + ' righe' + (tot > 120 ? ' (mostrate 120)' : '') + '</p>' +
-        '<table><thead><tr>' + turniData.headers.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
-        rows.slice(0, 120).map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') +
-        '</tbody></table>';
+      const inp = document.getElementById('turniDataInput');
+      if (inp) inp.value = turniDataSel;
+      ['giorno', 'settimana', 'mese'].forEach(v => {
+        const el = document.getElementById('chipVista' + v.charAt(0).toUpperCase() + v.slice(1));
+        if (el) el.classList.toggle('active', turniVista === v);
+      });
+      if (turniVista === 'giorno') {
+        await ensureTurniMese(turniDataSel);
+        box.innerHTML = renderTurniGiorno(turniDataSel);
+      } else if (turniVista === 'settimana') {
+        const ini = inizioSettimana(parseIsoData(turniDataSel));
+        const fine = new Date(ini); fine.setDate(fine.getDate() + 6);
+        await ensureTurniRange(isoData(ini), isoData(fine));
+        box.innerHTML = renderTurniSettimana(ini);
+      } else {
+        await ensureTurniMese(turniDataSel);
+        box.innerHTML = renderTurniMese(turniDataSel);
+      }
     }
-    function renderOggiTurno() {
+    function renderTurniGiorno(iso) {
+      const d = parseIsoData(iso);
+      const dati = turniDelGiorno(iso);
+      let h = '<div class="card"><h3 style="margin-bottom:2px;">' + TURNI_GIORNI[d.getDay()] + ' ' +
+        d.getDate() + ' ' + TURNI_MESI[d.getMonth()] + ' ' + d.getFullYear() + '</h3>' +
+        '<div>' + badgeTipoGiorno(iso) + '</div></div>';
+      h += dati.assenze.map(assenzaCard).join('');
+      if (!dati.turni.length) {
+        h += '<div class="card"><p class="meta">' +
+          (chiusuraDel(iso) ? 'Studio chiuso: nessun turno.' : 'Nessun turno registrato per questo giorno.') +
+          '</p></div>';
+      }
+      h += dati.turni.map(turnoCard).join('');
+      return h;
+    }
+    function renderTurniSettimana(ini) {
+      const fine = new Date(ini); fine.setDate(fine.getDate() + 6);
+      const oggiIso = isoData(new Date());
+      let h = '<div class="sec-title" style="margin-top:2px;">Settimana ' + ini.getDate() + ' ' +
+        TURNI_MESI[ini.getMonth()] + ' – ' + fine.getDate() + ' ' + TURNI_MESI[fine.getMonth()] + ' ' + fine.getFullYear() + '</div>';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(ini); d.setDate(d.getDate() + i);
+        const iso = isoData(d);
+        const dati = turniDelGiorno(iso);
+        h += '<div class="card turno-giorno' + (iso === oggiIso ? ' turno-oggi' : '') +
+          '" onclick="apriGiornoTurni(\'' + iso + '\')">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+          '<strong>' + TURNI_GIORNI[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + '</strong>' +
+          '<span>' + badgeTipoGiorno(iso) + '</span></div>';
+        h += dati.assenze.map(a =>
+          '<div class="turno-riga"><span>🏖️</span><span><strong>' + esc(a.persona) + '</strong> — ' +
+          esc(a.motivo || 'Ferie/assenza') + '</span></div>').join('');
+        if (!dati.turni.length && !dati.assenze.length) {
+          h += '<p class="meta" style="margin:4px 0 0;">' + (chiusuraDel(iso) ? 'Studio chiuso' : 'Nessun turno') + '</p>';
+        }
+        h += dati.turni.map(t => {
+          const col = coloreSala(t.sala);
+          return '<div class="turno-riga"><span class="turno-dot" style="background:' + col.c + ';"></span>' +
+            '<span><strong style="color:' + col.c + ';">' + esc(t.persona) + '</strong> · ' + esc(t.sala) +
+            ' · ' + esc(t.dalle) + '–' + esc(t.alle) + '</span></div>';
+        }).join('');
+        h += '</div>';
+      }
+      return h;
+    }
+    function renderTurniMese(isoSel) {
+      const sel = parseIsoData(isoSel);
+      const anno = sel.getFullYear(), mese = sel.getMonth();
+      const inizio = inizioSettimana(new Date(anno, mese, 1));
+      const oggiIso = isoData(new Date());
+      let h = '<div class="sec-title" style="margin-top:2px;">' + TURNI_MESI[mese] + ' ' + anno + '</div>';
+      h += '<div class="mese-head"><div></div>' +
+        ['L', 'M', 'M', 'G', 'V', 'S', 'D'].map(x => '<div>' + x + '</div>').join('') + '</div>';
+      let cur = new Date(inizio);
+      for (let sett = 0; sett < 6; sett++) {
+        const isoSett = isoData(cur);
+        h += '<div class="mese-row"><button class="mese-sett" title="Vai alla settimana" onclick="apriSettimanaTurni(\'' + isoSett + '\')">›</button>';
+        for (let i = 0; i < 7; i++) {
+          const iso = isoData(cur);
+          const dati = turniDelGiorno(iso);
+          const saleViste = {};
+          dati.turni.forEach(t => { saleViste[t.sala] = coloreSala(t.sala).c; });
+          const dots = Object.keys(saleViste).slice(0, 4)
+            .map(s => '<span class="mese-dot" style="background:' + saleViste[s] + ';"></span>').join('');
+          let cls = 'mese-cella';
+          if (cur.getMonth() !== mese) cls += ' fuori';
+          if (isFestivo(cur)) cls += ' festivo';
+          if (chiusuraDel(iso)) cls += ' chiusura';
+          if (iso === oggiIso) cls += ' oggi';
+          if (iso === isoSel) cls += ' sel';
+          h += '<div class="' + cls + '" onclick="apriGiornoTurni(\'' + iso + '\')">' +
+            '<div class="mese-num">' + cur.getDate() + (dati.assenze.length ? ' 🏖️' : '') + '</div>' +
+            '<div class="mese-dots">' + dots + '</div>' +
+            (dati.turni.length
+              ? '<div class="mese-count">' + dati.turni.length + (dati.turni.length === 1 ? ' turno' : ' turni') + '</div>'
+              : (chiusuraDel(iso) ? '<div class="mese-count">chiuso</div>' : '')) +
+            '</div>';
+          cur.setDate(cur.getDate() + 1);
+        }
+        h += '</div>';
+        if (cur.getMonth() !== mese && sett >= 3) break;
+      }
+      h += '<p class="meta">Tocca un giorno per il dettaglio · › per aprire la settimana. Punti colorati = sale presenti · 🏖️ = ferie/assenze registrate.</p>';
+      return h;
+    }
+    async function renderOggiTurno() {
       const box = document.getElementById('oggiTurno');
-      if (!turniData) { box.innerHTML = '<div class="card"><p class="meta">Turni non disponibili.</p></div>'; return; }
-      const oggi = new Date();
-      const iso = oggi.getFullYear() + '-' + String(oggi.getMonth() + 1).padStart(2, '0') + '-' + String(oggi.getDate()).padStart(2, '0');
-      const ita = String(oggi.getDate()).padStart(2, '0') + '/' + String(oggi.getMonth() + 1).padStart(2, '0') + '/' + oggi.getFullYear();
-      const righe = (turniData.rows || []).filter(r => {
-        const t = (r || []).join(' ');
-        return (t.includes(iso) || t.includes(ita)) && mieiTurniFilter(r);
-      }).slice(0, 3);
-      box.innerHTML = righe.length
-        ? righe.map(r => '<div class="card"><p>' + esc(r.filter(Boolean).join(' · ').slice(0, 180)) + '</p></div>').join('')
+      const oggiIso = isoData(new Date());
+      await ensureTurniMese(oggiIso);
+      const m = turniMesiCache[chiaveMese(oggiIso)];
+      const ass = (m ? m.assenze : []).filter(a => oggiIso >= a.dal && oggiIso <= a.al && stessoNomeClient(a.persona));
+      if (ass.length) { box.innerHTML = ass.map(assenzaCard).join(''); return; }
+      const miei = (m ? m.turni : []).filter(t => t.data === oggiIso && stessoNomeClient(t.persona));
+      box.innerHTML = miei.length ? miei.map(turnoCard).join('')
         : '<div class="card"><p class="meta">Nessun turno a tuo nome per oggi (studio chiuso o dato da confermare).</p></div>';
     }
 
