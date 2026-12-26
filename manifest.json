@@ -1,0 +1,15 @@
+{
+  "name": "Studio Di Nardo v2.0",
+  "short_name": "Di Nardo",
+  "start_url": "/dinardo-app/",
+  "display": "standalone",
+  "background_color": "#f1f5f6",
+  "theme_color": "#0f4c4c",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2966/2966327.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
