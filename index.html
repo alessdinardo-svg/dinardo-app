@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0f4c4c">
+  <title>Studio Di Nardo v2.0</title>
+  <style>
+    :root {
+      --bg: #f1f5f6; --card: #ffffff; --teal: #0f4c4c; --teal-light: #e6f2f2;
+      --blue: #0077c8; --text: #1b2a2f; --muted: #607278; --border: #e1eaec;
+      --red: #c62828; --ok: #1b7e3c; --gold: #c99700;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; }
+    .app-shell { width: 100%; max-width: 520px; min-height: 100vh; padding-bottom: 88px; position: relative; }
+
+    /* LOGIN SCREEN */
+    .login-wrap { padding: 28px 18px; display: flex; flex-direction: column; justify-content: center; min-height: 92vh; }
+    .login-card { background: var(--card); border-radius: 20px; padding: 24px 20px; box-shadow: 0 6px 24px rgba(15,76,76,0.08); }
+    .brand-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .logo-box { width: 44px; height: 44px; border-radius: 12px; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .brand-title { font-size: 18px; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 4px; }
+    input, textarea, select { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 15px; background: #fafcfc; color: var(--text); }
+    .btn { width: 100%; padding: 12px 14px; border-radius: 12px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 14px; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--teal); color: var(--teal); }
+    .msg { font-size: 13px; margin-top: 10px; font-weight: 600; }
+    .msg-err { color: var(--red); }
+    .msg-ok { color: var(--ok); }
+
+    /* HEADER */
+    header { background: var(--card); padding: 12px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; }
+    .hdr-left { display: flex; align-items: center; gap: 10px; }
+    .hdr-badge { background: var(--teal-light); color: var(--teal); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+
+    /* HOME GRID (MUSE / LOVABLE STYLE) */
+    main { padding: 14px; }
+    .sec-title { font-size: 12px; font-weight: 800; letter-spacing: 1px; color: var(--muted); margin: 14px 2px 8px; text-transform: uppercase; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tile { background: var(--card); border-radius: 16px; padding: 14px 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.03); text-align: left; }
+    .tile:active { transform: scale(0.98); background: var(--teal-light); }
+    .tile-ico { font-size: 20px; color: var(--teal); }
+    .tile-label { font-size: 13px; font-weight: 700; color: var(--text); }
+
+    /* CARDS & LISTS */
+    .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .card h3 { margin: 0 0 6px; font-size: 15px; color: var(--teal); }
+    .card p { margin: 4px 0; font-size: 13px; line-height: 1.4; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-right: 4px; }
+    .b-teal { background: var(--teal-light); color: var(--teal); }
+    .b-red { background: #fce8e6; color: var(--red); }
+    .b-ok { background: #e6f4ea; color: var(--ok); }
+    .b-gold { background: #fef3c7; color: #92400e; }
+
+    /* TABLES */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--teal); background: #f7fafa; font-weight: 700; }
+
+    /* FLOATING DETTA */
+    .fab-detta { position: fixed; right: 16px; bottom: 72px; z-index: 40; background: var(--teal); color: #fff; border: none; border-radius: 99px; padding: 12px 16px; font-weight: 700; font-size: 13px; box-shadow: 0 6px 16px rgba(15,76,76,0.35); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .fab-detta.listening { background: var(--red); }
+    .detta-panel { position: fixed; left: 50%; transform: translateX(-50%); bottom: 68px; width: calc(100% - 20px); max-width: 500px; background: #142224; color: #fff; border-radius: 16px; padding: 14px; z-index: 50; }
+
+    /* BOTTOM NAV */
+    nav { position: fixed; bottom: 0; width: 100%; max-width: 520px; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 10px; z-index: 30; }
+    nav button { background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+    nav button.active { color: var(--teal); font-weight: 800; }
+    nav button .ico { font-size: 18px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ==================== LOGIN 2FA ==================== -->
+    <div id="loginScreen" class="login-wrap">
+      <div class="login-card">
+        <div class="brand-logo">
+          <div class="logo-box">🦷</div>
+          <div>
+            <div class="brand-title">Studio Di Nardo</div>
+            <div class="brand-sub">Accesso protetto 2FA · v2.0</div>
+          </div>
+        </div>
+
+        <div id="step1">
+          <label>Email personale abilitata</label>
+          <input type="email" id="loginEmail" placeholder="es. alessdinardo@gmail.com">
+          <label>PIN personale</label>
+          <input type="password" id="loginPin" inputmode="numeric" placeholder="••••">
+          <button class="btn btn-teal" onclick="request2FA()">Invia codice 2FA via email</button>
+        </div>
+
+        <div id="step2" class="hidden">
+          <label>Codice a 6 cifre ricevuto via email</label>
+          <input type="text" id="loginOtp" inputmode="numeric" maxlength="6" placeholder="000000">
+          <button class="btn btn-teal" onclick="verify2FA()">Verifica ed Entra</button>
+          <button class="btn btn-outline" onclick="backToStep1()">Cambia email / PIN</button>
+        </div>
+
+        <div id="loginMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <!-- ==================== APP AUTENTICATA ==================== -->
+    <div id="appContent" class="hidden">
+      <header>
+        <div class="hdr-left">
+          <div class="logo-box" style="width:34px;height:34px;font-size:16px;">🦷</div>
+          <div>
+            <div style="font-weight:800;font-size:14px;">Studio Di Nardo</div>
+            <div id="hdrUser" style="font-size:11px;color:var(--muted);"></div>
+          </div>
+        </div>
+        <button class="hdr-badge" onclick="logout()" style="border:none;cursor:pointer;">Esci</button>
+      </header>
+
+      <main>
+        <!-- HOME / MENU A CARD -->
+        <section id="view-home">
+          <div class="card" style="background:var(--teal);color:#fff;border:none;">
+            <div style="font-size:11px;opacity:0.85;font-weight:700;">DASHBOARD OGGI · v2.0</div>
+            <div style="font-size:16px;font-weight:800;margin-top:4px;">Riapertura Studio: 07/01/2027</div>
+            <div style="font-size:12px;opacity:0.9;margin-top:4px;" id="syncLabel">Sincronizzazione in corso...</div>
+          </div>
+
+          <div class="sec-title">STUDIO</div>
+          <div class="grid-2">
+            <button class="tile" onclick="switchView('scadenze')"><span class="tile-ico">☑️</span><span class="tile-label">Scadenze e Checklist</span></button>
+            <button class="tile" onclick="switchView('protocolli')"><span class="tile-ico">📚</span><span class="tile-label">Protocolli / Archivio</span></button>
+            <button class="tile" onclick="switchView('turni')"><span class="tile-ico">📅</span><span class="tile-label">Turni &amp; Sale</span></button>
+            <button class="tile" onclick="alert('Collegato al foglio Riunioni / Calendario.')"><span class="tile-ico">🗓️</span><span class="tile-label">Calendario annuale</span></button>
+          </div>
+
+          <div class="sec-title">LAVORO</div>
+          <div class="grid-2">
+            <button class="tile" onclick="switchView('triage')"><span class="tile-ico">🩺</span><span class="tile-label">Triage &amp; Richiami</span></button>
+            <button class="tile" onclick="switchView('triage')"><span class="tile-ico">📞</span><span class="tile-label">Registro chiamate</span></button>
+            <button class="tile" onclick="alert('Modulo Laboratori & Protesi pronto per il collegamento al foglio.')"><span class="tile-ico">🧪</span><span class="tile-label">Laboratori &amp; Protesi</span></button>
+            <button class="tile" onclick="alert('Modulo Magazzino & Ordini pronto per il collegamento al foglio.')"><span class="tile-ico">📦</span><span class="tile-label">Magazzino &amp; Ordini</span></button>
+          </div>
+
+          <div class="sec-title">TEAM</div>
+          <div class="grid-2">
+            <button class="tile" onclick="switchView('audit')"><span class="tile-ico">🛡️</span><span class="tile-label">Accessi reali &amp; Firme</span></button>
+            <button class="tile" onclick="sendTestPush()"><span class="tile-ico">🔔</span><span class="tile-label">Test Notifica Push</span></button>
+          </div>
+        </section>
+
+        <!-- SCADENZIARIO -->
+        <section id="view-scadenze" class="hidden">
+          <div class="sec-title">SCADENZIARIO (Annuale / Mensile)</div>
+          <div id="scadenzeContainer">Caricamento...</div>
+        </section>
+
+        <!-- PROTOCOLLI -->
+        <section id="view-protocolli" class="hidden">
+          <div class="sec-title">PROTOCOLLI &amp; ARCHIVIO</div>
+          <input type="text" id="searchProto" placeholder="Cerca protocollo, codice o branca..." oninput="renderProtocolli()" style="margin-bottom:10px;">
+          <button id="btnAddProto" class="btn btn-teal hidden" style="margin:0 0 12px;" onclick="toggleAddProtoForm()">+ Aggiungi / Aggiorna Protocollo</button>
+
+          <div id="addProtoForm" class="card hidden">
+            <h3>Nuovo Protocollo (con firma)</h3>
+            <label>Codice</label><input id="pCod" placeholder="es. PR-2027">
+            <label>Titolo</label><input id="pTit" placeholder="Titolo protocollo">
+            <label>Branca</label><input id="pBra" placeholder="es. Chirurgia, ASO, Segreteria">
+            <label>Dettaglio / Passaggi</label><textarea id="pDet" rows="3" placeholder="Scrivi le fasi operative..."></textarea>
+            <button class="btn btn-teal" onclick="saveProtocollo()">Salva &amp; Firma Protocollo</button>
+          </div>
+
+          <div id="protocolliContainer">Caricamento...</div>
+        </section>
+
+        <!-- TURNI -->
+        <section id="view-turni" class="hidden">
+          <div class="sec-title">TURNI &amp; SALE (Live da Google Sheets)</div>
+          <div class="card table-wrap" id="turniContainer">Caricamento...</div>
+        </section>
+
+        <!-- TRIAGE -->
+        <section id="view-triage" class="hidden">
+          <div class="sec-title">TRIAGE &amp; REGISTRO CHIAMATE</div>
+          <div class="card">
+            <h3>Nuova nota / chiamata (senza nomi completi)</h3>
+            <label>Codice GSO + Iniziali paziente</label>
+            <input id="trCod" placeholder="es. #4821 - M.R.">
+            <label>Nota operativa</label>
+            <textarea id="trNota" rows="2" placeholder="Motivo della chiamata o azione richiesta..."></textarea>
+            <button class="btn btn-teal" onclick="firmaTriage()">Registra &amp; Firma</button>
+          </div>
+        </section>
+
+        <!-- AUDIT / ACCESSI REALI -->
+        <section id="view-audit" class="hidden">
+          <div class="sec-title">REGISTRO LOGIN &amp; FIRME (Solo Titolare)</div>
+          <div class="card table-wrap" id="auditContainer">Caricamento...</div>
+        </section>
+      </main>
+
+      <!-- DETTA -->
+      <div id="dettaPanel" class="detta-panel hidden">
+        <div style="font-size:11px;color:#ffd54f;font-weight:700;">ASCOLTO ATTIVO — DETTA</div>
+        <div id="dettaText" style="margin:6px 0;font-size:14px;">Parla ora per cercare un protocollo...</div>
+        <button class="btn" style="background:var(--red);color:#fff;margin-top:6px;" onclick="stopDetta()">FERMA ASCOLTO</button>
+      </div>
+      <button id="fabDetta" class="fab-detta" onclick="toggleDetta()">🎤 Detta</button>
+
+      <!-- BOTTOM NAV -->
+      <nav>
+        <button id="nav-home" class="active" onclick="switchView('home')"><span class="ico">🏠</span><span>Home</span></button>
+        <button id="nav-scadenze" onclick="switchView('scadenze')"><span class="ico">☑️</span><span>Scadenze</span></button>
+        <button id="nav-turni" onclick="switchView('turni')"><span class="ico">📅</span><span>Turni</span></button>
+        <button id="nav-protocolli" onclick="switchView('protocolli')"><span class="ico">📚</span><span>Protocolli</span></button>
+        <button id="nav-triage" onclick="switchView('triage')"><span class="ico">📞</span><span>Triage</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
+    let currentUser = null;
+    let allProtocolli = [];
+    let recognition = null, isListening = false;
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    // --- LOGIN 2FA ---
+    async function request2FA() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const pin = document.getElementById('loginPin').value.trim();
+      const msg = document.getElementById('loginMsg');
+      msg.className = 'msg'; msg.textContent = 'Verifica in corso...';
+      try {
+        const res = await apiPost({ action: 'request_2fa', email, pin });
+        if (res.ok) {
+          msg.className = 'msg msg-ok'; msg.textContent = res.msg;
+          document.getElementById('step1').classList.add('hidden');
+          document.getElementById('step2').classList.remove('hidden');
+        } else {
+          msg.className = 'msg msg-err'; msg.textContent = res.error;
+        }
+      } catch (e) { msg.className = 'msg msg-err'; msg.textContent = 'Errore rete: ' + e.message; }
+    }
+
+    async function verify2FA() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const otp = document.getElementById('loginOtp').value.trim();
+      const msg = document.getElementById('loginMsg');
+      msg.className = 'msg'; msg.textContent = 'Controllo codice...';
+      try {
+        const res = await apiPost({ action: 'verify_2fa', email, otp });
+        if (res.ok) {
+          currentUser = res.user;
+          document.getElementById('loginScreen').classList.add('hidden');
+          document.getElementById('appContent').classList.remove('hidden');
+          document.getElementById('hdrUser').textContent = currentUser.nome + ' · ' + currentUser.ruolo + ' (L' + currentUser.livello + ')';
+          if (currentUser.livello >= 3 || currentUser.canEditProtocolli) {
+            document.getElementById('btnAddProto').classList.remove('hidden');
+          }
+          loadAllData();
+        } else {
+          msg.className = 'msg msg-err'; msg.textContent = res.error;
+        }
+      } catch (e) { msg.className = 'msg msg-err'; msg.textContent = 'Errore rete: ' + e.message; }
+    }
+
+    function backToStep1() {
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('step1').classList.remove('hidden');
+    }
+
+    function logout() {
+      currentUser = null;
+      location.reload();
+    }
+
+    // --- NAVIGAZIONE ---
+    function switchView(v) {
+      ['home', 'scadenze', 'protocolli', 'turni', 'triage', 'audit'].forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('hidden', id !== v);
+        const nav = document.getElementById('nav-' + id);
+        if (nav) nav.classList.toggle('active', id === v);
+      });
+    }
+
+    // --- CARICAMENTO DATI ---
+    async function loadAllData() {
+      try {
+        const data = await apiPost({ action: 'load_all', email: currentUser.email });
+        if (!data.ok) { alert(data.error); return; }
+        document.getElementById('syncLabel').textContent = 'Sincronizzato live: ' + (data.status?.syncTime || '');
+
+        allProtocolli = data.protocolli?.items || [];
+        renderProtocolli();
+        renderScadenze(data.scadenziario?.items || []);
+        renderTurni(data.turni || {});
+        renderAudit(data.audit || []);
+      } catch (e) {
+        document.getElementById('syncLabel').textContent = 'Errore sincronizzazione';
+      }
+    }
+
+    function renderScadenze(items) {
+      const box = document.getElementById('scadenzeContainer');
+      if (!items.length) { box.innerHTML = '<div class="card"><p>Nessuna scadenza registrata.</p></div>'; return; }
+      box.innerHTML = items.map(s => `
+        <div class="card">
+          <span class="badge b-teal">${esc(s.frequenza)}</span>
+          <span class="badge ${s.stato === 'Completata' ? 'b-ok' : 'b-gold'}">${esc(s.stato)}</span>
+          <h3>${esc(s.titolo)}</h3>
+          <p><strong>Scadenza:</strong> ${esc(s.dataScadenza)} · <strong>Resp.:</strong> ${esc(s.responsabile)}</p>
+          ${s.ultimaFirma ? `<p style="color:var(--ok);font-size:12px;"><strong>Firmato da:</strong> ${esc(s.ultimaFirma)} (${esc(s.dataFirma)})</p>` : ''}
+          ${s.stato !== 'Completata' ? `<button class="btn btn-teal" style="margin-top:8px;" onclick="firmaScadenza('${esc(s.id)}')">Firma &amp; Completa</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function firmaScadenza(id) {
+      const res = await apiPost({ action: 'firma_scadenza', email: currentUser.email, id });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) loadAllData();
+    }
+
+    function renderProtocolli() {
+      const q = (document.getElementById('searchProto').value || '').trim().toLowerCase();
+      const box = document.getElementById('protocolliContainer');
+      const filt = allProtocolli.filter(p => !q || (p.titolo + ' ' + p.codice + ' ' + p.branca).toLowerCase().includes(q));
+      if (!filt.length) { box.innerHTML = '<div class="card"><p>Nessun protocollo trovato.</p></div>'; return; }
+      box.innerHTML = filt.slice(0, 80).map(p => `
+        <div class="card">
+          ${p.codice ? `<span class="badge b-teal">${esc(p.codice)}</span>` : ''}
+          <span class="badge b-gold">${esc(p.branca)}</span>
+          <h3>${esc(p.titolo)}</h3>
+          ${p.responsabile ? `<p><strong>Resp.:</strong> ${esc(p.responsabile)}</p>` : ''}
+          ${p.dettaglio ? `<p style="color:var(--muted);">${esc(p.dettaglio).slice(0, 260)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function toggleAddProtoForm() {
+      document.getElementById('addProtoForm').classList.toggle('hidden');
+    }
+
+    async function saveProtocollo() {
+      const payload = {
+        action: 'save_protocollo', email: currentUser.email,
+        codice: document.getElementById('pCod').value,
+        titolo: document.getElementById('pTit').value,
+        branca: document.getElementById('pBra').value,
+        dettaglio: document.getElementById('pDet').value
+      };
+      const res = await apiPost(payload);
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) { toggleAddProtoForm(); loadAllData(); }
+    }
+
+    function renderTurni(tr) {
+      const box = document.getElementById('turniContainer');
+      if (!tr.ok || !tr.headers) { box.innerHTML = '<p>Nessun turno trovato.</p>'; return; }
+      box.innerHTML = '<table><thead><tr>' + tr.headers.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+        (tr.rows || []).slice(0, 60).map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') +
+        '</tbody></table>';
+    }
+
+    function renderAudit(rows) {
+      const box = document.getElementById('auditContainer');
+      if (currentUser.livello < 3) { box.innerHTML = '<p>Sezione riservata al Titolare (Livello 3).</p>'; return; }
+      if (!rows.length) { box.innerHTML = '<p>Nessun evento registrato.</p>'; return; }
+      box.innerHTML = '<table><thead><tr><th>Data/Ora</th><th>Utente</th><th>Azione</th><th>Dettaglio</th><th>Esito</th></tr></thead><tbody>' +
+        rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[3]) + '</td><td>' + esc(r[5]) + '</td><td>' + esc(r[6]) + '</td></tr>').join('') +
+        '</tbody></table>';
+    }
+
+    async function firmaTriage() {
+      const cod = document.getElementById('trCod').value.trim();
+      const nota = document.getElementById('trNota').value.trim();
+      if (!cod) { alert('Inserisci codice GSO e iniziali.'); return; }
+      const res = await apiPost({ action: 'log_firma', email: currentUser.email, sezione: 'Triage', dettaglio: cod + ' - ' + nota });
+      alert(res.ok ? 'Triage firmato e registrato!' : res.error);
+      document.getElementById('trCod').value = ''; document.getElementById('trNota').value = '';
+    }
+
+    async function sendTestPush() {
+      const res = await apiPost({ action: 'push', email: currentUser.email });
+      alert(res.ok ? 'Notifica di test inviata!' : 'Errore invio notifica.');
+    }
+
+    // --- DETTA ---
+    function toggleDetta() {
+      if (isListening) { stopDetta(); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert('Dettatura vocale non supportata su questo browser.'); return; }
+      recognition = new SR(); recognition.lang = 'it-IT'; recognition.interimResults = true;
+      isListening = true;
+      document.getElementById('fabDetta').classList.add('listening');
+      document.getElementById('dettaPanel').classList.remove('hidden');
+      recognition.onresult = (e) => {
+        const txt = Array.from(e.results).map(r => r[0].transcript).join(' ');
+        document.getElementById('dettaText').textContent = txt;
+        document.getElementById('searchProto').value = txt;
+      };
+      recognition.onend = () => stopDetta();
+      recognition.start();
+    }
+
+    function stopDetta() {
+      isListening = false;
+      if (recognition) { try { recognition.stop(); } catch (e) {} }
+      document.getElementById('fabDetta').classList.remove('listening');
+      document.getElementById('dettaPanel').classList.add('hidden');
+      if (document.getElementById('searchProto').value.trim()) { switchView('protocolli'); renderProtocolli(); }
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
