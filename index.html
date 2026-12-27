@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.6</title>
+  <title>DI NARDO — Gestionale v3.6.1</title>
   <style>
     :root {
       --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
@@ -229,7 +229,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.6</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.6.1</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -255,7 +255,7 @@
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.6</div>
+          <div class="hdr-sub">Gestionale · v3.6.1</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -397,14 +397,6 @@
             <label>Iniziali paziente (mai il nome completo)</label><input id="chIniz" placeholder="es. M.R.">
             <label>Codice GSO (se presente)</label><input id="chCod" placeholder="es. #4821">
             <label>Tipologia</label><select id="chTipo" onchange="onTipoChiamata()"></select>
-            <label>Origine</label>
-            <select id="chOrig" onchange="onOrigineChiamata()">
-              <option>Telefono</option><option>WhatsApp</option><option>Email</option><option>Di persona</option><option>Interna</option>
-            </select>
-            <div id="chOrigNomeWrap" class="hidden"><label>Chi del team l'ha segnalata</label><input id="chOrigNome" placeholder="Nome del collega"></div>
-            <label>Motivo / nota</label><textarea id="chMotivo" rows="2" placeholder="Motivo della chiamata o azione richiesta…"></textarea>
-            <label>Priorità</label>
-            <select id="chPrio"><option>Normale</option><option>Domani</option><option>Oggi</option><option>Urgente</option></select>
             <div id="chTriage" class="triage-form hidden">
               <h4>🩺 Questionario triage</h4>
               <label>1. Problema</label>
@@ -460,6 +452,14 @@
               <div id="trRedFlag" class="redflag-box hidden">⚠️ Gonfiore + febbre: priorità impostata su URGENTE</div>
               <div id="trValutazione" class="valutazione-box hidden"></div>
             </div>
+            <label>Origine</label>
+            <select id="chOrig" onchange="onOrigineChiamata()">
+              <option>Telefono</option><option>WhatsApp</option><option>Email</option><option>Di persona</option><option>Interna</option>
+            </select>
+            <div id="chOrigNomeWrap" class="hidden"><label>Chi del team l'ha segnalata</label><input id="chOrigNome" placeholder="Nome del collega"></div>
+            <label>Motivo / nota</label><textarea id="chMotivo" rows="2" placeholder="Motivo della chiamata o azione richiesta…"></textarea>
+            <label>Priorità</label>
+            <select id="chPrio"><option>Normale</option><option>Domani</option><option>Oggi</option><option>Urgente</option></select>
             <label>Gruppo famiglia (stesso codice per le pratiche collegate)</label><input id="chGruppo" placeholder="Opzionale, es. FAM-1">
             <button class="btn btn-petrolio" onclick="creaChiamata()">Registra pratica</button>
             <p class="meta">La pratica viene firmata con il tuo nome ed entra nella coda unica della Segreteria («Da risolvere»): da lì si esegue subito oppure si chiede un'istruzione a chi deve decidere.</p>
@@ -561,7 +561,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.6</p>
+            <p><strong>Installata:</strong> v3.6.1</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -595,7 +595,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.6';
+    const VERSIONE_APP = 'v3.6.1';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -1810,6 +1810,7 @@
       if (selTipo && !selTipo.options.length) {
         selTipo.innerHTML = CH_TIPOLOGIE.map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');
       }
+      onTipoChiamata();
       const selA = document.getElementById('chFiltroAss');
       if (selA) {
         const corrente = selA.value || '';
@@ -1841,6 +1842,7 @@
     function toggleFormChiamata() {
       buildChiamateFiltri();
       document.getElementById('formChiamata').classList.toggle('hidden');
+      onTipoChiamata();
     }
     function onOrigineChiamata() {
       const interna = document.getElementById('chOrig').value === 'Interna';
