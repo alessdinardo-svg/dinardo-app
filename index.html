@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.11.0</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.12.0</title>
   <style>
     :root {
       --bg: #f6f3ec; --card: #ffffff; --nero: #0d3540; --oro: #d9930d;
@@ -302,7 +302,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.11.0</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.12.0</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -357,7 +357,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.11.0</div>
+          <div class="hdr-sub">Gestionale · v3.12.0</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -958,7 +958,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.11.0</p>
+            <p><strong>Installata:</strong> v3.12.0</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -992,12 +992,24 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.11.0';
+    const VERSIONE_APP = 'v3.12.0';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
 
+    // v3.12.0: cache in memoria delle letture (90 secondi). Cambiare sezione
+    // non ricarica dati gia' presi; ogni scrittura riuscita svuota la cache.
+    const AZIONI_LETTURA = { get_turni: 1, get_compiti: 1, get_protocolli: 1, get_laboratori: 1, get_chiamate: 1, get_chiamata: 1, get_scadenziario: 1, get_scadenze_pagamenti: 1, get_richieste: 1, get_coperture: 1, get_comunicazioni: 1, get_rx: 1, get_udi: 1, get_checklist_oggi: 1, get_checklist_admin: 1, get_modelli_checklist: 1, get_proposte: 1, get_audit: 1, get_app_status: 1, get_riepilogo_v37: 1, load_all: 1, get_pratica_lab: 1 };
+    const _cacheLetture = {};
+    const CACHE_LETTURE_MS = 90000;
     async function apiPost(payload) {
+      const _isLettura = !!AZIONI_LETTURA[payload.action];
+      let _chiaveCache = null;
+      if (_isLettura) {
+        _chiaveCache = payload.action + '|' + JSON.stringify(payload);
+        const _hit = _cacheLetture[_chiaveCache];
+        if (_hit && (Date.now() - _hit.t) < CACHE_LETTURE_MS) return JSON.parse(_hit.j);
+      }
       // Il token di sessione viene allegato a ogni azione autenticata (v3).
       if (sessionToken && payload.action !== 'request_2fa' && payload.action !== 'verify_2fa') {
         payload.token = sessionToken;
@@ -1019,6 +1031,11 @@
         const msg = document.getElementById('loginMsg');
         msg.className = 'msg msg-err';
         msg.textContent = 'Sessione scaduta. Accedi di nuovo.';
+      }
+      if (_isLettura && data && data.ok) {
+        try { _cacheLetture[_chiaveCache] = { t: Date.now(), j: JSON.stringify(data) }; } catch (e) {}
+      } else if (!_isLettura && data && data.ok) {
+        for (const k in _cacheLetture) delete _cacheLetture[k];
       }
       return data;
     }
