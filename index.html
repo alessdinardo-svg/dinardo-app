@@ -341,6 +341,9 @@
         <button class="side-btn" id="sideCoperture" data-view="coperture" onclick="switchView('coperture')"><span class="ico">🧩</span><span class="side-label">Coperture</span><span class="side-count" id="sideCountCoperture"></span></button>
         <button class="side-btn" data-view="comunicazioni" onclick="switchView('comunicazioni')"><span class="ico">📬</span><span class="side-label">Comunicazioni</span><span class="side-count" id="sideCountComunicazioni"></span></button>
         <button class="side-btn" data-view="checklist" onclick="switchView('checklist')"><span class="ico">✅</span><span class="side-label">Checklist</span><span class="side-count" id="sideCountChecklist"></span></button>
+        <button class="side-btn" data-view="laboratori" onclick="switchView('laboratori')"><span class="ico">🔬</span><span class="side-label">Laboratori</span></button>
+        <button class="side-btn" data-view="rx" onclick="switchView('rx')"><span class="ico">🩻</span><span class="side-label">Registro RX</span></button>
+        <button class="side-btn" data-view="udi" onclick="switchView('udi')"><span class="ico">🏷️</span><span class="side-label">Registro UDI</span></button>
         <div class="side-gruppo">Altro</div>
         <button class="side-btn" id="sideProposte" data-view="proposte" onclick="switchView('proposte')"><span class="ico">✎</span><span class="side-label">Proposte protocolli</span></button>
         <button class="side-btn" onclick="apriOrganigramma()"><span class="ico">👥</span><span class="side-label">Organigramma</span></button>
@@ -809,6 +812,129 @@
           </div>
           <div id="scadPagContainer">Caricamento…</div>
         </section>
+        <!-- ========== LABORATORI (v3.10) ========== -->
+        <section id="view-laboratori" class="hidden">
+          <div class="sec-title">Laboratori</div>
+          <p class="meta">Pratiche di laboratorio: apertura, invio, rientro e consegna. Ogni pratica ha la sua cartella Drive e il registro si aggiorna da solo. L'ASO assegnata al medico gestisce l'invio; Alessia supervisiona il processo.</p>
+          <button class="btn btn-petrolio" style="margin-top:0;" onclick="apriFormLab()">＋ Nuova pratica</button>
+          <div id="formLab" class="card hidden" style="margin-top:10px;">
+            <h3>Nuova pratica</h3>
+            <label>Laboratorio</label>
+            <select id="labFormLab" onchange="labFormLavorazioni()"></select>
+            <label>Iniziali paziente</label><input id="labFormPaziente" placeholder="Es. RM">
+            <label>Codice GSO</label><input id="labFormGso" placeholder="Es. 3821">
+            <label>Medico di riferimento</label>
+            <input id="labFormMedico" list="labMediciList" placeholder="Chi segue il caso">
+            <datalist id="labMediciList">
+              <option>Alessandro Di Nardo</option><option>Marika Tanzi</option>
+              <option>Virginia Biferi</option><option>Luigi De Luca</option>
+              <option>Isabella Favorito</option><option>Elena Di Vincenzo</option>
+              <option>Saverio Mercogliano</option>
+            </datalist>
+            <label>Lavorazione</label><select id="labFormLavorazione"></select>
+            <label>Macro area</label><select id="labFormArea"></select>
+            <label>Denti</label><input id="labFormDenti" placeholder="Es. 36 · 14-16 · arcata superiore">
+            <label>Colore</label><input id="labFormColore" placeholder="Obbligatorio per le protesiche">
+            <label>Scadenza</label><input id="labFormScadenza" type="date">
+            <label>Tipo di invio</label><select id="labFormCanale"></select>
+            <label>Acconto ricevuto (segreteria)</label>
+            <select id="labFormAcconto"><option>No</option><option>Sì</option></select>
+            <label>Indicazioni per il laboratorio (nella prescrizione)</label>
+            <textarea id="labFormIndicazioni" rows="3"></textarea>
+            <label>Note</label><textarea id="labFormNote" rows="2"></textarea>
+            <button class="btn btn-petrolio" onclick="salvaNuovaPratica()">Apri pratica</button>
+            <button class="btn" onclick="document.getElementById('formLab').classList.add('hidden')">Annulla</button>
+            <p class="msg" id="labFormMsg"></p>
+          </div>
+          <div id="labAlert"></div>
+          <div style="margin:10px 0;display:flex;gap:6px;flex-wrap:wrap;">
+            <select id="labFiltroLab" onchange="renderLabList()" style="flex:1;min-width:130px;"><option value="">Tutti i laboratori</option></select>
+            <select id="labFiltroStato" onchange="renderLabList()" style="flex:1;min-width:130px;"><option value="">Tutti gli stati</option></select>
+            <input id="labCerca" placeholder="Cerca: iniziali, GSO, lavorazione…" oninput="renderLabList()" style="flex:2;min-width:160px;">
+          </div>
+          <div id="labContainer">Caricamento…</div>
+          <div id="labContatti"></div>
+        </section>
+
+        <!-- ========== PRATICA LABORATORIO (v3.10) ========== -->
+        <section id="view-pratica-lab" class="hidden">
+          <button class="btn btn-small" onclick="switchView('laboratori')">← Torna ai Laboratori</button>
+          <div id="praticaLabContainer" style="margin-top:10px;">Caricamento…</div>
+        </section>
+
+
+
+        <!-- ========== REGISTRO RX (v3.11) ========== -->
+        <section id="view-rx" class="hidden">
+          <div class="sec-title">Registro RX</div>
+          <p class="meta">Ogni esame radiografico va registrato singolarmente (art. 168, D.Lgs 101/2020): paziente con iniziali e codice GSO, tipo di esame, parametri e dose. Il registro alimenta i dati da trasmettere alla Regione.</p>
+          <div class="card">
+            <h3 style="margin-top:0;">Nuovo esame</h3>
+            <label>Iniziali paziente</label><input id="rxPaziente" placeholder="Es. RM">
+            <label>Codice GSO</label><input id="rxGso" placeholder="Es. 3821">
+            <div style="display:flex;gap:6px;">
+              <div style="flex:1;"><label>Sesso</label>
+                <select id="rxSesso"><option value="">—</option><option>M</option><option>F</option></select></div>
+              <div style="flex:1;"><label>Fascia d'età</label><select id="rxFascia"></select></div>
+            </div>
+            <label>Tipo di esame</label><select id="rxTipo" onchange="rxTipoCambia()"></select>
+            <p class="meta" id="rxCodice"></p>
+            <label>Apparecchiatura</label><select id="rxApparecchiatura"></select>
+            <label>Parametri (kV · mA · s)</label><input id="rxParametri">
+            <div style="display:flex;gap:6px;">
+              <div style="flex:1;"><label>DAP</label><input id="rxDap" placeholder="Se rilevato"></div>
+              <div style="flex:1;"><label>Durata esposizione</label><input id="rxDurata" placeholder="Es. 0,20 s"></div>
+            </div>
+            <label>Medico</label>
+            <input id="rxMedico" list="rxMediciList" placeholder="Chi prescrive/esegue">
+            <datalist id="rxMediciList">
+              <option>Alessandro Di Nardo</option><option>Marika Tanzi</option>
+              <option>Virginia Biferi</option><option>Luigi De Luca</option>
+              <option>Isabella Favorito</option><option>Elena Di Vincenzo</option>
+              <option>Saverio Mercogliano</option>
+            </datalist>
+            <label>Motivazione</label><input id="rxMotivazione" placeholder="Es. controllo post-implantare, diagnosi carie…">
+            <label>Note</label><textarea id="rxNote" rows="2"></textarea>
+            <button class="btn btn-petrolio" onclick="salvaRx()">Registra esame</button>
+            <p class="msg" id="rxMsg"></p>
+          </div>
+          <div id="rxContainer">Caricamento…</div>
+        </section>
+
+        <!-- ========== REGISTRO UDI (v3.11) ========== -->
+        <section id="view-udi" class="hidden">
+          <div class="sec-title">Registro UDI — Impianti</div>
+          <p class="meta">Tracciabilità dei dispositivi impiantabili (Reg. UE 2017/745): leggi il codice a barre sulla confezione, l'app separa codice, lotto, seriale e scadenza e li collega al paziente.</p>
+          <div class="card">
+            <h3 style="margin-top:0;">Nuovo impianto</h3>
+            <label>Marca</label><select id="udiMarca"></select>
+            <label>Codice UDI (codice a barre)</label>
+            <textarea id="udiCodice" rows="2" placeholder="Scansiona con il lettore o incolla il codice, poi premi «Leggi codice»" onchange="analizzaUdi()"></textarea>
+            <button class="btn btn-small" onclick="analizzaUdi()">Leggi codice</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:140px;"><label>UDI-DI (01)</label><input id="udiDi"></div>
+              <div style="flex:1;min-width:120px;"><label>Lotto (10)</label><input id="udiLotto"></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:120px;"><label>Seriale (21)</label><input id="udiSeriale"></div>
+              <div style="flex:1;min-width:120px;"><label>Scadenza dispositivo (17)</label><input id="udiScadenza" placeholder="gg/mm/aaaa"></div>
+            </div>
+            <p class="meta" id="udiParsedMsg"></p>
+            <label>Dimensione</label><input id="udiDimensione" placeholder="Es. 3,8x10">
+            <label>Iniziali paziente</label><input id="udiPaziente" placeholder="Es. RM">
+            <label>Codice GSO</label><input id="udiGso" placeholder="Es. 3821">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:100px;"><label>Posizione</label><input id="udiPosizione" placeholder="Es. 36"></div>
+              <div style="flex:1;min-width:140px;"><label>Data inserzione</label><input id="udiData" type="date"></div>
+            </div>
+            <label>Medico</label>
+            <input id="udiMedico" list="rxMediciList" placeholder="Chi ha inserito l'impianto">
+            <label>Note</label><textarea id="udiNote" rows="2"></textarea>
+            <button class="btn btn-petrolio" onclick="salvaUdi()">Registra impianto</button>
+            <p class="msg" id="udiMsg"></p>
+          </div>
+          <div id="udiContainer">Caricamento…</div>
+        </section>
 
         <!-- ========== ALTRO ========== -->
         <section id="view-altro" class="hidden">
@@ -820,6 +946,9 @@
             <button class="tile" id="tileProposte" onclick="switchView('proposte')"><span class="tile-ico">✎</span><span class="tile-label">Proposte protocolli</span></button>
             <button class="tile" id="tileAudit" onclick="switchView('audit')"><span class="tile-ico">🛡️</span><span class="tile-label">Accessi &amp; Firme</span></button>
             <button class="tile" id="tileScadPag" onclick="switchView('scadenze-pagamenti')"><span class="tile-ico">💶</span><span class="tile-label">Scadenze e pagamenti</span></button>
+            <button class="tile" onclick="switchView('laboratori')"><span class="tile-ico">🔬</span><span class="tile-label">Laboratori</span></button>
+            <button class="tile" onclick="switchView('rx')"><span class="tile-ico">🩻</span><span class="tile-label">Registro RX</span></button>
+            <button class="tile" onclick="switchView('udi')"><span class="tile-ico">🏷️</span><span class="tile-label">Registro UDI</span></button>
             <button class="tile" id="tilePush" onclick="sendTestPush()"><span class="tile-ico">🔔</span><span class="tile-label">Test notifica push</span></button>
             <button class="tile" onclick="switchView('richieste')"><span class="tile-ico">🗓️</span><span class="tile-label">Richieste</span><span class="tile-count" id="countRichieste"></span></button>
             <button class="tile" id="tileCoperture" onclick="switchView('coperture')"><span class="tile-ico">🧩</span><span class="tile-label">Coperture da risolvere</span><span class="tile-count" id="countCoperture"></span></button>
@@ -829,7 +958,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.9.2</p>
+            <p><strong>Installata:</strong> v3.11.0</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -863,7 +992,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.9.2';
+    const VERSIONE_APP = 'v3.11.0';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -1005,9 +1134,9 @@
     // --- NAVIGAZIONE (barra nera: Oggi · Compiti · Turni · Chiamate · Altro) ---
     const NAVMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate', altro: 'altro',
                      protocolli: 'altro', protocollo: 'altro', scadenziario: 'altro', proposte: 'altro', audit: 'altro',
-                     richieste: 'altro', coperture: 'altro', comunicazioni: 'altro', checklist: 'altro', 'scadenze-pagamenti': 'altro' };
+                     richieste: 'altro', coperture: 'altro', comunicazioni: 'altro', checklist: 'altro', 'scadenze-pagamenti': 'altro', laboratori: 'altro', 'pratica-lab': 'altro', rx: 'altro', udi: 'altro' };
     function switchView(v) {
-      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit', 'richieste', 'coperture', 'comunicazioni', 'checklist', 'scadenze-pagamenti']
+      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit', 'richieste', 'coperture', 'comunicazioni', 'checklist', 'scadenze-pagamenti', 'laboratori', 'pratica-lab', 'rx', 'udi']
         .forEach(id => document.getElementById('view-' + id).classList.toggle('hidden', id !== v));
       const nav = NAVMAP[v];
       ['oggi', 'compiti', 'turni', 'chiamate', 'altro'].forEach(id =>
@@ -1025,12 +1154,15 @@
       if (v === 'comunicazioni') loadComunicazioni();
       if (v === 'checklist') loadChecklistView();
       if (v === 'scadenze-pagamenti') loadScadPag();
+      if (v === 'laboratori') loadLaboratori();
+      if (v === 'rx') loadRx();
+      if (v === 'udi') loadUdi();
     }
 
     // --- SIDEBAR PC (v3.9): evidenzia la voce della vista corrente ---
     const SIDEMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate',
                       protocolli: 'protocolli', protocollo: 'protocolli', scadenziario: 'scadenziario', proposte: 'proposte', audit: 'audit',
-                      richieste: 'richieste', coperture: 'coperture', comunicazioni: 'comunicazioni', checklist: 'checklist', 'scadenze-pagamenti': 'scadenze-pagamenti', altro: null };
+                      richieste: 'richieste', coperture: 'coperture', comunicazioni: 'comunicazioni', checklist: 'checklist', 'scadenze-pagamenti': 'scadenze-pagamenti', laboratori: 'laboratori', 'pratica-lab': 'laboratori', rx: 'rx', udi: 'udi', altro: null };
     function syncSidebar(v) {
       const target = SIDEMAP[v];
       document.querySelectorAll('#sidebar .side-btn[data-view]').forEach(b =>
@@ -3568,6 +3700,450 @@
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
+
+    // =========================================================
+    // LABORATORI (v3.10)
+    // =========================================================
+    let labData = null;
+    let labCorrente = null;
+
+    function labNome(tab) {
+      const l = (labData && labData.labs || []).find(x => x.tab === tab);
+      return l ? l.nome : tab;
+    }
+    function labCodice(p) {
+      const l = (labData && labData.labs || []).find(x => x.tab === p.lab);
+      return p.num + ' - ' + (l ? l.codice : p.lab) + ' - ' + p.gso + ' - ' + p.paziente;
+    }
+    function labBadgeStato(stato) {
+      if (stato === 'Inviato') return '<span class="badge b-teal">Inviato</span>';
+      if (stato === 'Consegnato') return '<span class="badge b-ok">Consegnato</span>';
+      if (stato === 'Da fissare app.') return '<span class="badge b-giallo">Da fissare app.</span>';
+      if (stato === 'Da consegnare') return '<span class="badge b-giallo">Da consegnare</span>';
+      return '<span class="badge b-giallo">' + esc(stato || 'Da inviare') + '</span>';
+    }
+
+    async function loadLaboratori() {
+      const box = document.getElementById('labContainer');
+      try {
+        const data = await apiPost({ action: 'get_laboratori' });
+        if (!data.ok) { box.innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore.') + '</p></div>'; return; }
+        labData = data;
+        const fLab = document.getElementById('labFiltroLab');
+        const curL = fLab.value;
+        fLab.innerHTML = '<option value="">Tutti i laboratori</option>' +
+          data.labs.map(l => '<option value="' + esc(l.tab) + '">' + esc(l.nome) + '</option>').join('');
+        fLab.value = curL;
+        const fStato = document.getElementById('labFiltroStato');
+        const curS = fStato.value;
+        fStato.innerHTML = '<option value="">Tutti gli stati</option>' +
+          (data.liste.stati || []).map(s => '<option>' + esc(s) + '</option>').join('');
+        fStato.value = curS;
+        const formLab = document.getElementById('labFormLab');
+        formLab.innerHTML = data.labs.map(l => '<option value="' + esc(l.tab) + '">' + esc(l.nome) + '</option>').join('');
+        document.getElementById('labFormArea').innerHTML =
+          (data.liste.macroAree || []).map(a => '<option>' + esc(a) + '</option>').join('');
+        document.getElementById('labFormCanale').innerHTML =
+          (data.liste.canali || []).map(c => '<option>' + esc(c) + '</option>').join('');
+        labFormLavorazioni();
+        renderLabAlert();
+        renderLabList();
+        renderLabContatti();
+      } catch (e) { box.innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
+    }
+
+    function renderLabAlert() {
+      const box = document.getElementById('labAlert');
+      if (!labData || !labData.alert) { box.innerHTML = ''; return; }
+      const a = labData.alert;
+      const gruppi = [
+        ['⏰ Aperte da oltre 24 ore senza invio', a.aperte24h],
+        ['🔴 In ritardo: scadenza passata, lavoro non rientrato', a.ritardi],
+        ['📅 Rientrate da oltre 2 giorni senza consegna fissata', a.rientrateNonFissate],
+        ['🧾 Consegnate senza importo o numero fattura', a.senzaFattura]
+      ];
+      const html = gruppi.filter(g => g[1] && g[1].length).map(g =>
+        '<div class="card" style="border-left:4px solid var(--rosso,#c0392b);">' +
+        '<h3 style="margin-top:0;">' + g[0] + ' (' + g[1].length + ')</h3>' +
+        g[1].map(p => '<p style="margin:4px 0;"><a href="#" onclick="openPraticaLab(\'' + esc(p.lab) + '\',\'' + esc(p.num) + '\');return false;">' +
+          esc(labCodice(p)) + '</a> · ' + esc(p.lavorazione) + ' · scadenza ' + esc(p.scadenza) + '</p>').join('') +
+        '</div>').join('');
+      box.innerHTML = html;
+    }
+
+    function renderLabList() {
+      const box = document.getElementById('labContainer');
+      if (!labData) { box.innerHTML = '<div class="card"><p>Caricamento…</p></div>'; return; }
+      const fLab = document.getElementById('labFiltroLab').value;
+      const fStato = document.getElementById('labFiltroStato').value;
+      const q = document.getElementById('labCerca').value.trim().toLowerCase();
+      const items = labData.pratiche.filter(p => {
+        if (fLab && p.lab !== fLab) return false;
+        if (fStato && p.stato !== fStato) return false;
+        if (q && (p.paziente + ' ' + p.gso + ' ' + p.lavorazione + ' ' + p.num + ' ' + p.medico).toLowerCase().indexOf(q) < 0) return false;
+        return true;
+      });
+      box.innerHTML = items.length ? items.map(p =>
+        '<div class="card" onclick="openPraticaLab(\'' + esc(p.lab) + '\',\'' + esc(p.num) + '\')" style="cursor:pointer;">' +
+        '<span class="badge b-teal">' + esc(labNome(p.lab)) + '</span>' + labBadgeStato(p.stato) +
+        '<h3>' + esc(labCodice(p)) + '</h3>' +
+        '<p><strong>' + esc(p.lavorazione) + '</strong> · Denti: ' + esc(p.denti) +
+        (p.colore ? ' · Colore: ' + esc(p.colore) : '') + '</p>' +
+        '<p class="meta">Medico: ' + esc(p.medico) + ' · Scadenza: ' + esc(p.scadenza) +
+        (p.dataInvio ? ' · Inviata: ' + esc(p.dataInvio) : '') +
+        (p.dataRientro ? ' · Rientrata: ' + esc(p.dataRientro) : '') + '</p>' +
+        '</div>').join('')
+        : '<div class="card"><p>Nessuna pratica in questa vista.</p></div>';
+    }
+
+    function renderLabContatti() {
+      const box = document.getElementById('labContatti');
+      if (!currentUser || currentUser.livello < 2 || !labData) { box.innerHTML = ''; return; }
+      box.innerHTML = '<div class="sec-title" style="margin-top:16px;">Contatti laboratori</div>' +
+        '<p class="meta">Email di invio e numero WhatsApp di ogni laboratorio: servono per l\'invio con link e per il messaggio WhatsApp. Da verificare laboratorio per laboratorio (referente: Alessia).</p>' +
+        labData.labs.map(l => {
+          const c = (labData.contatti || {})[l.tab] || { email: '', whatsapp: '' };
+          return '<div class="card"><h3 style="margin-top:0;">' + esc(l.nome) + '</h3>' +
+            '<label>Email invio</label><input id="labCtEmail-' + esc(l.tab) + '" value="' + esc(c.email) + '" placeholder="Non impostata">' +
+            '<label>WhatsApp</label><input id="labCtWa-' + esc(l.tab) + '" value="' + esc(c.whatsapp) + '" placeholder="Es. 333 1234567">' +
+            '<button class="btn btn-small btn-petrolio" onclick="salvaContattoLab(\'' + esc(l.tab) + '\')">Salva contatti</button></div>';
+        }).join('');
+    }
+
+    async function salvaContattoLab(tab) {
+      const res = await apiPost({ action: 'salva_contatto_lab', lab: tab,
+        email: document.getElementById('labCtEmail-' + tab).value,
+        whatsapp: document.getElementById('labCtWa-' + tab).value });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) loadLaboratori();
+    }
+
+    function apriFormLab() {
+      document.getElementById('formLab').classList.remove('hidden');
+      document.getElementById('labFormMsg').textContent = '';
+    }
+    function labFormLavorazioni() {
+      if (!labData) return;
+      const tab = document.getElementById('labFormLab').value;
+      const lav = (labData.liste.perLab || {})[tab] || [];
+      document.getElementById('labFormLavorazione').innerHTML =
+        lav.map(x => '<option>' + esc(x) + '</option>').join('');
+    }
+
+    async function salvaNuovaPratica() {
+      const msg = document.getElementById('labFormMsg');
+      const body = {
+        action: 'apri_pratica_lab',
+        lab: document.getElementById('labFormLab').value,
+        paziente: document.getElementById('labFormPaziente').value,
+        gso: document.getElementById('labFormGso').value,
+        medico: document.getElementById('labFormMedico').value,
+        lavorazione: document.getElementById('labFormLavorazione').value,
+        macroArea: document.getElementById('labFormArea').value,
+        denti: document.getElementById('labFormDenti').value,
+        colore: document.getElementById('labFormColore').value,
+        scadenza: document.getElementById('labFormScadenza').value,
+        canale: document.getElementById('labFormCanale').value,
+        acconto: document.getElementById('labFormAcconto').value,
+        indicazioni: document.getElementById('labFormIndicazioni').value,
+        note: document.getElementById('labFormNote').value
+      };
+      msg.textContent = 'Apertura in corso…';
+      const res = await apiPost(body);
+      if (!res.ok) { msg.textContent = res.error || 'Errore.'; return; }
+      msg.textContent = res.msg;
+      document.getElementById('formLab').classList.add('hidden');
+      await loadLaboratori();
+      if (res.pratica) openPraticaLab(res.pratica.lab, res.pratica.num);
+    }
+
+    async function openPraticaLab(lab, num) {
+      switchView('pratica-lab');
+      const box = document.getElementById('praticaLabContainer');
+      box.innerHTML = '<div class="card"><p>Caricamento…</p></div>';
+      const res = await apiPost({ action: 'get_pratica_lab', lab, num });
+      if (!res.ok) { box.innerHTML = '<div class="card"><p>' + esc(res.error || 'Errore.') + '</p></div>'; return; }
+      labCorrente = res;
+      renderPraticaLab();
+    }
+
+    function renderPraticaLab() {
+      const box = document.getElementById('praticaLabContainer');
+      const p = labCorrente.pratica;
+      const info = labCorrente.info || { sottocartelle: {} };
+      const sub = info.sottocartelle || {};
+      const subLink = nome => sub[nome]
+        ? '<a href="' + esc(sub[nome].url) + '" target="_blank" rel="noopener">' + esc(nome) + '</a> (' + sub[nome].file + ' file)'
+        : esc(nome) + ' (—)';
+      const check = (ok, testo) => '<p style="margin:3px 0;">' + (ok ? '✅' : '⛔') + ' ' + esc(testo) + '</p>';
+      const blocchi = labCorrente.blocchi || [];
+      const manca = t => blocchi.some(b => b.indexOf(t) === 0);
+      let html = '<div class="card">' +
+        '<span class="badge b-teal">' + esc(labNome(p.lab)) + '</span>' + labBadgeStato(p.stato) +
+        '<h3>' + esc(labCodice(p)) + '</h3>' +
+        '<p><strong>Lavorazione:</strong> ' + esc(p.lavorazione) + ' · <strong>Macro area:</strong> ' + esc(p.macroArea) + '</p>' +
+        '<p><strong>Denti:</strong> ' + esc(p.denti) + (p.colore ? ' · <strong>Colore:</strong> ' + esc(p.colore) : '') + '</p>' +
+        '<p><strong>Medico:</strong> ' + esc(p.medico) + ' · <strong>Scadenza:</strong> ' + esc(p.scadenza) + '</p>' +
+        '<p><strong>Aperta:</strong> ' + esc(p.dataApertura) +
+        (p.dataInvio ? ' · <strong>Inviata:</strong> ' + esc(p.dataInvio) + ' (' + esc(p.canale) + ')' : '') +
+        (p.dataRientro ? ' · <strong>Rientrata:</strong> ' + esc(p.dataRientro) : '') +
+        (p.dataConsegna ? ' · <strong>Consegnata:</strong> ' + esc(p.dataConsegna) : '') + '</p>' +
+        '<p><strong>Notifiche:</strong> Mail ' + (p.notificaMail ? '✓ ' + esc(p.notificaMail) : '✗') +
+        ' · WhatsApp ' + (p.notificaWhatsApp ? '✓ ' + esc(p.notificaWhatsApp) : '✗') + '</p>' +
+        (p.note ? '<p class="meta">' + esc(p.note) + '</p>' : '') +
+        '<p><strong>Cartella:</strong> ' + (p.cartella ? '<a href="' + esc(p.cartella) + '" target="_blank" rel="noopener">Apri la cartella della pratica</a>' : '—') + '</p>' +
+        '<p class="meta">' + ['Scansioni', 'Foto', 'Prescrizione', 'Aggiornamenti', 'Rientro e consegna', 'RX'].map(subLink).join(' · ') + '</p>' +
+        '</div>';
+
+      if (p.stato === 'Da inviare') {
+        html += '<div class="card"><h3 style="margin-top:0;">Checklist di invio</h3>' +
+          check(!manca('Prescrizione'), 'Prescrizione in cartella') +
+          check(!manca('Acconto'), 'Acconto segnato dalla segreteria' + (manca('Acconto') ? '' : '')) +
+          check(!manca('Scansione'), 'Scansione in cartella (o invio Shining)') +
+          check(!manca('Foto'), 'Foto colore in cartella') +
+          check(!manca('Colore'), 'Colore compilato (per le protesiche)') +
+          '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+          '<button class="btn btn-small" onclick="labAcconto()">Acconto: segna ' + (p.acconto === 'Sì' ? 'No' : 'Sì') + '</button>' +
+          '<select id="labCanaleInvio">' + (labData.liste.canali || []).map(c =>
+            '<option' + (c === p.canale ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>' +
+          '<button class="btn btn-petrolio btn-small" onclick="labInvia()">Invia pratica</button>' +
+          '<button class="btn btn-small" onclick="labWhatsApp()">WhatsApp</button>' +
+          '</div>' +
+          '<label style="margin-top:10px;">Modifica prescrizione — nuove indicazioni</label>' +
+          '<textarea id="labNuoveIndicazioni" rows="2" placeholder="Se la prescrizione cambia: la vecchia va in Aggiornamenti e si rigenera"></textarea>' +
+          '<button class="btn btn-small" onclick="labModificaPrescrizione()">Aggiorna prescrizione</button>' +
+          '</div>';
+      }
+      if (p.stato === 'Inviato') {
+        html += '<div class="card"><h3 style="margin-top:0;">Rientro dal laboratorio</h3>' +
+          '<label>Data di rientro</label><input id="labDataRientro" type="date">' +
+          '<button class="btn btn-petrolio" onclick="labRientro()">Registra rientro</button>' +
+          '<p class="meta">Registrando il rientro, parte in automatico il compito alla segreteria per fissare la consegna.</p></div>';
+      }
+      if (p.stato === 'Da fissare app.' || p.stato === 'Da consegnare' || p.stato === 'Consegnato') {
+        html += '<div class="card"><h3 style="margin-top:0;">Consegna e chiusura</h3>' +
+          '<label>Data di consegna</label><input id="labDataConsegna" type="date" value="">' +
+          '<button class="btn btn-petrolio btn-small" onclick="labConsegna()">Registra consegna</button>' +
+          '<label>Importo laboratorio (€)</label><input id="labImporto" value="' + esc(p.importo) + '">' +
+          '<label>N. fattura laboratorio</label><input id="labFattura" value="' + esc(p.nFattura) + '">' +
+          '<label>Pagamento</label><select id="labPagamento">' +
+          ['Da pagare', 'Pagato'].map(x => '<option' + (x === p.pagamento ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+          '<button class="btn btn-small" onclick="labDatiChiusura()">Salva dati di chiusura</button></div>';
+      }
+      box.innerHTML = html;
+    }
+
+    async function labRicarica() {
+      await loadLaboratori();
+      if (labCorrente) openPraticaLab(labCorrente.pratica.lab, labCorrente.pratica.num);
+    }
+    async function labAcconto() {
+      const p = labCorrente.pratica;
+      const res = await apiPost({ action: 'segna_acconto_lab', lab: p.lab, num: p.num, valore: p.acconto === 'Sì' ? 'No' : 'Sì' });
+      if (!res.ok) alert(res.error); else labRicarica();
+    }
+    async function labInvia() {
+      const p = labCorrente.pratica;
+      const canale = document.getElementById('labCanaleInvio').value;
+      const res = await apiPost({ action: 'invia_pratica_lab', lab: p.lab, num: p.num, canale });
+      if (!res.ok) {
+        alert(res.error + (res.mancanti && res.mancanti.length ? '\n\nManca:\n· ' + res.mancanti.join('\n· ') : ''));
+        return;
+      }
+      alert(res.msg);
+      labRicarica();
+    }
+    async function labWhatsApp() {
+      const p = labCorrente.pratica;
+      const res = await apiPost({ action: 'whatsapp_pratica_lab', lab: p.lab, num: p.num });
+      if (!res.ok) { alert(res.error); return; }
+      if (res.link) {
+        window.open(res.link, '_blank');
+        await apiPost({ action: 'segna_whatsapp_lab', lab: p.lab, num: p.num });
+        labRicarica();
+      } else {
+        alert('Numero WhatsApp del laboratorio non impostato: copia il messaggio e invialo dal telefono laboratori.\n\n' + res.testo);
+      }
+    }
+    async function labModificaPrescrizione() {
+      const p = labCorrente.pratica;
+      const indicazioni = document.getElementById('labNuoveIndicazioni').value;
+      if (!indicazioni.trim()) { alert('Scrivi le nuove indicazioni.'); return; }
+      const res = await apiPost({ action: 'modifica_prescrizione_lab', lab: p.lab, num: p.num, indicazioni });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) labRicarica();
+    }
+    async function labRientro() {
+      const p = labCorrente.pratica;
+      const res = await apiPost({ action: 'rientro_pratica_lab', lab: p.lab, num: p.num,
+        dataRientro: document.getElementById('labDataRientro').value });
+      alert(res.ok ? 'Rientro registrato: compito creato per la segreteria.' : res.error);
+      if (res.ok) labRicarica();
+    }
+    async function labConsegna() {
+      const p = labCorrente.pratica;
+      const res = await apiPost({ action: 'consegna_pratica_lab', lab: p.lab, num: p.num,
+        dataConsegna: document.getElementById('labDataConsegna').value });
+      if (!res.ok) alert(res.error); else labRicarica();
+    }
+    async function labDatiChiusura() {
+      const p = labCorrente.pratica;
+      const res = await apiPost({ action: 'dati_chiusura_lab', lab: p.lab, num: p.num,
+        importo: document.getElementById('labImporto').value,
+        nFattura: document.getElementById('labFattura').value,
+        pagamento: document.getElementById('labPagamento').value });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) labRicarica();
+    }
+
+
+    // =========================================================
+    // REGISTRO RX e REGISTRO UDI (v3.11)
+    // =========================================================
+    let rxData = null;
+    let udiData = null;
+
+    async function loadRx() {
+      const box = document.getElementById('rxContainer');
+      try {
+        const data = await apiPost({ action: 'get_rx' });
+        if (!data.ok) { box.innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore.') + '</p></div>'; return; }
+        rxData = data;
+        document.getElementById('rxFascia').innerHTML =
+          '<option value="">—</option>' + (data.fasce || []).map(f => '<option>' + esc(f) + '</option>').join('');
+        document.getElementById('rxTipo').innerHTML =
+          (data.tipi || []).map(t => '<option>' + esc(t.nome) + '</option>').join('');
+        document.getElementById('rxApparecchiatura').innerHTML =
+          (data.apparecchiature || []).map(a => '<option>' + esc(a) + '</option>').join('');
+        rxTipoCambia();
+        renderRx();
+      } catch (e) { box.innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
+    }
+    function rxTipoCambia() {
+      if (!rxData) return;
+      const nome = document.getElementById('rxTipo').value;
+      const t = (rxData.tipi || []).find(x => x.nome === nome);
+      if (!t) return;
+      document.getElementById('rxCodice').textContent = 'Codice nomenclatore: ' + t.codice;
+      const par = document.getElementById('rxParametri');
+      if (!par.value || par.dataset.auto === '1') { par.value = t.parametri || ''; par.dataset.auto = '1'; }
+    }
+    function renderRx() {
+      const box = document.getElementById('rxContainer');
+      if (!rxData) return;
+      const esami = rxData.esami || [];
+      box.innerHTML = '<div class="sec-title" style="margin-top:14px;">Esami di oggi: ' + rxData.oggi + '</div>' +
+        (esami.length ? esami.map(e =>
+          '<div class="card"><span class="badge b-teal">' + esc(e.tipo) + '</span>' +
+          '<span class="badge">' + esc(e.codice) + '</span>' +
+          '<h3>' + esc(e.paziente) + (e.gso ? ' · GSO ' + esc(e.gso) : '') + '</h3>' +
+          '<p class="meta">' + esc(e.data) + ' ' + esc(e.ora) + ' · ' + esc(e.apparecchiatura) +
+          (e.parametri ? ' · ' + esc(e.parametri) : '') +
+          (e.dap ? ' · DAP ' + esc(e.dap) : '') +
+          ' · Medico: ' + esc(e.medico) + '</p>' +
+          (e.motivazione ? '<p>' + esc(e.motivazione) + '</p>' : '') + '</div>').join('')
+        : '<div class="card"><p>Nessun esame registrato.</p></div>');
+    }
+    async function salvaRx() {
+      const msg = document.getElementById('rxMsg');
+      const res = await apiPost({
+        action: 'registra_rx',
+        paziente: document.getElementById('rxPaziente').value,
+        gso: document.getElementById('rxGso').value,
+        sesso: document.getElementById('rxSesso').value,
+        fascia: document.getElementById('rxFascia').value,
+        tipo: document.getElementById('rxTipo').value,
+        apparecchiatura: document.getElementById('rxApparecchiatura').value,
+        parametri: document.getElementById('rxParametri').value,
+        dap: document.getElementById('rxDap').value,
+        durata: document.getElementById('rxDurata').value,
+        medico: document.getElementById('rxMedico').value,
+        motivazione: document.getElementById('rxMotivazione').value,
+        note: document.getElementById('rxNote').value
+      });
+      msg.textContent = res.ok ? res.msg : (res.error || 'Errore.');
+      if (res.ok) {
+        document.getElementById('rxPaziente').value = '';
+        document.getElementById('rxGso').value = '';
+        document.getElementById('rxMotivazione').value = '';
+        document.getElementById('rxNote').value = '';
+        loadRx();
+      }
+    }
+
+    async function loadUdi() {
+      const box = document.getElementById('udiContainer');
+      try {
+        const data = await apiPost({ action: 'get_udi' });
+        if (!data.ok) { box.innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore.') + '</p></div>'; return; }
+        udiData = data;
+        document.getElementById('udiMarca').innerHTML =
+          (data.marche || []).map(m => '<option>' + esc(m) + '</option>').join('');
+        renderUdi();
+      } catch (e) { box.innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
+    }
+    function renderUdi() {
+      const box = document.getElementById('udiContainer');
+      if (!udiData) return;
+      const items = udiData.items || [];
+      box.innerHTML = '<div class="sec-title" style="margin-top:14px;">Ultimi impianti registrati</div>' +
+        (items.length ? items.map(u =>
+          '<div class="card"><span class="badge b-teal">' + esc(u.marca) + '</span>' +
+          (u.lotto ? '<span class="badge">Lotto ' + esc(u.lotto) + '</span>' : '') +
+          '<h3>' + esc(u.paziente) + (u.gso ? ' · GSO ' + esc(u.gso) : '') + ' · Pos. ' + esc(u.posizione) + '</h3>' +
+          '<p class="meta">Inserito: ' + esc(u.dataInserzione) + ' · ' + esc(u.medico) +
+          (u.dimensione ? ' · ' + esc(u.dimensione) : '') +
+          (u.scadenza ? ' · Scad. dispositivo: ' + esc(u.scadenza) : '') + '</p>' +
+          '<p class="meta" style="word-break:break-all;">' + esc(u.codice) + '</p></div>').join('')
+        : '<div class="card"><p>Nessun impianto registrato.</p></div>');
+    }
+    async function analizzaUdi() {
+      const codice = document.getElementById('udiCodice').value;
+      const msg = document.getElementById('udiParsedMsg');
+      if (!codice.trim()) { msg.textContent = ''; return; }
+      const res = await apiPost({ action: 'analizza_udi', codice });
+      if (!res.ok || !res.parsed) { msg.textContent = 'Codice non letto: compila i campi a mano.'; return; }
+      const p = res.parsed;
+      document.getElementById('udiDi').value = p.udiDi || '';
+      document.getElementById('udiLotto').value = p.lotto || '';
+      document.getElementById('udiSeriale').value = p.seriale || '';
+      document.getElementById('udiScadenza').value = p.scadenza || '';
+      msg.textContent = p.daVerificare
+        ? 'Campi estratti dal codice concatenato: verifica lotto e seriale prima di registrare.'
+        : 'Campi estratti dal codice: verifica e registra.';
+    }
+    async function salvaUdi() {
+      const msg = document.getElementById('udiMsg');
+      const res = await apiPost({
+        action: 'registra_udi',
+        marca: document.getElementById('udiMarca').value,
+        codice: document.getElementById('udiCodice').value,
+        udiDi: document.getElementById('udiDi').value,
+        lotto: document.getElementById('udiLotto').value,
+        seriale: document.getElementById('udiSeriale').value,
+        scadenza: document.getElementById('udiScadenza').value,
+        dimensione: document.getElementById('udiDimensione').value,
+        paziente: document.getElementById('udiPaziente').value,
+        gso: document.getElementById('udiGso').value,
+        posizione: document.getElementById('udiPosizione').value,
+        dataInserzione: document.getElementById('udiData').value,
+        medico: document.getElementById('udiMedico').value,
+        note: document.getElementById('udiNote').value
+      });
+      msg.textContent = res.ok ? res.msg : (res.error || 'Errore.');
+      if (res.ok) {
+        document.getElementById('udiCodice').value = '';
+        document.getElementById('udiDi').value = '';
+        document.getElementById('udiLotto').value = '';
+        document.getElementById('udiSeriale').value = '';
+        document.getElementById('udiScadenza').value = '';
+        document.getElementById('udiPaziente').value = '';
+        document.getElementById('udiGso').value = '';
+        document.getElementById('udiParsedMsg').textContent = '';
+        loadUdi();
+      }
+    }
+
   </script>
 </body>
 </html>
