@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.8</title>
+  <title>DI NARDO — Gestionale v3.8.1</title>
   <style>
     :root {
       --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
@@ -58,6 +58,9 @@
     .chk-voce { flex: 1; }
     .chk-firma { white-space: nowrap; }
     .chk-scaduta { color: #c62828; font-weight: 700; }
+    .chk-main { display: flex; gap: 8px; align-items: flex-start; flex: 1; text-align: left; background: none; border: none; padding: 0; font: inherit; cursor: pointer; color: inherit; }
+    .chk-exp { background: none; border: none; cursor: pointer; font: inherit; color: #00838f; padding: 0 2px; white-space: nowrap; }
+    .chk-dett { padding: 2px 2px 8px 28px; border-bottom: 1px solid #eee; }
 
     .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
     .card h3 { margin: 0 0 6px; font-size: 15px; color: var(--petrolio); }
@@ -250,7 +253,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.8</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.8.1</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -276,7 +279,7 @@
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.8</div>
+          <div class="hdr-sub">Gestionale · v3.8.1</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -659,8 +662,10 @@
               <select id="chkRuolo"><option>Segreteria</option><option>ASO</option></select>
               <label>Momento</label>
               <select id="chkMomento"><option>Apertura</option><option>Chiusura</option></select>
-              <label>Voce</label>
-              <input id="chkVoce" placeholder="Testo della voce">
+              <label>Voce breve (titolo mostrato in lista)</label>
+              <input id="chkVoceBreve" placeholder="Es. Controllare quanti bolli abbiamo">
+              <label>Voce — testo completo (dettaglio, dai protocolli)</label>
+              <input id="chkVoce" placeholder="Testo completo della voce">
               <label>Ordine</label>
               <input id="chkOrdine" type="number" value="1" min="1">
               <label>Entro le</label>
@@ -698,7 +703,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.8</p>
+            <p><strong>Installata:</strong> v3.8.1</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -732,7 +737,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.8';
+    const VERSIONE_APP = 'v3.8.1';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -3015,19 +3020,34 @@
     let chkOggi = null;
     let chkAdminData = null;
 
+    // v3.8.1: in lista si vede SOLO la voce breve; il testo completo si
+    // apre dal pulsante «testo» (le spiegazioni stanno nei protocolli).
+    function chkDettHtml(v, key) {
+      return '<div class="chk-dett hidden" id="chkdet-' + key + '"><p class="meta" style="margin:2px 0;">' + esc(v.voce) +
+        '</p><p class="meta" style="margin:2px 0;">Dettaglio completo nel protocollo di riferimento.</p></div>';
+    }
+
     function chkGruppoHtml(g) {
       const fatte = g.voci.filter(v => v.fatta).length;
       let h = '<div class="chk-gruppo"><div class="chk-head"><strong>' + esc(g.momento) + '</strong>' +
         '<span class="meta">entro le ' + esc(g.entroLe) + ' · ' + fatte + '/' + g.voci.length + '</span></div>';
       g.voci.forEach(v => {
+        const breve = esc(v.voceBreve || v.voce);
         if (v.fatta) {
-          h += '<div class="chk-row chk-done"><span class="chk-box">✅</span><span class="chk-voce">' + esc(v.voce) +
-            '</span><span class="meta chk-firma">' + esc(v.firma) + ' · ' + esc(v.orario) + '</span></div>';
+          h += '<div class="chk-row chk-done"><span class="chk-box">✅</span><span class="chk-voce">' + breve +
+            '</span><span class="meta chk-firma">' + esc(v.firma) + ' · ' + esc(v.orario) + '</span>' +
+            '<button class="chk-exp" onclick="toggleChkDet(\'' + v.id + '\')">testo ▾</button></div>' + chkDettHtml(v, v.id);
         } else {
-          h += '<button class="chk-row" onclick="completaVoceChk(\'' + v.id + '\', this)"><span class="chk-box">⬜</span><span class="chk-voce">' + esc(v.voce) + '</span></button>';
+          h += '<div class="chk-row"><button class="chk-main" onclick="completaVoceChk(\'' + v.id + '\', this)"><span class="chk-box">⬜</span><span class="chk-voce">' + breve + '</span></button>' +
+            '<button class="chk-exp" onclick="toggleChkDet(\'' + v.id + '\')">testo ▾</button></div>' + chkDettHtml(v, v.id);
         }
       });
       return h + '</div>';
+    }
+
+    function toggleChkDet(id) {
+      const el = document.getElementById('chkdet-' + id);
+      if (el) el.classList.toggle('hidden');
     }
 
     function chkCompitiExtraHtml(extra) {
@@ -3118,18 +3138,23 @@
           (a.admin.gruppi || []).forEach(g => {
             h += '<div class="card"><h3>' + esc(g.ruolo) + ' · ' + esc(g.momento) + ' <span class="meta">entro le ' + esc(g.entroLe) + '</span>' +
               (g.scaduta ? ' <span class="chk-scaduta">⚠️ SCADUTA</span>' : '') + '</h3>';
+            if (g.ruolo === 'ASO') {
+              if (g.nonAssegnata) h += '<p class="meta" style="margin:2px 0 6px;">Non assegnata: nessuna ASO in turno oggi.</p>';
+              else if (g.assegnataA && g.assegnataA.length) h += '<p class="meta" style="margin:2px 0 6px;">Assegnata a: <strong>' + g.assegnataA.map(esc).join(', ') + '</strong>' + (g.fallbackAssegnazione ? ' (assegnazione di riserva: nessuna ASO nella sala prevista)' : '') + '</p>';
+            }
             g.persone.forEach(p => {
               h += '<p style="margin:4px 0;"><strong>' + esc(p.persona) + '</strong>: ' + p.fatte + '/' + p.totale + ' (' + p.pct + '%)</p>';
               if (p.mancanti && p.mancanti.length) h += '<p class="meta" style="margin:2px 0 8px;">Mancano: ' + p.mancanti.map(esc).join(' · ') + '</p>';
             });
             if (g.voci && g.voci.length) {
-              h += '<div>' + g.voci.map(v => v.fatta
-                ? '<div class="chk-row chk-done"><span class="chk-box">✅</span><span class="chk-voce">' + esc(v.voce) + '</span><span class="meta chk-firma">' + esc(v.firma) + ' · ' + esc(v.orario) + '</span></div>'
-                : '<div class="chk-row"><span class="chk-box">⬜</span><span class="chk-voce">' + esc(v.voce) + '</span></div>').join('') + '</div>';
+              h += '<div>' + g.voci.map(v => (v.fatta
+                ? '<div class="chk-row chk-done"><span class="chk-box">✅</span><span class="chk-voce">' + esc(v.voceBreve || v.voce) + '</span><span class="meta chk-firma">' + esc(v.firma) + ' · ' + esc(v.orario) + '</span><button class="chk-exp" onclick="toggleChkDet(\'adm-' + v.id + '\')">testo ▾</button></div>'
+                : '<div class="chk-row"><span class="chk-box">⬜</span><span class="chk-voce">' + esc(v.voceBreve || v.voce) + '</span><button class="chk-exp" onclick="toggleChkDet(\'adm-' + v.id + '\')">testo ▾</button></div>')
+                + chkDettHtml(v, 'adm-' + v.id)).join('') + '</div>';
             }
             h += '</div>';
           });
-          h += '<p class="meta">Alert di scadenza: trigger ' + esc(a.trigger || 'non installato') + '; in ogni caso il controllo scatta anche all\u2019apertura dell\u2019app da parte dei responsabili.</p>';
+          h += '<p class="meta">' + (a.trigger === 'attivo' ? 'Alert automatici attivi.' : 'Alert automatici: controllo all\u2019apertura dell\u2019app.') + '</p>';
           adm.innerHTML = h;
           wrap.classList.remove('hidden');
           renderModelliChecklist(a.modelli || []);
@@ -3145,7 +3170,7 @@
       Object.keys(gruppi).sort().forEach(k => {
         h += '<p style="margin:10px 0 4px;"><strong>' + esc(k) + '</strong></p>';
         gruppi[k].sort((a, b) => a.ordine - b.ordine).forEach(m => {
-          h += '<div class="chk-row"><span class="chk-voce">' + esc(m.voce) + '</span><span class="meta">entro ' + esc(m.entroLe) + (m.attiva ? '' : ' · DISATTIVA') + '</span>' +
+          h += '<div class="chk-row"><span class="chk-voce"><strong>' + esc(m.voceBreve || m.voce) + '</strong><br><span class="meta">' + esc(m.voce) + '</span></span><span class="meta">entro ' + esc(m.entroLe) + (m.attiva ? '' : ' · DISATTIVA') + '</span>' +
             '<button class="btn-back" style="margin:0;" onclick="modificaModelloChk(\'' + m.id + '\')">Modifica</button></div>';
         });
       });
@@ -3159,6 +3184,7 @@
       document.getElementById('chkId').value = m.id;
       document.getElementById('chkRuolo').value = m.ruolo;
       document.getElementById('chkMomento').value = m.momento;
+      document.getElementById('chkVoceBreve').value = m.voceBreve || '';
       document.getElementById('chkVoce').value = m.voce;
       document.getElementById('chkOrdine').value = m.ordine;
       document.getElementById('chkEntro').value = m.entroLe;
@@ -3169,6 +3195,7 @@
 
     function resetFormModelloChk() {
       document.getElementById('chkId').value = '';
+      document.getElementById('chkVoceBreve').value = '';
       document.getElementById('chkVoce').value = '';
       document.getElementById('chkOrdine').value = 1;
       document.getElementById('chkEntro').value = '';
@@ -3183,6 +3210,7 @@
         ruolo: document.getElementById('chkRuolo').value,
         momento: document.getElementById('chkMomento').value,
         voce: document.getElementById('chkVoce').value.trim(),
+        voceBreve: document.getElementById('chkVoceBreve').value.trim(),
         ordine: document.getElementById('chkOrdine').value,
         entroLe: document.getElementById('chkEntro').value.trim(),
         attiva: document.getElementById('chkAttiva').checked ? 'Sì' : 'No'
