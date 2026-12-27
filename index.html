@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.5</title>
+  <title>DI NARDO — Gestionale v3.5.1</title>
   <style>
     :root {
       --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
@@ -178,6 +178,16 @@
     /* REGISTRO CHIAMATE v3.5: modello a ticket, vista Giorno, «Tocca a» */
     .badge-slot { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; margin: 0 4px 4px 0; background: #fff; color: var(--red); border: 2px solid var(--red); }
     .tocca-a { font-size: 15px; font-weight: 800; color: var(--petrolio); background: var(--petrolio-light); border-radius: 10px; padding: 8px 12px; margin: 8px 0 4px; }
+
+    /* REGISTRO CHIAMATE v3.5.1: istruzione in evidenza e cronologia */
+    .istruzione-box { background: var(--petrolio-light); border-left: 6px solid var(--petrolio); border-radius: 10px; padding: 10px 12px; margin: 10px 0 4px; }
+    .istruzione-label { font-size: 11px; font-weight: 800; letter-spacing: .4px; color: var(--petrolio); text-transform: uppercase; }
+    .istruzione-frase { font-size: 17px; font-weight: 800; line-height: 1.35; margin-top: 3px; }
+    .istruzione-note { font-size: 13px; margin-top: 4px; }
+    .istruzione-meta { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .timeline-list { margin: 6px 0 0; padding-left: 16px; }
+    .timeline-list li { font-size: 12px; margin-bottom: 6px; line-height: 1.45; }
+    .timeline-list .tl-data { color: var(--muted); white-space: nowrap; }
     .giorno-nav { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
     .giorno-nav button.nav-giorno { flex: none; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); font-size: 18px; font-weight: 800; color: var(--petrolio); cursor: pointer; }
     .giorno-nav input[type="date"] { flex: 1; margin: 0; }
@@ -195,7 +205,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.5</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.5.1</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -221,7 +231,7 @@
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.5</div>
+          <div class="hdr-sub">Gestionale · v3.5.1</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -471,7 +481,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.5</p>
+            <p><strong>Installata:</strong> v3.5.1</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -505,7 +515,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.5';
+    const VERSIONE_APP = 'v3.5.1';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -1621,6 +1631,71 @@
       if (p.priorita === 'Domani') return '<span class="badge b-blu">Domani</span>';
       return '';
     }
+    // v3.5.1: timestamp senza secondi («27/12/2026, 02:33:30» → «27/12/2026, 02:33»)
+    function fmtOra(s) {
+      return String(s || '').replace(/(\d{1,2}:\d{2}):\d{2}\b/g, '$1');
+    }
+    // v3.5.1: compone l'istruzione come una frase dai campi strutturati
+    // («Fissare oggi app» + tempo 30 + medico Isabella → «Fissare oggi
+    // appuntamento di 30 minuti con Isabella»)
+    function fraseIstruzione(p) {
+      const cosa = String(p.istruzione || '').trim()
+        .replace(/\bapp\b/gi, m => (m.charAt(0) === 'A' ? 'Appuntamento' : 'appuntamento'));
+      if (!cosa) return '';
+      let frase = cosa;
+      const tempo = String(p.triageTempo || '').trim();
+      const numTempo = tempo.match(/\d+/);
+      if (numTempo) frase += ' di ' + numTempo[0] + ' minuti';
+      else if (tempo) frase += ' · tempo ' + tempo;
+      if (p.medicoRiferimento) frase += ' con ' + p.medicoRiferimento;
+      return frase;
+    }
+    // v3.5.1: parsing data/ora italiana «dd/mm/yyyy, HH:mm[:ss]»
+    function parseDataOraIT(s) {
+      const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (!m) return null;
+      return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
+    }
+    // v3.5.1: eventi della pratica per la «Cronologia» (più recente in alto,
+    // stesso verso dello Storico). Base: il log eventi del backend (storico),
+    // che copre registrazione, istruzioni, assegnazioni, tentativi, attese,
+    // riattivazioni, chiusura e allegati; gli allegati vengono arricchiti col
+    // link al file. Se lo storico manca (pratiche vecchie), gli eventi si
+    // ricavano dai campi strutturati.
+    function cronologiaPratica(p) {
+      const ev = [];
+      if ((p.storico || []).length) {
+        p.storico.forEach(s => ev.push({ il: s.il, da: s.da, testo: s.evento || '' }));
+      } else {
+        if (p.registrataIl) ev.push({ il: p.registrataIl, da: p.registrataDa, testo: 'Pratica registrata.' });
+        if (p.presaInCaricoIl) ev.push({ il: p.presaInCaricoIl, da: p.presaInCaricoDa, testo: 'Presa in carico.' });
+        if (p.triageIl && p.istruzione) ev.push({ il: p.triageIl, da: p.triageDa, testo: 'Istruzione: ' + fraseIstruzione(p) });
+        (p.tentativi || []).forEach(t => ev.push({ il: t.il, da: t.da, testo: 'Tentativo di chiamata: ' + t.esito + (t.prossimo ? ' · prossimo tentativo: ' + t.prossimo : '') }));
+        if (p.chiusaIl) ev.push({ il: p.chiusaIl, da: p.chiusaDa, testo: 'Chiusa «Fatto»' + (p.chiusuraTipo ? ' (' + p.chiusuraTipo + ')' : '') + '.' });
+      }
+      (p.allegati || []).forEach(a => {
+        const presente = ev.some(e => e.testo.indexOf('Allegato aggiunto: ' + a.nome) === 0);
+        if (!presente) ev.push({ il: a.il, da: a.da, testo: 'Allegato aggiunto: ' + a.nome + '.', allegato: a });
+      });
+      ev.forEach((e, i) => {
+        e._idx = i;
+        if (!e.allegato) {
+          const m = e.testo.match(/^Allegato aggiunto: (.+)\.$/);
+          if (m) {
+            const a = (p.allegati || []).find(x => x.nome === m[1]);
+            if (a) e.allegato = a;
+          }
+        }
+        e._t = parseDataOraIT(e.il);
+      });
+      ev.sort((a, b) => {
+        if (a._t !== null && b._t !== null && a._t !== b._t) return b._t - a._t;
+        if (a._t !== null && b._t === null) return -1;
+        if (a._t === null && b._t !== null) return 1;
+        return b._idx - a._idx;
+      });
+      return ev;
+    }
     function setChiamateStato(s) {
       chStatoFiltro = s;
       document.querySelectorAll('#chiamateChipsStato .chip').forEach(ch =>
@@ -1700,7 +1775,7 @@
         '<p class="meta">' +
         (p.stato !== 'Fatta' && p.toccaA ? 'Tocca a: <strong>' + esc(p.toccaA) + '</strong> · ' : '') +
         'Registrata da ' + esc(p.registrataDa) + ' · ' + esc(p.registrataIl) + '</p>' +
-        (p.istruzione ? '<p class="meta">📋 Istruzione: ' + esc(p.istruzione) + (p.medicoRiferimento ? ' · medico ' + esc(p.medicoRiferimento) : '') + (p.triageTempo ? ' · ' + esc(p.triageTempo) : '') + '</p>' : '') +
+        (p.istruzione ? '<p class="meta">📋 ' + esc(fraseIstruzione(p)) + '</p>' : '') +
         (p.stato === 'In attesa' ? '<p class="meta">⏳ In attesa di <strong>' + esc(p.attesaReferente) + '</strong> fino al ' + esc(formatData(p.attesaData)) + '</p>' : '') +
         (tent ? '<p class="meta">📞 Tentativi: ' + tent + ' (ultimo: ' + esc(p.tentativi[tent - 1].esito) + ')</p>' : '') +
         ((p.allegati || []).length ? '<p class="meta">📎 Allegati: ' + p.allegati.length + '</p>' : '') +
@@ -1779,37 +1854,43 @@
       const aperta = p.stato !== 'Fatta';
       let html = '<div class="card has-tag ' + classeStatoPratica(p) + '">' +
         (p.prova ? '<span class="tag-prova">PROVA</span>' : '') +
-        badgeStatoPratica(p) + badgePriorita(p) + badgeSlot(p) +
+        badgeStatoPratica(p) + (p.istruzione ? '' : badgePriorita(p)) + badgeSlot(p) +
         '<span class="tipo-pratica">Tipo: ' + esc(p.tipologia) + '</span>' +
         '<h3>' + esc(p.iniziali || '—') + (p.codiceGso ? ' <span class="meta">' + esc(p.codiceGso) + '</span>' : '') + '</h3>' +
         (aperta && p.toccaA ? '<div class="tocca-a">👉 Tocca a: ' + esc(p.toccaA) + '</div>' : '') +
+        (p.istruzione ? '<div class="istruzione-box"><div class="istruzione-label">📋 Istruzione' + (badgePriorita(p) ? ' ' + badgePriorita(p) : '') + '</div>' +
+          '<div class="istruzione-frase">' + esc(fraseIstruzione(p)) + '</div>' +
+          (p.triageNote ? '<div class="istruzione-note">Note: ' + esc(p.triageNote) + '</div>' : '') +
+          (p.triageDa ? '<div class="istruzione-meta">Istruzione di ' + esc(p.triageDa) + (p.triageIl ? ' · ' + esc(fmtOra(p.triageIl)) : '') + '</div>' : '') +
+          '</div>' : '') +
         (p.motivo ? '<div class="testo">' + esc(p.motivo) + '</div>' : '') +
         '<p class="meta">Origine: <strong>' + esc(p.origine) + '</strong>' +
         (p.origineNome ? ' · segnalata da ' + esc(p.origineNome) : '') +
-        '<br>Registrata da <strong>' + esc(p.registrataDa) + '</strong> · ' + esc(p.registrataIl) +
+        '<br>Registrata da <strong>' + esc(p.registrataDa) + '</strong> · ' + esc(fmtOra(p.registrataIl)) +
         (p.gruppoFamiglia ? '<br>👨‍👩‍👧 Gruppo famiglia: <strong>' + esc(p.gruppoFamiglia) + '</strong>' : '') +
-        (p.presaInCaricoDa ? '<br>Presa in carico: <strong>' + esc(p.presaInCaricoDa) + '</strong> · ' + esc(p.presaInCaricoIl) : '') +
-        (p.istruzione || p.triageDa ? '<br>📋 Istruzione' + (p.triageDa ? ' di <strong>' + esc(p.triageDa) + '</strong> · ' + esc(p.triageIl) : '') +
-          (p.istruzione ? ': <strong>' + esc(p.istruzione) + '</strong>' : '') +
-          (p.medicoRiferimento ? ' · medico di riferimento ' + esc(p.medicoRiferimento) : '') +
-          (p.triageTempo ? ' · tempo ' + esc(p.triageTempo) : '') +
-          (p.triageNote ? ' · ' + esc(p.triageNote) : '') : '') +
         (p.stato === 'In attesa' ? '<br>⏳ In attesa di <strong>' + esc(p.attesaReferente) + '</strong> fino al ' + esc(formatData(p.attesaData)) + (p.attesaMotivo ? ' · ' + esc(p.attesaMotivo) : '') : '') +
-        (p.stato === 'Fatta' ? '<br>✅ Chiusa (' + esc(p.chiusuraTipo) + ') da <strong>' + esc(p.chiusaDa) + '</strong> · ' + esc(p.chiusaIl) + (p.chiusuraNota ? ' · ' + esc(p.chiusuraNota) : '') : '') +
+        (p.stato === 'Fatta' ? '<br>✅ Chiusa (' + esc(p.chiusuraTipo) + ') da <strong>' + esc(p.chiusaDa) + '</strong> · ' + esc(fmtOra(p.chiusaIl)) + (p.chiusuraNota ? ' · ' + esc(p.chiusuraNota) : '') : '') +
         '</p>';
 
-      // Tentativi (storico, sempre visibile)
-      if ((p.tentativi || []).length) {
-        html += '<div class="azione-box"><h4>📞 Tentativi di chiamata</h4><ul class="storico-list">' +
-          p.tentativi.map(t => '<li><strong>' + esc(t.esito) + '</strong> · ' + esc(t.il) + ' · ' + esc(t.da) +
-            (t.prossimo ? ' · prossimo: ' + esc(t.prossimo) : '') + '</li>').join('') + '</ul></div>';
+      // Cronologia (v3.5.1): tutti gli eventi della pratica in ordine di
+      // tempo, più recente in alto — registrazione, istruzioni, tentativi,
+      // allegati (con link apribile), attese, assegnazioni, chiusura.
+      const cronologia = cronologiaPratica(p);
+      html += '<div class="azione-box"><h4>🕘 Cronologia</h4>';
+      if (cronologia.length) {
+        html += '<ul class="timeline-list">' + cronologia.map(e => {
+          let testo = esc(e.testo);
+          if (e.allegato) {
+            testo = testo.replace(esc(e.allegato.nome),
+              '<a href="' + esc(e.allegato.url) + '" target="_blank" rel="noopener">' + esc(e.allegato.nome) + '</a>');
+          }
+          return '<li><span class="tl-data">' + esc(fmtOra(e.il)) + '</span> · <strong>' + esc(e.da || '') + '</strong> — ' + testo + '</li>';
+        }).join('') + '</ul>';
+      } else {
+        html += '<p class="meta">Nessun evento registrato.</p>';
       }
-      // Allegati (sempre accessibili)
-      html += '<div class="azione-box"><h4>📎 Allegati foto/video</h4>';
-      if ((p.allegati || []).length) {
-        html += p.allegati.map(a => '<p style="margin:4px 0;"><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.nome) + '</a> <span class="meta">· ' + esc(a.da) + ' · ' + esc(a.il) + '</span></p>').join('');
-      } else html += '<p class="meta">Nessun allegato.</p>';
-      html += '<input type="file" id="prFile" accept="image/*,video/*">' +
+      html += '<h4 style="margin-top:12px;">📎 Aggiungi allegato foto/video</h4>' +
+        '<input type="file" id="prFile" accept="image/*,video/*">' +
         '<button class="btn btn-outline btn-small" onclick="caricaAllegato()">Carica allegato</button>' +
         '<p class="meta" id="prFileMsg"></p></div>';
 
@@ -1836,8 +1917,10 @@
             '<p class="meta">Tocca a <strong>' + esc(p.istruttore || '—') + '</strong> decidere cosa fare. Appena dà l\u2019istruzione, il ticket passa all\u2019esecuzione.</p></div>';
         }
       } else {
-        // «Da risolvere» o «Da eseguire»: tocca all'esecutore (segreteria o persona)
-        html += '<div class="azione-box"><h4>📞 Passaggio corrente: esecuzione — tocca a ' + esc(p.toccaA || 'Segreteria') + '</h4>';
+        // «Da risolvere» o «Da eseguire»: tocca all'esecutore (segreteria o
+        // persona). Niente intestazione «Passaggio corrente … tocca a …»:
+        // duplicherebbe il «Tocca a» in alto (snellimento v3.5.1).
+        html += '<div class="azione-box">';
         if (p.stato === 'Da risolvere') {
           html += '<p class="meta">Se serve prima una decisione, chiedi un\u2019istruzione; altrimenti esegui direttamente qui sotto.</p>' +
             '<label>Chiedi istruzione a</label><input id="prIstruttore" list="dlPersone" placeholder="Nome di chi deve decidere (medico, Alessia, Marika…)">' +
@@ -1867,11 +1950,6 @@
             '<label>Motivo</label><input id="prAttesaMotivo" placeholder="Perché si aspetta">' +
             '<button class="btn btn-outline btn-small" onclick="attesaPratica()">Metti in attesa</button></div>';
         }
-      }
-      // Storico (sempre accessibile)
-      if ((p.storico || []).length) {
-        html += '<div class="azione-box"><h4>🕘 Storico</h4><ul class="storico-list">' +
-          p.storico.slice().reverse().map(s => '<li>' + esc(s.evento) + ' <span class="meta">· ' + esc(s.il) + '</span></li>').join('') + '</ul></div>';
       }
       html += '</div>';
       document.getElementById('praticaDettaglio').innerHTML = html;
