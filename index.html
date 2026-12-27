@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.3</title>
+  <title>DI NARDO — Gestionale v3.3.1</title>
   <style>
     :root {
       --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
@@ -69,7 +69,7 @@
        leggibile e cliccabile senza finire sotto il pulsante microfono (FAB). */
     #compitiContainer, #compitoDettaglio { padding-bottom: 84px; }
 
-    /* TURNI v3.3: viste giorno/settimana/mese, nome colorato per sala, griglia mese */
+    /* TURNI v3.3.1: viste giorno/settimana/mese, nome colorato per sala, griglia mese */
     .turni-nav { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
     .turni-nav input[type="date"] { flex: 1; width: auto; }
     .turno-giorno { cursor: pointer; }
@@ -148,7 +148,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.3</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.3.1</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -174,7 +174,7 @@
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.3</div>
+          <div class="hdr-sub">Gestionale · v3.3.1</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -372,7 +372,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.3</p>
+            <p><strong>Installata:</strong> v3.3.1</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -406,7 +406,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.3';
+    const VERSIONE_APP = 'v3.3.1';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -1057,7 +1057,7 @@
       }
     }
 
-    // ================= TURNI v3.3 =================
+    // ================= TURNI v3.3.1 =================
     // Viste Giorno / Settimana / Mese. I dati arrivano dal backend GIÀ
     // filtrati per permessi: un utente normale riceve solo i propri turni;
     // Titolari ed Enrica ricevono quelli di tutti (vedeTutti = true) e solo
@@ -1194,7 +1194,6 @@
         (t.tipo ? '<span class="meta">' + esc(t.tipo) + '</span>' : '') + '</p>' +
         '<p style="margin:2px 0;font-size:14px;"><strong>🕘 ' + esc(t.dalle || '') + (t.alle ? ' – ' + esc(t.alle) : '') + '</strong>' +
         (t.pausa ? ' · ☕ Pausa: ' + esc(t.pausa) : '') + '</p>' +
-        (t.note ? '<p class="meta">' + esc(t.note) + '</p>' : '') +
         '</div>';
     }
     function assenzaCard(a) {
