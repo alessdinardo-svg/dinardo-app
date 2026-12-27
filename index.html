@@ -3,32 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#111214">
+  <meta name="theme-color" content="#0b4f5c">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.8.2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>DI NARDO — Gestionale v3.9</title>
   <style>
     :root {
-      --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
-      --petrolio: #0f4c4c; --petrolio-light: #e6f2f2;
-      --text: #1b2a2f; --muted: #68737a; --border: #e3e3de;
-      --red: #c62828; --ok: #1b7e3c; --blu: #1565c0;
+      --bg: #f6f3ec; --card: #ffffff; --nero: #0d3540; --oro: #d9930d;
+      --petrolio: #0b5563; --petrolio-light: #e3f0ef;
+      --teal1: #0b4f5c; --teal2: #0e6a72; --verde: #1f9d74;
+      --text: #1b2a2f; --muted: #68737a; --border: #e7e1d3;
+      --red: #c62828; --ok: #1f9d74; --blu: #1565c0;
+      --ombra: 0 2px 10px rgba(11,79,92,0.07);
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; }
     .app-shell { width: 100%; max-width: 520px; min-height: 100vh; padding-bottom: 92px; position: relative; }
 
     /* LOGIN */
     .login-wrap { padding: 28px 18px; display: flex; flex-direction: column; justify-content: center; min-height: 92vh; }
     .login-card { background: var(--card); border-radius: 20px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.10); }
-    .login-band { background: var(--nero); color: #fff; padding: 18px 20px; border-bottom: 3px solid var(--oro); }
+    .login-band { background: linear-gradient(135deg, var(--teal1), var(--teal2)); color: #fff; padding: 18px 20px; }
     .login-band .brand-title { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
-    .login-band .brand-sub { font-size: 12px; color: #cfcfcf; margin-top: 2px; }
+    .login-band .brand-sub { font-size: 12px; color: #cfe6e4; margin-top: 2px; }
     .login-body { padding: 20px; }
     label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 4px; }
     input, textarea, select { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 15px; background: #fafafa; color: var(--text); }
     .btn { width: 100%; padding: 12px 14px; border-radius: 12px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 14px; }
-    .btn-petrolio { background: var(--petrolio); color: #fff; }
-    .btn-nero { background: var(--nero); color: #fff; }
+    .btn-petrolio { background: var(--verde); color: #fff; }
+    .btn-nero { background: var(--teal1); color: #fff; }
     .btn-oro { background: var(--oro); color: #fff; }
     .btn-outline { background: transparent; border: 1px solid var(--petrolio); color: var(--petrolio); }
     .btn-small { width: auto; padding: 8px 12px; margin-top: 8px; font-size: 13px; }
@@ -36,16 +41,16 @@
     .msg-err { color: var(--red); }
     .msg-ok { color: var(--ok); }
 
-    /* HEADER NERO (come gestionale Muse) */
-    header { background: var(--nero); color: #fff; padding: 12px 16px; border-bottom: 3px solid var(--oro); position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; }
+    /* HEADER TEAL (v3.9: modello vecchio gestionale) */
+    header { background: linear-gradient(90deg, var(--teal1), var(--teal2)); color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(11,79,92,0.18); }
     .hdr-title { font-weight: 800; font-size: 16px; letter-spacing: 1px; }
-    .hdr-sub { font-size: 11px; color: #cfcfcf; }
+    .hdr-sub { font-size: 11px; color: #cfe6e4; }
     .hdr-user { font-size: 11px; color: #e8e8e8; text-align: right; }
 
     main { padding: 14px; }
     .sec-title { font-size: 12px; font-weight: 800; letter-spacing: 1px; color: var(--muted); margin: 16px 2px 8px; text-transform: uppercase; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .tile { background: var(--card); border-radius: 16px; padding: 14px 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.03); text-align: left; }
+    .tile { background: var(--card); border-radius: 16px; padding: 14px 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; cursor: pointer; box-shadow: var(--ombra); text-align: left; }
     .tile:active { transform: scale(0.98); background: var(--petrolio-light); }
     .tile-ico { font-size: 20px; }
     .tile-label { font-size: 13px; font-weight: 700; color: var(--text); }
@@ -62,7 +67,7 @@
     .chk-exp { background: none; border: none; cursor: pointer; font: inherit; color: #00838f; padding: 0 2px; white-space: nowrap; }
     .chk-dett { padding: 2px 2px 8px 28px; border-bottom: 1px solid #eee; }
 
-    .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--border); box-shadow: var(--ombra); }
     .card h3 { margin: 0 0 6px; font-size: 15px; color: var(--petrolio); }
     .card p { margin: 4px 0; font-size: 13px; line-height: 1.45; }
     .meta { font-size: 12px; color: var(--muted); }
@@ -145,10 +150,10 @@
     .fab-detta.stop { width: auto; height: auto; border-radius: 99px; padding: 14px 18px; background: var(--red); font-size: 13px; font-weight: 800; box-shadow: 0 6px 16px rgba(198,40,40,0.4); }
     .detta-panel { position: fixed; left: 50%; transform: translateX(-50%); bottom: 150px; width: calc(100% - 20px); max-width: 500px; max-height: 40vh; overflow-y: auto; background: #142224; color: #fff; border-radius: 16px; padding: 14px; z-index: 39; }
 
-    /* BARRA INFERIORE NERA (come gestionale Muse) */
-    nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; background: var(--nero); display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 30; }
-    nav button { background: none; border: none; color: #bdbdbd; font-size: 10px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
-    nav button.active { color: var(--oro); font-weight: 800; }
+    /* BARRA INFERIORE MOBILE (v3.9: bianca, attiva teal; su PC è nascosta) */
+    nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; background: #ffffff; border-top: 1px solid var(--border); box-shadow: 0 -2px 12px rgba(11,79,92,0.08); display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 30; }
+    nav button { background: none; border: none; color: #84949a; font-size: 10px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font-family: inherit; }
+    nav button.active { color: var(--teal2); font-weight: 800; }
     nav button .ico { font-size: 18px; }
     /* REGISTRO CHIAMATE v3.4: schede compatte, dettaglio pratica, storico */
     .pratica-card { cursor: pointer; }
@@ -243,6 +248,45 @@
     .acc-box.open .acc-chev { transform: rotate(180deg); }
     .firma-note { font-size: 11px; margin-top: 10px; }
     .hidden { display: none !important; }
+
+    /* ================= v3.9: SIDEBAR PC + LAYOUT RESPONSIVE =================
+       Restyling sul modello del vecchio gestionale: su schermi larghi
+       (>=1024px) barra laterale teal con tutte le voci e contenuti in
+       griglia; su mobile struttura invariata con la barra in basso. */
+    .sidebar { display: none; }
+    @media (min-width: 1024px) {
+      body { justify-content: flex-start; }
+      .app-shell { max-width: none; padding-bottom: 24px; }
+      #appContent { padding-left: 264px; }
+      .sidebar { display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; width: 264px; z-index: 35;
+        background: linear-gradient(180deg, var(--teal1), var(--teal2)); color: #fff; padding: 20px 14px; overflow-y: auto; }
+      .side-brand { padding: 2px 8px 16px; border-bottom: 1px solid rgba(255,255,255,0.18); margin-bottom: 12px; }
+      .side-brand .sb-title { font-size: 21px; font-weight: 800; letter-spacing: 1px; }
+      .side-brand .sb-sub { font-size: 11px; color: #cfe6e4; margin-top: 2px; }
+      .side-gruppo { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; color: #9fd0cb; margin: 14px 8px 6px; text-transform: uppercase; }
+      .side-btn { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; color: #eaf4f3;
+        font-family: inherit; font-size: 13.5px; font-weight: 600; text-align: left; padding: 9px 12px; border-radius: 12px; cursor: pointer; margin-bottom: 2px; }
+      .side-btn:hover { background: rgba(255,255,255,0.10); }
+      .side-btn.active { background: rgba(255,255,255,0.20); color: #fff; font-weight: 700; }
+      .side-btn .ico { font-size: 16px; flex: none; }
+      .side-btn .side-label { flex: 1; }
+      .side-count { flex: none; font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.22); color: #fff; border-radius: 99px; padding: 1px 8px; }
+      .side-count:empty { display: none; }
+      header { padding: 14px 22px; }
+      main { max-width: 1200px; margin: 0 auto; padding: 18px 22px; }
+      nav { display: none; }
+      .fab-detta { bottom: 24px; }
+      .detta-panel { left: calc(50% + 132px); }
+      /* Home Oggi in griglia: alert e chiusura a tutta larghezza, blocchi affiancati */
+      #view-oggi { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; align-items: start; }
+      #view-oggi > #oggiUpdate, #view-oggi > #oggiAlertV37, #view-oggi > .closure-panel { grid-column: 1 / -1; }
+      #view-oggi > #oggiUpdate:empty, #view-oggi > #oggiAlertV37:empty { display: none; }
+      /* Liste schede Compiti su due colonne */
+      #compitiContainer { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+      #compitiContainer > .gruppo-title { grid-column: 1 / -1; }
+      #compitiContainer > .card:has(.riepilogo-compiti) { grid-column: 1 / -1; }
+      #compitiContainer > .card { margin-bottom: 0; }
+    }
   </style>
 </head>
 <body>
@@ -253,7 +297,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.8.2</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.9</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -276,10 +320,35 @@
 
     <!-- ==================== APP AUTENTICATA ==================== -->
     <div id="appContent" class="hidden">
+      <aside class="sidebar" id="sidebar">
+        <div class="side-brand">
+          <div class="sb-title">DI NARDO</div>
+          <div class="sb-sub">Gestionale · Studio Odontoiatrico</div>
+        </div>
+        <div class="side-gruppo">Menu</div>
+        <button class="side-btn" data-view="oggi" onclick="switchView('oggi')"><span class="ico">🏠</span><span class="side-label">Oggi</span></button>
+        <button class="side-btn" data-view="compiti" onclick="switchView('compiti')"><span class="ico">☑️</span><span class="side-label">Compiti</span></button>
+        <button class="side-btn" data-view="turni" onclick="switchView('turni')"><span class="ico">📅</span><span class="side-label">Turni</span></button>
+        <button class="side-btn" data-view="chiamate" onclick="switchView('chiamate')"><span class="ico">📞</span><span class="side-label">Chiamate</span></button>
+        <button class="side-btn" data-view="protocolli" onclick="switchView('protocolli')"><span class="ico">📚</span><span class="side-label">Protocolli</span></button>
+        <button class="side-btn" data-view="scadenziario" onclick="switchView('scadenziario')"><span class="ico">☑️</span><span class="side-label">Scadenziario</span></button>
+        <button class="side-btn" data-view="richieste" onclick="switchView('richieste')"><span class="ico">🗓️</span><span class="side-label">Richieste</span><span class="side-count" id="sideCountRichieste"></span></button>
+        <button class="side-btn" id="sideCoperture" data-view="coperture" onclick="switchView('coperture')"><span class="ico">🧩</span><span class="side-label">Coperture</span><span class="side-count" id="sideCountCoperture"></span></button>
+        <button class="side-btn" data-view="comunicazioni" onclick="switchView('comunicazioni')"><span class="ico">📬</span><span class="side-label">Comunicazioni</span><span class="side-count" id="sideCountComunicazioni"></span></button>
+        <button class="side-btn" data-view="checklist" onclick="switchView('checklist')"><span class="ico">✅</span><span class="side-label">Checklist</span><span class="side-count" id="sideCountChecklist"></span></button>
+        <div class="side-gruppo">Altro</div>
+        <button class="side-btn" id="sideProposte" data-view="proposte" onclick="switchView('proposte')"><span class="ico">✎</span><span class="side-label">Proposte protocolli</span></button>
+        <button class="side-btn" onclick="apriOrganigramma()"><span class="ico">👥</span><span class="side-label">Organigramma</span></button>
+        <button class="side-btn" id="sideAudit" data-view="audit" onclick="switchView('audit')"><span class="ico">🛡️</span><span class="side-label">Accessi &amp; Firme</span></button>
+        <button class="side-btn" id="sidePush" onclick="sendTestPush()"><span class="ico">🔔</span><span class="side-label">Test notifica push</span></button>
+        <div class="side-gruppo">Account</div>
+        <button class="side-btn" onclick="cambiaPin()"><span class="ico">🔑</span><span class="side-label">Cambia PIN</span></button>
+        <button class="side-btn" onclick="logout()"><span class="ico">🚪</span><span class="side-label">Esci</span></button>
+      </aside>
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.8.2</div>
+          <div class="hdr-sub">Gestionale · v3.9</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -299,23 +368,33 @@
             <p class="meta">Nessun reperibile 24–26/12/2026.</p>
           </div>
 
-          <div class="sec-title">Scorciatoie</div>
-          <div class="grid-2">
-            <button class="tile" onclick="apriCartellaClinici(false)"><span class="tile-ico">🩺</span><span class="tile-label">Protocolli clinici 2027</span><span class="tile-count" id="countClinici">…</span></button>
-            <button class="tile" onclick="apriCartellaClinici(true)"><span class="tile-ico">💶</span><span class="tile-label">Listini consultabili</span><span class="tile-count" id="countListini">…</span></button>
+          <div class="oggi-col">
+            <div class="sec-title">Scorciatoie</div>
+            <div class="grid-2">
+              <button class="tile" onclick="apriCartellaClinici(false)"><span class="tile-ico">🩺</span><span class="tile-label">Protocolli clinici 2027</span><span class="tile-count" id="countClinici">…</span></button>
+              <button class="tile" onclick="apriCartellaClinici(true)"><span class="tile-ico">💶</span><span class="tile-label">Listini consultabili</span><span class="tile-count" id="countListini">…</span></button>
+            </div>
           </div>
 
-          <div class="sec-title">Il mio turno di oggi</div>
-          <div id="oggiTurno"><div class="card"><p class="meta">Caricamento…</p></div></div>
+          <div class="oggi-col">
+            <div class="sec-title">Il mio turno di oggi</div>
+            <div id="oggiTurno"><div class="card"><p class="meta">Caricamento…</p></div></div>
+          </div>
 
-          <div class="sec-title">I miei compiti (oggi e scaduti)</div>
-          <div id="oggiCompiti"><div class="card"><p class="meta">Caricamento…</p></div></div>
+          <div class="oggi-col">
+            <div class="sec-title">I miei compiti (oggi e scaduti)</div>
+            <div id="oggiCompiti"><div class="card"><p class="meta">Caricamento…</p></div></div>
+          </div>
 
-          <div class="sec-title">Le mie scadenze</div>
-          <div id="oggiScadenze"><div class="card"><p class="meta">Caricamento…</p></div></div>
+          <div class="oggi-col">
+            <div class="sec-title">Le mie scadenze</div>
+            <div id="oggiScadenze"><div class="card"><p class="meta">Caricamento…</p></div></div>
+          </div>
 
-          <div class="card">
-            <p class="meta" id="syncLabel">Sessione attiva</p>
+          <div class="oggi-col">
+            <div class="card">
+              <p class="meta" id="syncLabel">Sessione attiva</p>
+            </div>
           </div>
         </section>
 
@@ -703,7 +782,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.8.2</p>
+            <p><strong>Installata:</strong> v3.9</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -737,7 +816,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.8.2';
+    const VERSIONE_APP = 'v3.9';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -824,6 +903,12 @@
       document.getElementById('tilePush').classList.toggle('hidden', currentUser.livello < 2);
       document.getElementById('tileCoperture').classList.toggle('hidden',
         !(currentUser.livello >= 3 || (currentUser.nome || '').toLowerCase().indexOf('enrica de simone') >= 0));
+      // v3.9: stesse regole di visibilità per le voci della sidebar PC.
+      document.getElementById('sideProposte').classList.toggle('hidden', currentUser.livello < 2);
+      document.getElementById('sideAudit').classList.toggle('hidden', currentUser.livello < 3);
+      document.getElementById('sidePush').classList.toggle('hidden', currentUser.livello < 2);
+      document.getElementById('sideCoperture').classList.toggle('hidden',
+        !(currentUser.livello >= 3 || (currentUser.nome || '').toLowerCase().indexOf('enrica de simone') >= 0));
       buildAssegnatarioOptions();
       switchView('oggi');
       loadProtocolliLight();
@@ -878,6 +963,7 @@
       const nav = NAVMAP[v];
       ['oggi', 'compiti', 'turni', 'chiamate', 'altro'].forEach(id =>
         document.getElementById('nav-' + id).classList.toggle('active', id === nav));
+      syncSidebar(v);
       window.scrollTo(0, 0);
       if (v === 'compiti') loadCompiti();
       if (v === 'chiamate') loadChiamate();
@@ -889,6 +975,16 @@
       if (v === 'coperture') loadCoperture();
       if (v === 'comunicazioni') loadComunicazioni();
       if (v === 'checklist') loadChecklistView();
+    }
+
+    // --- SIDEBAR PC (v3.9): evidenzia la voce della vista corrente ---
+    const SIDEMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate',
+                      protocolli: 'protocolli', protocollo: 'protocolli', scadenziario: 'scadenziario', proposte: 'proposte', audit: 'audit',
+                      richieste: 'richieste', coperture: 'coperture', comunicazioni: 'comunicazioni', checklist: 'checklist', altro: null };
+    function syncSidebar(v) {
+      const target = SIDEMAP[v];
+      document.querySelectorAll('#sidebar .side-btn[data-view]').forEach(b =>
+        b.classList.toggle('active', b.getAttribute('data-view') === target));
     }
 
     // --- VERSIONI / BANNER «AGGIORNA APP» (dal master Versioni, via backend) ---
@@ -2649,6 +2745,13 @@
         if (cc) cc.textContent = (data.buchi14 !== null && data.buchi14 !== undefined) ? String(data.buchi14) : '';
         const cm = document.getElementById('countComunicazioni');
         if (cm) cm.textContent = data.nonLette ? String(data.nonLette) : (data.pvInAttesa ? data.pvInAttesa + ' PV' : '');
+        // v3.9: stessi conteggi nelle pillole della sidebar PC.
+        const scr = document.getElementById('sideCountRichieste');
+        if (scr && cr) scr.textContent = cr.textContent;
+        const scc = document.getElementById('sideCountCoperture');
+        if (scc && cc) scc.textContent = cc.textContent;
+        const scm = document.getElementById('sideCountComunicazioni');
+        if (scm && cm) scm.textContent = cm.textContent;
       } catch (e) { /* riepilogo non critico */ }
     }
 
@@ -3101,6 +3204,8 @@
         box.innerHTML = h;
         const cnt = document.getElementById('countChecklist');
         if (cnt) cnt.textContent = (r.gestisce && r.admin && r.admin.scadute) ? '⚠️ ' + r.admin.scadute : '';
+        const scnt = document.getElementById('sideCountChecklist');
+        if (scnt && cnt) scnt.textContent = cnt.textContent;
       } catch (e) { box.innerHTML = ''; }
     }
 
