@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.8.1</title>
+  <title>DI NARDO — Gestionale v3.8.2</title>
   <style>
     :root {
       --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
@@ -253,7 +253,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.8.1</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.8.2</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -279,7 +279,7 @@
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.8.1</div>
+          <div class="hdr-sub">Gestionale · v3.8.2</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -703,7 +703,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.8.1</p>
+            <p><strong>Installata:</strong> v3.8.2</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -737,7 +737,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.8.1';
+    const VERSIONE_APP = 'v3.8.2';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -3061,7 +3061,10 @@
     }
 
     function chkAdminBoxHtml(admin) {
-      if (!admin || !admin.gruppi) return '';
+      if (!admin) return '';
+      // v3.8.2: giorno di chiusura studio -> avviso, niente percentuali.
+      if (admin.chiuso) return '<div class="card"><h3>✅ Checklist di oggi — responsabili</h3><p class="meta">Studio chiuso — nessuna checklist prevista per oggi.</p></div>';
+      if (!admin.gruppi) return '';
       let h = '<div class="card"><h3>✅ Checklist di oggi — responsabili</h3>';
       admin.gruppi.forEach(g => {
         const pct = g.persone.length ? Math.min.apply(null, g.persone.map(p => p.pct)) : 100;
@@ -3081,7 +3084,9 @@
         if (!r || !r.ok) { box.innerHTML = ''; return; }
         chkOggi = r;
         let h = '';
-        if (r.ruolo) {
+        if (r.ruolo && r.chiuso) {
+          // v3.8.2: studio chiuso -> nessun blocco checklist in home.
+        } else if (r.ruolo) {
           h += '<div class="card"><h3>✅ I TUOI COMPITI DI OGGI</h3>';
           if (r.inTurno) {
             (r.gruppi || []).forEach(g => { h += chkGruppoHtml(g); });
@@ -3122,7 +3127,9 @@
       wrap.classList.add('hidden');
       try {
         const r = await apiPost({ action: 'get_checklist_oggi' });
-        if (r && r.ok && r.ruolo && r.inTurno) {
+        if (r && r.ok && r.chiuso) {
+          mie.innerHTML = '<div class="card"><p class="meta">Studio chiuso — nessuna checklist prevista per oggi.</p></div>';
+        } else if (r && r.ok && r.ruolo && r.inTurno) {
           let h = '<div class="card"><h3>Le mie checklist di oggi (' + esc(r.ruolo) + ')</h3>';
           (r.gruppi || []).forEach(g => { h += chkGruppoHtml(g); });
           mie.innerHTML = h + '</div>';
@@ -3135,7 +3142,10 @@
         if (a && a.ok) {
           chkAdminData = a;
           let h = '<div class="sec-title">Stato di oggi (titolari ed Enrica)</div>';
-          (a.admin.gruppi || []).forEach(g => {
+          if (a.admin.chiuso) {
+            h += '<div class="card"><p class="meta">Studio chiuso — nessuna checklist prevista per oggi.</p></div>';
+          }
+          (a.admin.chiuso ? [] : (a.admin.gruppi || [])).forEach(g => {
             h += '<div class="card"><h3>' + esc(g.ruolo) + ' · ' + esc(g.momento) + ' <span class="meta">entro le ' + esc(g.entroLe) + '</span>' +
               (g.scaduta ? ' <span class="chk-scaduta">⚠️ SCADUTA</span>' : '') + '</h3>';
             if (g.ruolo === 'ASO') {
