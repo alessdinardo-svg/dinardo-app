@@ -345,6 +345,7 @@
         <button class="side-btn" id="sideProposte" data-view="proposte" onclick="switchView('proposte')"><span class="ico">✎</span><span class="side-label">Proposte protocolli</span></button>
         <button class="side-btn" onclick="apriOrganigramma()"><span class="ico">👥</span><span class="side-label">Organigramma</span></button>
         <button class="side-btn" id="sideAudit" data-view="audit" onclick="switchView('audit')"><span class="ico">🛡️</span><span class="side-label">Accessi &amp; Firme</span></button>
+        <button class="side-btn" id="sideScadPag" data-view="scadenze-pagamenti" onclick="switchView('scadenze-pagamenti')"><span class="ico">💶</span><span class="side-label">Scadenze e pagamenti</span></button>
         <button class="side-btn" id="sidePush" onclick="sendTestPush()"><span class="ico">🔔</span><span class="side-label">Test notifica push</span></button>
         <div class="side-gruppo">Account</div>
         <button class="side-btn" onclick="cambiaPin()"><span class="ico">🔑</span><span class="side-label">Cambia PIN</span></button>
@@ -769,6 +770,46 @@
           <div class="card table-wrap" id="auditContainer">Caricamento…</div>
         </section>
 
+        <!-- ========== SCADENZE E PAGAMENTI (v3.9 — SOLO TITOLARI) ========== -->
+        <section id="view-scadenze-pagamenti" class="hidden">
+          <div class="sec-title">Scadenze e pagamenti (solo titolari)</div>
+          <p class="meta">Scadenze burocratiche, pagamenti e voci ricorrenti dello studio. Dati nel foglio riservato Direzione: li vedono solo i titolari.</p>
+          <button class="btn btn-petrolio" style="margin-top:0;" onclick="apriFormScadPag(null)">＋ Nuova scadenza</button>
+          <div id="formScadPag" class="card hidden" style="margin-top:10px;">
+            <h3 id="formScadPagTitolo">Nuova scadenza</h3>
+            <input type="hidden" id="spId">
+            <label>Cosa</label><input id="spCosa" placeholder="Es. F24 mensile">
+            <label>Data / Ricorrenza (testo)</label><input id="spDataTesto" placeholder="Es. 16 del mese · Lun 16 febbraio 2027">
+            <label>Tipo</label><input id="spTipo" list="spTipiList" placeholder="Fiscale · Pagamento · Abbonamento · Burocratica · Previdenziale"><datalist id="spTipiList"></datalist>
+            <label>Importo</label><input id="spImporto" placeholder="Es. € 54,40 + IVA al mese">
+            <label>Metodo / Addebito</label><input id="spMetodo" placeholder="Es. Conto studio · Addebito automatico">
+            <label>Chi prepara o paga</label><input id="spChi" placeholder="Es. Commercialista / Marika">
+            <label>Stato</label>
+            <select id="spStato">
+              <option>Da fare</option><option>Da impostare</option><option>Da verificare</option>
+              <option>Da confermare</option><option>Automatica</option><option>Fatto</option>
+            </select>
+            <label>Ricorrenza</label>
+            <select id="spRicorrenza"><option value="">Una tantum</option><option>Mensile</option><option>Trimestrale</option><option>Annuale</option></select>
+            <label>Prossima data</label><input id="spProssima" type="date">
+            <label>Note</label><textarea id="spNote" rows="2"></textarea>
+            <button class="btn btn-petrolio" onclick="salvaScadPag()">Salva</button>
+            <button class="btn" onclick="chiudiFormScadPag()">Annulla</button>
+            <p class="msg" id="spMsg"></p>
+          </div>
+          <div class="chips" style="margin-top:12px;">
+            <button class="chip active" data-spvista="prossime" onclick="setVistaScadPag('prossime')">Prossime</button>
+            <button class="chip" data-spvista="settimana" onclick="setVistaScadPag('settimana')">Settimana</button>
+            <button class="chip" data-spvista="mese" onclick="setVistaScadPag('mese')">Mese</button>
+            <button class="chip" data-spvista="tutte" onclick="setVistaScadPag('tutte')">Tutte</button>
+            <button class="chip" data-spvista="fatte" onclick="setVistaScadPag('fatte')">Fatte</button>
+          </div>
+          <div style="margin:6px 0;">
+            <select id="spFiltroTipo" onchange="renderScadPag()"><option value="">Tutti i tipi</option></select>
+          </div>
+          <div id="scadPagContainer">Caricamento…</div>
+        </section>
+
         <!-- ========== ALTRO ========== -->
         <section id="view-altro" class="hidden">
           <div class="sec-title">Altro</div>
@@ -778,6 +819,7 @@
             <button class="tile" onclick="switchView('scadenziario')"><span class="tile-ico">☑️</span><span class="tile-label">Scadenziario</span></button>
             <button class="tile" id="tileProposte" onclick="switchView('proposte')"><span class="tile-ico">✎</span><span class="tile-label">Proposte protocolli</span></button>
             <button class="tile" id="tileAudit" onclick="switchView('audit')"><span class="tile-ico">🛡️</span><span class="tile-label">Accessi &amp; Firme</span></button>
+            <button class="tile" id="tileScadPag" onclick="switchView('scadenze-pagamenti')"><span class="tile-ico">💶</span><span class="tile-label">Scadenze e pagamenti</span></button>
             <button class="tile" id="tilePush" onclick="sendTestPush()"><span class="tile-ico">🔔</span><span class="tile-label">Test notifica push</span></button>
             <button class="tile" onclick="switchView('richieste')"><span class="tile-ico">🗓️</span><span class="tile-label">Richieste</span><span class="tile-count" id="countRichieste"></span></button>
             <button class="tile" id="tileCoperture" onclick="switchView('coperture')"><span class="tile-ico">🧩</span><span class="tile-label">Coperture da risolvere</span><span class="tile-count" id="countCoperture"></span></button>
@@ -787,7 +829,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.9.1</p>
+            <p><strong>Installata:</strong> v3.9.2</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -821,7 +863,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.9.1';
+    const VERSIONE_APP = 'v3.9.2';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -905,12 +947,14 @@
       document.getElementById('btnProponiProto').classList.toggle('hidden', currentUser.isAdmin || currentUser.livello < 2);
       document.getElementById('tileProposte').classList.toggle('hidden', currentUser.livello < 2);
       document.getElementById('tileAudit').classList.toggle('hidden', currentUser.livello < 3);
+      document.getElementById('tileScadPag').classList.toggle('hidden', currentUser.livello < 3);
       document.getElementById('tilePush').classList.toggle('hidden', currentUser.livello < 2);
       document.getElementById('tileCoperture').classList.toggle('hidden',
         !(currentUser.livello >= 3 || (currentUser.nome || '').toLowerCase().indexOf('enrica de simone') >= 0));
       // v3.9: stesse regole di visibilità per le voci della sidebar PC.
       document.getElementById('sideProposte').classList.toggle('hidden', currentUser.livello < 2);
       document.getElementById('sideAudit').classList.toggle('hidden', currentUser.livello < 3);
+      document.getElementById('sideScadPag').classList.toggle('hidden', currentUser.livello < 3);
       document.getElementById('sidePush').classList.toggle('hidden', currentUser.livello < 2);
       document.getElementById('sideCoperture').classList.toggle('hidden',
         !(currentUser.livello >= 3 || (currentUser.nome || '').toLowerCase().indexOf('enrica de simone') >= 0));
@@ -961,9 +1005,9 @@
     // --- NAVIGAZIONE (barra nera: Oggi · Compiti · Turni · Chiamate · Altro) ---
     const NAVMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate', altro: 'altro',
                      protocolli: 'altro', protocollo: 'altro', scadenziario: 'altro', proposte: 'altro', audit: 'altro',
-                     richieste: 'altro', coperture: 'altro', comunicazioni: 'altro', checklist: 'altro' };
+                     richieste: 'altro', coperture: 'altro', comunicazioni: 'altro', checklist: 'altro', 'scadenze-pagamenti': 'altro' };
     function switchView(v) {
-      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit', 'richieste', 'coperture', 'comunicazioni', 'checklist']
+      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit', 'richieste', 'coperture', 'comunicazioni', 'checklist', 'scadenze-pagamenti']
         .forEach(id => document.getElementById('view-' + id).classList.toggle('hidden', id !== v));
       const nav = NAVMAP[v];
       ['oggi', 'compiti', 'turni', 'chiamate', 'altro'].forEach(id =>
@@ -980,12 +1024,13 @@
       if (v === 'coperture') loadCoperture();
       if (v === 'comunicazioni') loadComunicazioni();
       if (v === 'checklist') loadChecklistView();
+      if (v === 'scadenze-pagamenti') loadScadPag();
     }
 
     // --- SIDEBAR PC (v3.9): evidenzia la voce della vista corrente ---
     const SIDEMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate',
                       protocolli: 'protocolli', protocollo: 'protocolli', scadenziario: 'scadenziario', proposte: 'proposte', audit: 'audit',
-                      richieste: 'richieste', coperture: 'coperture', comunicazioni: 'comunicazioni', checklist: 'checklist', altro: null };
+                      richieste: 'richieste', coperture: 'coperture', comunicazioni: 'comunicazioni', checklist: 'checklist', 'scadenze-pagamenti': 'scadenze-pagamenti', altro: null };
     function syncSidebar(v) {
       const target = SIDEMAP[v];
       document.querySelectorAll('#sidebar .side-btn[data-view]').forEach(b =>
@@ -1899,6 +1944,180 @@
           '</tbody></table>';
       } catch (e) { box.innerHTML = '<p>Errore di rete.</p>'; }
     }
+    // ================= SCADENZE E PAGAMENTI (v3.9 — SOLO TITOLARI) =================
+    // Il server concede i dati solo a livello >= 3 e riverifica a ogni
+    // azione; qui in più non si carica nulla per i non titolari.
+    let scadPagData = [];
+    let scadPagPersone = [];
+    let vistaScadPag = 'prossime';
+
+    function spData(iso) {
+      if (!iso) return null;
+      const d = new Date(iso + 'T00:00:00');
+      return isNaN(d.getTime()) ? null : d;
+    }
+    function spFmt(iso) {
+      const d = spData(iso);
+      if (!d) return '';
+      return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
+    }
+
+    async function loadScadPag() {
+      const box = document.getElementById('scadPagContainer');
+      if (!currentUser || currentUser.livello < 3) {
+        box.innerHTML = '<div class="card"><p>Sezione riservata ai Titolari (Livello 3).</p></div>';
+        return;
+      }
+      try {
+        const data = await apiPost({ action: 'get_scadenze_pagamenti' });
+        if (!data.ok) { box.innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore.') + '</p></div>'; return; }
+        scadPagData = data.items || [];
+        scadPagPersone = data.persone || [];
+        const tipi = data.tipi || [];
+        const sel = document.getElementById('spFiltroTipo');
+        const valCorrente = sel.value;
+        sel.innerHTML = '<option value="">Tutti i tipi</option>' + tipi.map(t => '<option>' + esc(t) + '</option>').join('');
+        sel.value = valCorrente;
+        document.getElementById('spTipiList').innerHTML = tipi.map(t => '<option value="' + esc(t) + '">').join('');
+        renderScadPag();
+      } catch (e) { box.innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
+    }
+
+    function setVistaScadPag(v) {
+      vistaScadPag = v;
+      document.querySelectorAll('[data-spvista]').forEach(ch =>
+        ch.classList.toggle('active', ch.getAttribute('data-spvista') === v));
+      renderScadPag();
+    }
+
+    function scadPagFiltrate() {
+      const tipo = document.getElementById('spFiltroTipo').value;
+      const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+      const fineSettimana = new Date(oggi); fineSettimana.setDate(fineSettimana.getDate() + 7);
+      const fineMese = new Date(oggi.getFullYear(), oggi.getMonth() + 1, 0);
+      return scadPagData.filter(s => {
+        if (tipo && s.tipo !== tipo) return false;
+        const d = spData(s.prossimaData);
+        if (vistaScadPag === 'fatte') return s.fatta;
+        if (s.fatta) return false;
+        if (vistaScadPag === 'tutte') return true;
+        if (vistaScadPag === 'prossime') return true;
+        if (vistaScadPag === 'settimana') return d !== null && d <= fineSettimana;
+        if (vistaScadPag === 'mese') return d !== null && d <= fineMese;
+        return true;
+      });
+    }
+
+    function scadPagCard(s) {
+      const badgeStato = s.fatta ? '<span class="badge b-ok">' + esc(s.stato) + '</span>'
+        : s.scaduta ? '<span class="badge b-rosso">Scaduta</span><span class="badge b-giallo">' + esc(s.stato) + '</span>'
+        : '<span class="badge b-giallo">' + esc(s.stato) + '</span>';
+      const opzioniPersone = scadPagPersone.map(p => '<option>' + esc(p) + '</option>').join('');
+      return '<div class="card">' +
+        '<span class="badge b-teal">' + esc(s.tipo || 'Scadenza') + '</span>' + badgeStato +
+        (s.ricorrenza ? '<span class="badge b-teal">' + esc(s.ricorrenza) + '</span>' : '') +
+        '<h3>' + esc(s.cosa) + '</h3>' +
+        '<p><strong>Quando:</strong> ' + esc(s.dataRicorrenza) +
+          (s.prossimaData ? ' · <strong>Prossima:</strong> ' + spFmt(s.prossimaData) : '') + '</p>' +
+        (s.importo ? '<p><strong>Importo:</strong> ' + esc(s.importo) + '</p>' : '') +
+        (s.metodo ? '<p><strong>Metodo:</strong> ' + esc(s.metodo) + '</p>' : '') +
+        (s.chiPrepara ? '<p><strong>Chi:</strong> ' + esc(s.chiPrepara) + '</p>' : '') +
+        (s.note ? '<p class="meta">' + esc(s.note) + '</p>' : '') +
+        (s.ultimoFatto ? '<p style="color:var(--ok);font-size:12px;"><strong>Ultimo fatto:</strong> ' + esc(s.ultimoFatto) + '</p>' : '') +
+        '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+          '<button class="btn btn-petrolio btn-small" onclick="fattoScadPag(\'' + esc(s.id) + '\')">✓ Fatto</button>' +
+          '<button class="btn btn-small" onclick="apriFormScadPag(\'' + esc(s.id) + '\')">Modifica</button>' +
+          '<button class="btn btn-small" onclick="eliminaScadPag(\'' + esc(s.id) + '\')">Elimina</button>' +
+        '</div>' +
+        '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+          '<select id="spDem-' + esc(s.id) + '" style="flex:1;min-width:140px;">' + opzioniPersone + '</select>' +
+          '<button class="btn btn-small" onclick="demandaScadPag(\'' + esc(s.id) + '\')">Demanda come compito</button>' +
+        '</div>' +
+        '</div>';
+    }
+
+    function renderScadPag() {
+      const box = document.getElementById('scadPagContainer');
+      if (!box) return;
+      const items = scadPagFiltrate();
+      box.innerHTML = items.length ? items.map(scadPagCard).join('')
+        : '<div class="card"><p>Nessuna voce in questa vista.</p></div>';
+    }
+
+    async function fattoScadPag(id) {
+      const res = await apiPost({ action: 'fatto_scadenza_pagamento', id });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) loadScadPag();
+    }
+
+    async function eliminaScadPag(id) {
+      const s = scadPagData.find(x => x.id === id);
+      if (!confirm('Eliminare «' + (s ? s.cosa : id) + '»?')) return;
+      const res = await apiPost({ action: 'elimina_scadenza_pagamento', id });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) loadScadPag();
+    }
+
+    async function demandaScadPag(id) {
+      const sel = document.getElementById('spDem-' + id);
+      const assegnatario = sel ? sel.value : '';
+      if (!assegnatario) { alert('Nessuna persona selezionabile.'); return; }
+      const res = await apiPost({ action: 'demanda_scadenza_pagamento', id, assegnatario });
+      alert(res.ok ? (res.msg || 'Compito creato.') : res.error);
+    }
+
+    function apriFormScadPag(id) {
+      const s = id ? scadPagData.find(x => x.id === id) : null;
+      document.getElementById('formScadPagTitolo').textContent = s ? 'Modifica scadenza' : 'Nuova scadenza';
+      document.getElementById('spId').value = s ? s.id : '';
+      document.getElementById('spCosa').value = s ? s.cosa : '';
+      document.getElementById('spDataTesto').value = s ? s.dataRicorrenza : '';
+      document.getElementById('spTipo').value = s ? s.tipo : '';
+      document.getElementById('spImporto').value = s ? s.importo : '';
+      document.getElementById('spMetodo').value = s ? s.metodo : '';
+      document.getElementById('spChi').value = s ? s.chiPrepara : '';
+      const selStato = document.getElementById('spStato');
+      selStato.value = s ? s.stato : 'Da fare';
+      if (selStato.selectedIndex < 0) { // stato libero presente nei dati (es. «Ricorrente mensile»)
+        const opt = document.createElement('option');
+        opt.textContent = s.stato; opt.value = s.stato;
+        selStato.appendChild(opt);
+        selStato.value = s.stato;
+      }
+      document.getElementById('spRicorrenza').value = s ? s.ricorrenza : '';
+      document.getElementById('spProssima').value = s ? (s.prossimaData || '') : '';
+      document.getElementById('spNote').value = s ? s.note : '';
+      document.getElementById('spMsg').textContent = '';
+      document.getElementById('formScadPag').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    function chiudiFormScadPag() {
+      document.getElementById('formScadPag').classList.add('hidden');
+    }
+
+    async function salvaScadPag() {
+      const payload = {
+        action: 'salva_scadenza_pagamento',
+        id: document.getElementById('spId').value,
+        cosa: document.getElementById('spCosa').value.trim(),
+        dataRicorrenza: document.getElementById('spDataTesto').value.trim(),
+        tipo: document.getElementById('spTipo').value.trim(),
+        importo: document.getElementById('spImporto').value.trim(),
+        metodo: document.getElementById('spMetodo').value.trim(),
+        chiPrepara: document.getElementById('spChi').value.trim(),
+        stato: document.getElementById('spStato').value,
+        ricorrenza: document.getElementById('spRicorrenza').value,
+        prossimaData: document.getElementById('spProssima').value,
+        note: document.getElementById('spNote').value.trim()
+      };
+      if (!payload.cosa) { alert('Inserisci almeno la voce «Cosa».'); return; }
+      const res = await apiPost(payload);
+      const msg = document.getElementById('spMsg');
+      if (res.ok) { chiudiFormScadPag(); loadScadPag(); }
+      else { msg.className = 'msg msg-err'; msg.textContent = res.error || 'Errore.'; }
+    }
+
     // ================= REGISTRO CHIAMATE SMART (v3.5 — modello a ticket) =================
     // Flusso in 3 tempi: Apertura → Istruzione (chi decide) → Esecuzione
     // (segreteria, o Marika come esecutrice). Nel dettaglio si vede SOLO
