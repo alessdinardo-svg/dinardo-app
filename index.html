@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#0b4f5c">
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <title>DI NARDO — Gestionale v3.9</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.9.1</title>
   <style>
     :root {
       --bg: #f6f3ec; --card: #ffffff; --nero: #0d3540; --oro: #d9930d;
@@ -27,6 +29,9 @@
     .login-card { background: var(--card); border-radius: 20px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.10); }
     .login-band { background: linear-gradient(135deg, var(--teal1), var(--teal2)); color: #fff; padding: 18px 20px; }
     .login-band .brand-title { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+    /* v3.9.1: logo studio su cartellino bianco sopra il gradiente teal */
+    .logo-card { background: #fff; border-radius: 12px; padding: 10px 14px; display: block; box-shadow: 0 2px 8px rgba(0,0,0,0.15); margin-bottom: 10px; }
+    .logo-card img { display: block; width: 100%; height: auto; }
     .login-band .brand-sub { font-size: 12px; color: #cfe6e4; margin-top: 2px; }
     .login-body { padding: 20px; }
     label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 4px; }
@@ -296,8 +301,8 @@
     <div id="loginScreen" class="login-wrap">
       <div class="login-card">
         <div class="login-band">
-          <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.9</div>
+          <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.9.1</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -322,8 +327,8 @@
     <div id="appContent" class="hidden">
       <aside class="sidebar" id="sidebar">
         <div class="side-brand">
-          <div class="sb-title">DI NARDO</div>
-          <div class="sb-sub">Gestionale · Studio Odontoiatrico</div>
+          <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
+          <div class="sb-sub">Gestionale</div>
         </div>
         <div class="side-gruppo">Menu</div>
         <button class="side-btn" data-view="oggi" onclick="switchView('oggi')"><span class="ico">🏠</span><span class="side-label">Oggi</span></button>
@@ -347,8 +352,8 @@
       </aside>
       <header>
         <div>
-          <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.9</div>
+          <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
+          <div class="hdr-sub">Gestionale · v3.9.1</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -782,7 +787,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.9</p>
+            <p><strong>Installata:</strong> v3.9.1</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -816,7 +821,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.9';
+    const VERSIONE_APP = 'v3.9.1';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -1354,7 +1359,12 @@
         vaiCartella(ck);
       }
     }
-    function apriOrganigramma() {
+    async function apriOrganigramma() {
+      // v3.9.1: l'Organigramma è la pagina-cartella «1.Organigramma» del master:
+      // va aperta direttamente nel dettaglio, non nel browser dei Protocolli.
+      if (!protoItems.length) await loadProtocolliLight();
+      const pg = protoItems.find(it => pageKey(it).startsWith('1.Organigramma'));
+      if (pg) { openProtocollo(pg.id); return; }
       const ok = allFolders().find(fk => folderName(fk).startsWith('1.Organigramma'));
       if (ok) vaiCartella(ok); else switchView('protocolli');
     }
