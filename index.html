@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.6.1</title>
+  <title>DI NARDO — Gestionale v3.6.2</title>
   <style>
     :root {
       --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
@@ -218,6 +218,17 @@
     .giorno-nav .btn-oggi { flex: none; margin: 0; }
     .sezione-giorno { font-size: 13px; font-weight: 800; color: var(--petrolio); margin: 16px 0 8px; }
     .sezione-giorno.riportate { color: #8d6e00; }
+
+    /* REGISTRO CHIAMATE v3.6.2: dettaglio pratica — passaggio corrente in
+       evidenza, altre azioni a comparsa (accordion, una aperta alla volta) */
+    .azione-corrente { background: var(--petrolio-light); border-top: none; border-left: 6px solid var(--petrolio); border-radius: 10px; padding: 10px 12px; }
+    .acc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; background: none; border: none; padding: 8px 2px; cursor: pointer; font: inherit; text-align: left; }
+    .acc-head .acc-titolo { font-size: 13px; font-weight: 700; color: var(--petrolio); }
+    .acc-head .acc-chev { font-size: 13px; color: var(--petrolio); flex: none; transition: transform .15s ease; }
+    .acc-box .acc-body { display: none; padding: 2px 2px 10px; }
+    .acc-box.open .acc-body { display: block; }
+    .acc-box.open .acc-chev { transform: rotate(180deg); }
+    .firma-note { font-size: 11px; margin-top: 10px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -229,7 +240,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.6.1</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.6.2</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -255,7 +266,7 @@
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.6.1</div>
+          <div class="hdr-sub">Gestionale · v3.6.2</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -561,7 +572,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.6.1</p>
+            <p><strong>Installata:</strong> v3.6.2</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -595,7 +606,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.6.1';
+    const VERSIONE_APP = 'v3.6.2';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -2123,6 +2134,23 @@
       if (!currentUser) return false;
       return stessoNomeFE(p.istruttore, currentUser.nome) || stessoNomeFE(p.assegnataA, currentUser.nome);
     }
+    // v3.6.2: blocco azione a comparsa nel dettaglio pratica. Nel dettaglio
+    // resta aperto solo il passaggio corrente; gli altri blocchi azione sono
+    // intestazioni toccabili che si espandono una alla volta (accordion).
+    function accHtml(titolo, corpo) {
+      return '<div class="azione-box acc-box">' +
+        '<button type="button" class="acc-head" onclick="toggleAcc(this)">' +
+        '<span class="acc-titolo">' + titolo + '</span><span class="acc-chev">▾</span></button>' +
+        '<div class="acc-body">' + corpo + '</div></div>';
+    }
+    function toggleAcc(btn) {
+      const box = btn.closest('.acc-box');
+      if (!box) return;
+      const eraAperto = box.classList.contains('open');
+      const scope = btn.closest('.card') || document;
+      scope.querySelectorAll('.acc-box.open').forEach(b => b.classList.remove('open'));
+      if (!eraAperto) box.classList.add('open');
+    }
     async function apriPratica(id) {
       document.getElementById('praticaDettaglio').innerHTML = '<div class="card"><p class="meta">Caricamento…</p></div>';
       switchView('pratica');
@@ -2181,16 +2209,16 @@
         '<button class="btn btn-outline btn-small" onclick="caricaAllegato()">Carica allegato</button>' +
         '<p class="meta" id="prFileMsg"></p></div>';
 
-      // ===== SOLO IL PASSAGGIO CORRENTE =====
+      // ===== AZIONI: PASSAGGIO CORRENTE APERTO, ALTRE A COMPARSA (v3.6.2) =====
       if (p.stato === 'Fatta') {
         html += '<div class="azione-box"><button class="btn btn-outline btn-small" style="margin-top:0;" onclick="azionePratica(\'riapri_chiamata\', {})">Riapri pratica</button></div>';
       } else if (p.stato === 'In attesa') {
-        html += '<div class="azione-box"><h4>⏳ Passaggio corrente: in attesa</h4>' +
+        html += '<div class="azione-box azione-corrente"><h4>⏳ Passaggio corrente: in attesa</h4>' +
           '<p class="meta">La pratica si riattiva da sola il ' + esc(formatData(p.attesaData)) + '. Se l\u2019attesa è finita prima, riattivala ora.</p>' +
           '<button class="btn btn-petrolio btn-small" style="margin-top:0;" onclick="azionePratica(\'riattiva_chiamata\', {})">Riattiva ora</button></div>';
       } else if (p.stato === 'In attesa di istruzione') {
         if (possoIstruireFE(p)) {
-          html += '<div class="azione-box"><h4>📋 Passaggio corrente: istruzione di ' + esc(p.istruttore || '—') + '</h4>' +
+          html += '<div class="azione-box azione-corrente"><h4>📋 Passaggio corrente: istruzione di ' + esc(p.istruttore || '—') + '</h4>' +
             '<label>Cosa fare (istruzione)</label><textarea id="prIstruzione" rows="2" placeholder="Es. richiamare e fissare consegna…">' + esc(p.istruzione || '') + '</textarea>' +
             '<label>Medico di riferimento</label><input id="prMedicoRif" list="dlMedici" placeholder="es. nome del medico" value="' + esc(p.medicoRiferimento || '') + '">' +
             '<label>Tempo necessario</label><input id="prTempo" placeholder="es. 30 min" value="' + esc(p.triageTempo || '') + '">' +
@@ -2201,44 +2229,48 @@
             '<label>Dopo l\u2019istruzione tocca a (esecutore)</label><input id="prEsecutore" list="dlPersone" placeholder="Segreteria" value="' + esc(p.assegnataA && !/^segreteria/i.test(p.assegnataA) ? p.assegnataA : 'Segreteria') + '">' +
             '<button class="btn btn-petrolio btn-small" onclick="istruisciPratica()">Dai istruzione → passa all\u2019esecuzione</button></div>';
         } else {
-          html += '<div class="azione-box"><h4>📋 Passaggio corrente: in attesa di istruzione</h4>' +
+          html += '<div class="azione-box azione-corrente"><h4>📋 Passaggio corrente: in attesa di istruzione</h4>' +
             '<p class="meta">Tocca a <strong>' + esc(p.istruttore || '—') + '</strong> decidere cosa fare. Appena dà l\u2019istruzione, il ticket passa all\u2019esecuzione.</p></div>';
         }
       } else {
-        // «Da risolvere» o «Da eseguire»: tocca all'esecutore (segreteria o
-        // persona). Niente intestazione «Passaggio corrente … tocca a …»:
-        // duplicherebbe il «Tocca a» in alto (snellimento v3.5.1).
-        html += '<div class="azione-box">';
-        if (p.stato === 'Da risolvere') {
-          html += '<p class="meta">Se serve prima una decisione, chiedi un\u2019istruzione; altrimenti esegui direttamente qui sotto.</p>' +
-            '<label>Chiedi istruzione a</label><input id="prIstruttore" list="dlPersone" placeholder="Nome di chi deve decidere (medico, Alessia, Marika…)">' +
-            '<button class="btn btn-outline btn-small" onclick="chiediIstruzionePratica()">Invia all\u2019istruttore</button>' +
-            '<p class="meta" style="margin-top:10px;">— oppure esegui direttamente —</p>';
-        }
-        html += '<label>Esito tentativo</label><select id="prEsito">' + CH_ESITI.map(x => '<option>' + x + '</option>').join('') + '</select>' +
+        // «Da risolvere» o «Da eseguire»: passaggio corrente = esecuzione
+        // (esito del tentativo), aperto e in evidenza (v3.6.2). Niente
+        // intestazione «Passaggio corrente … tocca a …»: duplicherebbe il
+        // «Tocca a» in alto (snellimento v3.5.1). Le altre azioni (Chiedi
+        // istruzione, Attesa slot, Chiudi pratica) sono blocchi a comparsa.
+        html += '<div class="azione-box azione-corrente"><h4>📞 Esecuzione</h4>' +
+          '<label>Esito tentativo</label><select id="prEsito">' + CH_ESITI.map(x => '<option>' + x + '</option>').join('') + '</select>' +
           '<label>Prossimo tentativo (opzionale)</label><input id="prProssimo" placeholder="es. domani mattina">' +
-          '<button class="btn btn-outline btn-small" onclick="tentativoPratica()">Registra tentativo</button>' +
-          '<div style="margin-top:10px;"><button class="btn btn-outline btn-small" style="margin-top:0;" onclick="azionePratica(\'attesa_slot_chiamata\', { attiva: ' + (p.attesaSlot ? 'false' : 'true') + ' })">' +
-          (p.attesaSlot ? 'Togli dicitura «In attesa di slot»' : '⏳ Segna «In attesa di slot» (nessun posto in agenda)') + '</button></div>' +
-          '<h4 style="margin-top:14px;">✅ Chiudi pratica «Fatto»</h4>' +
+          '<button class="btn btn-outline btn-small" onclick="tentativoPratica()">Registra tentativo</button></div>';
+        if (p.stato === 'Da risolvere') {
+          html += accHtml('📋 Chiedi istruzione',
+            '<p class="meta">La pratica passa a chi deve decidere cosa fare.</p>' +
+            '<label>Chiedi istruzione a</label><input id="prIstruttore" list="dlPersone" placeholder="Nome di chi deve decidere (medico, Alessia, Marika…)">' +
+            '<button class="btn btn-outline btn-small" onclick="chiediIstruzionePratica()">Invia all’istruttore</button>');
+        }
+        html += accHtml('⏳ Attesa slot',
+          '<button class="btn btn-outline btn-small" style="margin-top:0;" onclick="azionePratica(\'attesa_slot_chiamata\', { attiva: ' + (p.attesaSlot ? 'false' : 'true') + ' })">' +
+          (p.attesaSlot ? 'Togli dicitura «In attesa di slot»' : 'Segna «In attesa di slot» (nessun posto in agenda)') + '</button>');
+        html += accHtml('✅ Chiudi pratica',
           '<label>Tipo di chiusura</label><select id="prChiusuraTipo">' + CH_CHIUSURE.map(x => '<option>' + x + '</option>').join('') + '</select>' +
           '<label>Nota di chiusura</label><input id="prChiusuraNota" placeholder="Opzionale">' +
-          '<button class="btn btn-petrolio btn-small" onclick="chiudiPratica()">Chiudi «Fatto» (firma automatica)</button></div>';
+          '<button class="btn btn-petrolio btn-small" onclick="chiudiPratica()">Fatto ✓</button>');
       }
 
       if (aperta) {
-        // Presa in carico (sempre accessibile)
-        html += '<div class="azione-box"><h4>✋ Presa in carico</h4>' +
-          '<button class="btn btn-outline btn-small" style="margin-top:0;" onclick="azionePratica(\'prendi_in_carico_chiamata\', {})">Prendi in carico (firma automatica)</button></div>';
+        // Presa in carico (sempre accessibile, a comparsa)
+        html += accHtml('✋ Presa in carico',
+          '<button class="btn btn-outline btn-small" style="margin-top:0;" onclick="azionePratica(\'prendi_in_carico_chiamata\', {})">Prendi in carico</button>');
         // Metti in attesa (sempre accessibile, tranne se già in attesa)
         if (p.stato !== 'In attesa') {
-          html += '<div class="azione-box"><h4>⏳ Metti in attesa</h4>' +
+          html += accHtml('⏳ Metti in attesa',
             '<label>In attesa di</label><input id="prAttesaRef" list="dlPersone" placeholder="Medico / Marika / Paziente / nome">' +
             '<label>Riattivazione il</label><input type="date" id="prAttesaData">' +
-            '<label>Motivo</label><input id="prAttesaMotivo" placeholder="Perché si aspetta">' +
-            '<button class="btn btn-outline btn-small" onclick="attesaPratica()">Metti in attesa</button></div>';
+            '<label>Motivo</label><input id="prAttesaMotivo" placeholder="Opzionale">' +
+            '<button class="btn btn-outline btn-small" onclick="attesaPratica()">Metti in attesa</button>');
         }
       }
+      html += '<p class="meta firma-note">Le azioni vengono firmate automaticamente a tuo nome.</p>';
       html += '</div>';
       document.getElementById('praticaDettaglio').innerHTML = html;
       aggiornaDatalistPersone();
