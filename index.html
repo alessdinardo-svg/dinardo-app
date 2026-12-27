@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.3.1</title>
+  <title>DI NARDO — Gestionale v3.4</title>
   <style>
     :root {
       --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
@@ -137,6 +137,15 @@
     nav button { background: none; border: none; color: #bdbdbd; font-size: 10px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
     nav button.active { color: var(--oro); font-weight: 800; }
     nav button .ico { font-size: 18px; }
+    /* REGISTRO CHIAMATE v3.4: schede compatte, dettaglio pratica, storico */
+    .pratica-card { cursor: pointer; }
+    .pratica-card:active { background: var(--petrolio-light); }
+    .conteggio-grande { font-size: 16px; font-weight: 800; color: var(--red); }
+    #chiamateContainer, #praticaDettaglio { padding-bottom: 84px; }
+    .azione-box { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 10px; }
+    .azione-box h4 { margin: 0 0 2px; font-size: 13px; color: var(--petrolio); }
+    .storico-list { margin: 6px 0 0; padding-left: 16px; }
+    .storico-list li { font-size: 12px; margin-bottom: 5px; line-height: 1.45; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -148,7 +157,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.3.1</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.4</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -174,7 +183,7 @@
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.3.1</div>
+          <div class="hdr-sub">Gestionale · v3.4</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -280,18 +289,60 @@
           <div id="turniContainer">Caricamento…</div>
         </section>
 
-        <!-- ========== CHIAMATE / TRIAGE ========== -->
+        <!-- ========== REGISTRO CHIAMATE SMART (v3.4) ========== -->
         <section id="view-chiamate" class="hidden">
-          <div class="sec-title">Chiamate &amp; Triage</div>
-          <div class="card">
-            <h3>Nuova nota / chiamata (pazienti solo iniziali)</h3>
-            <label>Codice GSO + Iniziali paziente</label>
-            <input id="trCod" placeholder="es. #4821 - M.R.">
-            <label>Nota operativa</label>
-            <textarea id="trNota" rows="2" placeholder="Motivo della chiamata o azione richiesta…"></textarea>
-            <button class="btn btn-petrolio" onclick="firmaTriage()">Registra &amp; Firma</button>
-            <p class="meta">La nota va nel Registro Triage del database, firmata con il tuo nome. Non è l'audit di sicurezza.</p>
+          <div class="sec-title">Registro chiamate</div>
+          <div class="card" id="chiamateRiepilogo"><p class="meta">Caricamento…</p></div>
+          <div class="chips" id="chiamateChipsStato">
+            <button class="chip" data-cstato="aperte" onclick="setChiamateStato('aperte')">Aperte</button>
+            <button class="chip" data-cstato="Da risolvere" onclick="setChiamateStato('Da risolvere')">Da risolvere</button>
+            <button class="chip" data-cstato="In triage" onclick="setChiamateStato('In triage')">In triage</button>
+            <button class="chip" data-cstato="Assegnata" onclick="setChiamateStato('Assegnata')">Assegnate</button>
+            <button class="chip" data-cstato="In attesa" onclick="setChiamateStato('In attesa')">In attesa</button>
+            <button class="chip" data-cstato="Fatta" onclick="setChiamateStato('Fatta')">Fatte</button>
+            <button class="chip" data-cstato="" onclick="setChiamateStato('')">Tutte</button>
           </div>
+          <div class="filtri-row">
+            <div>
+              <label>Tipologia</label>
+              <select id="chFiltroTipo" onchange="loadChiamate()"></select>
+            </div>
+            <div>
+              <label>Assegnatario</label>
+              <select id="chFiltroAss" onchange="loadChiamate()"></select>
+            </div>
+          </div>
+          <div class="filtri-row">
+            <div><label>Dal</label><input type="date" id="chFiltroDal" onchange="loadChiamate()"></div>
+            <div><label>Al</label><input type="date" id="chFiltroAl" onchange="loadChiamate()"></div>
+          </div>
+          <input type="text" id="chSearch" placeholder="Cerca (iniziali, codice GSO, testo)…" oninput="loadChiamate()" style="margin:8px 0 10px;">
+          <button class="btn btn-petrolio" style="margin-top:0;" onclick="toggleFormChiamata()">＋ Nuova pratica</button>
+          <div id="formChiamata" class="card hidden" style="margin-top:10px;">
+            <h3>Nuova pratica (firma automatica)</h3>
+            <label>Iniziali paziente (mai il nome completo)</label><input id="chIniz" placeholder="es. M.R.">
+            <label>Codice GSO (se presente)</label><input id="chCod" placeholder="es. #4821">
+            <label>Tipologia</label><select id="chTipo"></select>
+            <label>Origine</label>
+            <select id="chOrig" onchange="onOrigineChiamata()">
+              <option>Telefono</option><option>WhatsApp</option><option>Email</option><option>Di persona</option><option>Interna</option>
+            </select>
+            <div id="chOrigNomeWrap" class="hidden"><label>Chi del team l'ha segnalata</label><input id="chOrigNome" placeholder="Nome del collega"></div>
+            <label>Motivo / nota</label><textarea id="chMotivo" rows="2" placeholder="Motivo della chiamata o azione richiesta…"></textarea>
+            <label>Priorità</label>
+            <select id="chPrio"><option>Normale</option><option>Domani</option><option>Oggi</option><option>Urgente</option></select>
+            <label>Gruppo famiglia (stesso codice per le pratiche collegate)</label><input id="chGruppo" placeholder="Opzionale, es. FAM-1">
+            <button class="btn btn-petrolio" onclick="creaChiamata()">Registra pratica</button>
+            <p class="meta">La pratica viene firmata con il tuo nome. Se sei in segreteria entra nella coda del tuo turno (mattina/pomeriggio, con passaggio di consegne in sovrapposizione).</p>
+          </div>
+          <div id="chiamateContainer" style="margin-top:12px;">Caricamento…</div>
+          <datalist id="dlPersone"></datalist>
+        </section>
+
+        <!-- ========== DETTAGLIO PRATICA (Registro chiamate) ========== -->
+        <section id="view-pratica" class="hidden">
+          <button class="btn-back" onclick="switchView('chiamate')">← Torna al Registro chiamate</button>
+          <div id="praticaDettaglio">Caricamento…</div>
         </section>
 
         <!-- ========== PROTOCOLLI (cartelle stile Notion) ========== -->
@@ -372,7 +423,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.3.1</p>
+            <p><strong>Installata:</strong> v3.4</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -406,7 +457,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.3.1';
+    const VERSIONE_APP = 'v3.4';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -534,16 +585,17 @@
     }
 
     // --- NAVIGAZIONE (barra nera: Oggi · Compiti · Turni · Chiamate · Altro) ---
-    const NAVMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', altro: 'altro',
+    const NAVMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate', altro: 'altro',
                      protocolli: 'altro', protocollo: 'altro', scadenziario: 'altro', proposte: 'altro', audit: 'altro' };
     function switchView(v) {
-      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit']
+      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit']
         .forEach(id => document.getElementById('view-' + id).classList.toggle('hidden', id !== v));
       const nav = NAVMAP[v];
       ['oggi', 'compiti', 'turni', 'chiamate', 'altro'].forEach(id =>
         document.getElementById('nav-' + id).classList.toggle('active', id === nav));
       window.scrollTo(0, 0);
       if (v === 'compiti') loadCompiti();
+      if (v === 'chiamate') loadChiamate();
       if (v === 'turni') loadTurni();
       if (v === 'scadenziario') loadScadenze();
       if (v === 'proposte') loadProposte();
@@ -1452,14 +1504,320 @@
           '</tbody></table>';
       } catch (e) { box.innerHTML = '<p>Errore di rete.</p>'; }
     }
-    async function firmaTriage() {
-      const cod = document.getElementById('trCod').value.trim();
-      const nota = document.getElementById('trNota').value.trim();
-      if (!cod) { alert('Inserisci codice GSO e iniziali.'); return; }
-      const res = await apiPost({ action: 'log_triage', sezione: 'Triage', dettaglio: cod + ' - ' + nota });
-      alert(res.ok ? 'Nota registrata e firmata!' : res.error);
-      if (res.ok) { document.getElementById('trCod').value = ''; document.getElementById('trNota').value = ''; }
+    // ================= REGISTRO CHIAMATE SMART (v3.4) =================
+    const CH_TIPOLOGIE = ['Igiene da rifissare', 'Richiamata paziente', 'Laboratorio — lavori rientrati',
+      'Appuntamento da fissare o spostare', 'Amministrativo', 'Altro'];
+    const CH_CHIUSURE = ['Paziente chiamato', 'WhatsApp inviato', 'WhatsApp risposto',
+      'Bonifico ricevuto', 'Ritiro effettuato', 'Altro'];
+    const CH_ESITI = ['Risposto', 'Non risponde', 'Occupato', 'Numero errato'];
+    const CH_TARGET = ['Segreteria mattina', 'Segreteria pomeriggio', 'Segreteria'];
+    let chiamateUltime = {};
+    let chStatoFiltro = 'aperte';
+    let chAssegnatari = [];
+
+    function badgeStatoPratica(p) {
+      switch (p.stato) {
+        case 'Da risolvere': return '<span class="badge b-giallo">Da risolvere</span>';
+        case 'In triage': return '<span class="badge b-teal">In triage</span>';
+        case 'Assegnata': return '<span class="badge b-blu">Assegnata</span>';
+        case 'In attesa': return '<span class="badge b-grigio">In attesa</span>';
+        case 'Fatta': return '<span class="badge b-ok">Fatta' + (p.chiusuraTipo ? ' · ' + esc(p.chiusuraTipo) : '') + '</span>';
+        default: return '<span class="badge b-grigio">' + esc(p.stato || '') + '</span>';
+      }
     }
+    function badgePriorita(p) {
+      if (p.stato === 'Fatta') return '';
+      if (p.priorita === 'Urgente') return '<span class="badge b-rosso">🔴 Urgente</span>';
+      if (p.priorita === 'Oggi') return '<span class="badge b-giallo">Oggi</span>';
+      if (p.priorita === 'Domani') return '<span class="badge b-blu">Domani</span>';
+      return '<span class="badge b-grigio">Normale</span>';
+    }
+    function setChiamateStato(s) {
+      chStatoFiltro = s;
+      document.querySelectorAll('#chiamateChipsStato .chip').forEach(ch =>
+        ch.classList.toggle('active', ch.dataset.cstato === s));
+      loadChiamate();
+    }
+    function buildChiamateFiltri() {
+      const selT = document.getElementById('chFiltroTipo');
+      if (selT && !selT.options.length) {
+        selT.innerHTML = '<option value="">Tutte le tipologie</option>' +
+          CH_TIPOLOGIE.map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');
+      }
+      const selTipo = document.getElementById('chTipo');
+      if (selTipo && !selTipo.options.length) {
+        selTipo.innerHTML = CH_TIPOLOGIE.map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');
+      }
+      const selA = document.getElementById('chFiltroAss');
+      if (selA) {
+        const corrente = selA.value || '';
+        selA.innerHTML = '<option value="">Tutti gli assegnatari</option>' +
+          chAssegnatari.map(a => '<option value="' + esc(a) + '">' + esc(a) + '</option>').join('');
+        selA.value = [...selA.options].some(o => o.value === corrente) ? corrente : '';
+      }
+      aggiornaDatalistPersone();
+    }
+    function aggiornaDatalistPersone() {
+      const dl = document.getElementById('dlPersone');
+      if (!dl) return;
+      const nomi = new Set([...CH_TARGET, ...chAssegnatari, ...compitiPersone]);
+      if (currentUser) nomi.add(currentUser.nome);
+      dl.innerHTML = [...nomi].filter(Boolean).map(n => '<option value="' + esc(n) + '">').join('');
+    }
+    function toggleFormChiamata() {
+      buildChiamateFiltri();
+      document.getElementById('formChiamata').classList.toggle('hidden');
+    }
+    function onOrigineChiamata() {
+      const interna = document.getElementById('chOrig').value === 'Interna';
+      document.getElementById('chOrigNomeWrap').classList.toggle('hidden', !interna);
+    }
+    async function loadChiamate() {
+      buildChiamateFiltri();
+      document.querySelectorAll('#chiamateChipsStato .chip').forEach(ch =>
+        ch.classList.toggle('active', ch.dataset.cstato === chStatoFiltro));
+      const box = document.getElementById('chiamateContainer');
+      const riepilogo = document.getElementById('chiamateRiepilogo');
+      try {
+        const data = await apiPost({
+          action: 'get_chiamate', stato: chStatoFiltro,
+          tipologia: document.getElementById('chFiltroTipo').value,
+          assegnatario: document.getElementById('chFiltroAss').value,
+          dal: document.getElementById('chFiltroDal').value,
+          al: document.getElementById('chFiltroAl').value,
+          q: document.getElementById('chSearch').value.trim()
+        });
+        if (!data.ok) { box.innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore caricamento.') + '</p></div>'; return; }
+        if (data.assegnatari) { chAssegnatari = data.assegnatari; buildChiamateFiltri(); }
+        const c = data.conteggi || {};
+        riepilogo.innerHTML = '<span class="conteggio-grande">Da risolvere: ' + (c.daRisolvere || 0) + '</span>' +
+          '<p class="meta" style="margin-top:4px;">Aperte ' + (c.aperte || 0) + ' · In triage ' + (c.inTriage || 0) +
+          ' · Assegnate ' + (c.assegnate || 0) + ' · In attesa ' + (c.inAttesa || 0) + ' · Fatte ' + (c.fatte || 0) + '</p>';
+        renderChiamate(data.items || [], box);
+      } catch (e) { box.innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
+    }
+    function praticaCard(p) {
+      const tent = (p.tentativi || []).length;
+      return '<div class="card pratica-card" data-apri-pratica="' + esc(p.id) + '">' +
+        badgeStatoPratica(p) + badgePriorita(p) +
+        '<span class="badge b-teal">' + esc(p.tipologia) + '</span>' +
+        (p.prova ? '<span class="badge b-giallo">PROVA</span>' : '') +
+        '<h3>' + esc(p.iniziali || '—') + (p.codiceGso ? ' <span class="meta">' + esc(p.codiceGso) + '</span>' : '') + '</h3>' +
+        (p.motivo ? '<p class="clamp2">' + esc(p.motivo) + '</p>' : '') +
+        '<p class="meta">' +
+        (p.assegnataA ? 'Assegnata a: <strong>' + esc(p.assegnataA) + '</strong>' + (p.turno ? ' (' + esc(p.turno) + ')' : '') + ' · ' : '') +
+        'Registrata da ' + esc(p.registrataDa) + ' · ' + esc(p.registrataIl) + '</p>' +
+        (p.stato === 'In attesa' ? '<p class="meta">⏳ In attesa di <strong>' + esc(p.attesaReferente) + '</strong> fino al ' + esc(formatData(p.attesaData)) + '</p>' : '') +
+        (tent ? '<p class="meta">📞 Tentativi: ' + tent + ' (ultimo: ' + esc(p.tentativi[tent - 1].esito) + ')</p>' : '') +
+        ((p.allegati || []).length ? '<p class="meta">📎 Allegati: ' + p.allegati.length + '</p>' : '') +
+        (p.gruppoFamiglia ? '<p class="meta">👨‍👩‍👧 Gruppo famiglia: ' + esc(p.gruppoFamiglia) + '</p>' : '') +
+        '<div class="leggi-tutto">Apri pratica ›</div></div>';
+    }
+    function renderChiamate(items, box) {
+      chiamateUltime = {};
+      (items || []).forEach(p => { chiamateUltime[p.id] = p; });
+      if (!items.length) { box.innerHTML = '<div class="card"><p>Nessuna pratica con questi filtri.</p></div>'; return; }
+      box.innerHTML = items.map(praticaCard).join('');
+      box.querySelectorAll('[data-apri-pratica]').forEach(el =>
+        el.addEventListener('click', () => apriPratica(el.dataset.apriPratica)));
+    }
+    async function creaChiamata() {
+      const payload = {
+        action: 'crea_chiamata',
+        iniziali: document.getElementById('chIniz').value.trim(),
+        codiceGso: document.getElementById('chCod').value.trim(),
+        tipologia: document.getElementById('chTipo').value,
+        origine: document.getElementById('chOrig').value,
+        origineNome: document.getElementById('chOrigNome').value.trim(),
+        motivo: document.getElementById('chMotivo').value.trim(),
+        priorita: document.getElementById('chPrio').value,
+        gruppoFamiglia: document.getElementById('chGruppo').value.trim()
+      };
+      if (!payload.iniziali && !payload.codiceGso) { alert('Inserisci almeno le iniziali del paziente o il codice GSO.'); return; }
+      const res = await apiPost(payload);
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) {
+        ['chIniz', 'chCod', 'chMotivo', 'chGruppo', 'chOrigNome'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('formChiamata').classList.add('hidden');
+        loadChiamate();
+      }
+    }
+
+    // ---------- DETTAGLIO PRATICA ----------
+    let praticaCorrente = null;
+    async function apriPratica(id) {
+      document.getElementById('praticaDettaglio').innerHTML = '<div class="card"><p class="meta">Caricamento…</p></div>';
+      switchView('pratica');
+      try {
+        const data = await apiPost({ action: 'get_chiamata', id });
+        if (!data.ok) { document.getElementById('praticaDettaglio').innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore.') + '</p></div>'; return; }
+        renderPratica(data.item);
+      } catch (e) { document.getElementById('praticaDettaglio').innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
+    }
+    function renderPratica(p) {
+      praticaCorrente = p;
+      const aperta = p.stato !== 'Fatta';
+      let html = '<div class="card">' + badgeStatoPratica(p) + badgePriorita(p) +
+        '<span class="badge b-teal">' + esc(p.tipologia) + '</span>' +
+        (p.prova ? '<span class="badge b-giallo">PROVA</span>' : '') +
+        '<h3>' + esc(p.iniziali || '—') + (p.codiceGso ? ' <span class="meta">' + esc(p.codiceGso) + '</span>' : '') + '</h3>' +
+        (p.motivo ? '<div class="testo">' + esc(p.motivo) + '</div>' : '') +
+        '<p class="meta">Origine: <strong>' + esc(p.origine) + '</strong>' +
+        (p.origineNome ? ' · segnalata da ' + esc(p.origineNome) : '') +
+        '<br>Registrata da <strong>' + esc(p.registrataDa) + '</strong> · ' + esc(p.registrataIl) +
+        (p.gruppoFamiglia ? '<br>👨‍👩‍👧 Gruppo famiglia: <strong>' + esc(p.gruppoFamiglia) + '</strong>' : '') +
+        (p.presaInCaricoDa ? '<br>Presa in carico: <strong>' + esc(p.presaInCaricoDa) + '</strong> · ' + esc(p.presaInCaricoIl) : '') +
+        (p.assegnataA ? '<br>Assegnata a: <strong>' + esc(p.assegnataA) + '</strong>' + (p.turno ? ' · Turno: ' + esc(p.turno) : '') : '') +
+        (p.triageDa ? '<br>Triage: ' + esc(p.triageDa) + ' · ' + esc(p.triageIl) +
+          (p.triageConChi ? ' · con ' + esc(p.triageConChi) : '') +
+          (p.triageTempo ? ' · tempo ' + esc(p.triageTempo) : '') +
+          (p.triageNote ? ' · ' + esc(p.triageNote) : '') : '') +
+        (p.stato === 'In attesa' ? '<br>⏳ In attesa di <strong>' + esc(p.attesaReferente) + '</strong> fino al ' + esc(formatData(p.attesaData)) + (p.attesaMotivo ? ' · ' + esc(p.attesaMotivo) : '') : '') +
+        (p.stato === 'Fatta' ? '<br>✅ Chiusa (' + esc(p.chiusuraTipo) + ') da <strong>' + esc(p.chiusaDa) + '</strong> · ' + esc(p.chiusaIl) + (p.chiusuraNota ? ' · ' + esc(p.chiusuraNota) : '') : '') +
+        '</p>';
+
+      // Tentativi
+      if ((p.tentativi || []).length) {
+        html += '<div class="azione-box"><h4>📞 Tentativi di chiamata</h4><ul class="storico-list">' +
+          p.tentativi.map(t => '<li><strong>' + esc(t.esito) + '</strong> · ' + esc(t.il) + ' · ' + esc(t.da) +
+            (t.prossimo ? ' · prossimo: ' + esc(t.prossimo) : '') + '</li>').join('') + '</ul></div>';
+      }
+      // Allegati
+      html += '<div class="azione-box"><h4>📎 Allegati foto/video</h4>';
+      if ((p.allegati || []).length) {
+        html += p.allegati.map(a => '<p style="margin:4px 0;"><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.nome) + '</a> <span class="meta">· ' + esc(a.da) + ' · ' + esc(a.il) + '</span></p>').join('');
+      } else html += '<p class="meta">Nessun allegato.</p>';
+      html += '<input type="file" id="prFile" accept="image/*,video/*">' +
+        '<button class="btn btn-outline btn-small" onclick="caricaAllegato()">Carica allegato</button>' +
+        '<p class="meta" id="prFileMsg"></p></div>';
+
+      if (aperta) {
+        // Presa in carico
+        html += '<div class="azione-box"><h4>✋ Presa in carico</h4>' +
+          '<button class="btn btn-outline btn-small" style="margin-top:0;" onclick="azionePratica(\'prendi_in_carico_chiamata\', {})">Prendi in carico (firma automatica)</button></div>';
+        // Triage rapido
+        html += '<div class="azione-box"><h4>🩺 Triage rapido (medico / Enrica / titolari)</h4>' +
+          '<label>Priorità</label><select id="prPrio">' +
+          ['Normale', 'Domani', 'Oggi', 'Urgente'].map(x => '<option' + (p.priorita === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+          '<label>Con chi va gestita</label><input id="prConChi" list="dlPersone" placeholder="es. nome del medico" value="' + esc(p.triageConChi || '') + '">' +
+          '<label>Quanto tempo serve</label><input id="prTempo" placeholder="es. 30 min" value="' + esc(p.triageTempo || '') + '">' +
+          '<label>Note</label><textarea id="prNote" rows="2" placeholder="Indicazioni operative…">' + esc(p.triageNote || '') + '</textarea>' +
+          '<label>Assegna a (comunicazione operativa)</label><input id="prAssTriage" list="dlPersone" placeholder="Segreteria mattina / Segreteria pomeriggio / nome">' +
+          '<button class="btn btn-petrolio btn-small" onclick="triagePratica()">Salva triage &amp; assegna</button></div>';
+        // Assegnazione diretta
+        html += '<div class="azione-box"><h4>👤 Assegna</h4>' +
+          '<label>Assegna a</label><input id="prAss" list="dlPersone" placeholder="Segreteria mattina / pomeriggio / nome">' +
+          '<label>Turno</label><select id="prTurno"><option>Mattina</option><option>Entrambe</option><option>Pomeriggio</option></select>' +
+          '<button class="btn btn-outline btn-small" onclick="assegnaPratica()">Assegna</button></div>';
+        // Tentativo
+        html += '<div class="azione-box"><h4>📞 Registra tentativo</h4>' +
+          '<label>Esito</label><select id="prEsito">' + CH_ESITI.map(x => '<option>' + x + '</option>').join('') + '</select>' +
+          '<label>Prossimo tentativo (opzionale)</label><input id="prProssimo" placeholder="es. domani mattina">' +
+          '<button class="btn btn-outline btn-small" onclick="tentativoPratica()">Registra tentativo</button></div>';
+        // Attesa
+        html += '<div class="azione-box"><h4>⏳ Metti in attesa</h4>' +
+          '<label>In attesa di</label><input id="prAttesaRef" list="dlPersone" placeholder="Medico / Marika / Paziente / nome">' +
+          '<label>Riattivazione il</label><input type="date" id="prAttesaData">' +
+          '<label>Motivo</label><input id="prAttesaMotivo" placeholder="Perché si aspetta">' +
+          '<button class="btn btn-outline btn-small" onclick="attesaPratica()">Metti in attesa</button></div>';
+        // Chiusura
+        html += '<div class="azione-box"><h4>✅ Chiudi pratica «Fatto»</h4>' +
+          '<label>Tipo di chiusura</label><select id="prChiusuraTipo">' + CH_CHIUSURE.map(x => '<option>' + x + '</option>').join('') + '</select>' +
+          '<label>Nota di chiusura</label><input id="prChiusuraNota" placeholder="Opzionale">' +
+          '<button class="btn btn-petrolio btn-small" onclick="chiudiPratica()">Chiudi «Fatto» (firma automatica)</button></div>';
+      } else {
+        html += '<div class="azione-box"><button class="btn btn-outline btn-small" style="margin-top:0;" onclick="azionePratica(\'riapri_chiamata\', {})">Riapri pratica</button></div>';
+      }
+      // Storico
+      if ((p.storico || []).length) {
+        html += '<div class="azione-box"><h4>🕘 Storico</h4><ul class="storico-list">' +
+          p.storico.slice().reverse().map(s => '<li>' + esc(s.evento) + ' <span class="meta">· ' + esc(s.il) + '</span></li>').join('') + '</ul></div>';
+      }
+      html += '</div>';
+      document.getElementById('praticaDettaglio').innerHTML = html;
+      aggiornaDatalistPersone();
+    }
+    async function azionePratica(action, extra) {
+      if (!praticaCorrente) return;
+      const payload = Object.assign({ action, id: praticaCorrente.id }, extra || {});
+      const res = await apiPost(payload);
+      if (!res.ok) { alert(res.error || 'Errore.'); return; }
+      if (res.item) renderPratica(res.item); else apriPratica(praticaCorrente.id);
+    }
+    function triagePratica() {
+      azionePratica('triage_chiamata', {
+        priorita: document.getElementById('prPrio').value,
+        conChi: document.getElementById('prConChi').value.trim(),
+        tempo: document.getElementById('prTempo').value.trim(),
+        note: document.getElementById('prNote').value.trim(),
+        assegnaA: document.getElementById('prAssTriage').value.trim()
+      });
+    }
+    function assegnaPratica() {
+      const a = document.getElementById('prAss').value.trim();
+      if (!a) { alert('Indica a chi assegnare.'); return; }
+      azionePratica('assegna_chiamata', { assegnaA: a, turno: document.getElementById('prTurno').value });
+    }
+    function tentativoPratica() {
+      azionePratica('registra_tentativo', {
+        esito: document.getElementById('prEsito').value,
+        prossimo: document.getElementById('prProssimo').value.trim()
+      });
+    }
+    function attesaPratica() {
+      const ref = document.getElementById('prAttesaRef').value.trim();
+      const data = document.getElementById('prAttesaData').value;
+      if (!ref || !data) { alert('Indica referente e data di riattivazione.'); return; }
+      azionePratica('metti_in_attesa_chiamata', { referente: ref, data, motivo: document.getElementById('prAttesaMotivo').value.trim() });
+    }
+    function chiudiPratica() {
+      azionePratica('chiudi_chiamata', {
+        tipo: document.getElementById('prChiusuraTipo').value,
+        nota: document.getElementById('prChiusuraNota').value.trim()
+      });
+    }
+    function caricaAllegato() {
+      const input = document.getElementById('prFile');
+      const msg = document.getElementById('prFileMsg');
+      const file = input.files && input.files[0];
+      if (!file) { alert('Scegli prima un file.'); return; }
+      if (file.size > 8 * 1024 * 1024 && !file.type.startsWith('image/')) {
+        alert('File troppo grande (max ~8 MB).'); return;
+      }
+      msg.textContent = 'Preparazione file…';
+      const invia = (base64, nome, mime) => {
+        msg.textContent = 'Caricamento in corso…';
+        apiPost({ action: 'allega_chiamata', id: praticaCorrente.id, nome, mime, base64 })
+          .then(res => {
+            if (!res.ok) { msg.textContent = res.error || 'Errore caricamento.'; return; }
+            msg.textContent = 'Allegato caricato.';
+            if (res.item) renderPratica(res.item); else apriPratica(praticaCorrente.id);
+          })
+          .catch(() => { msg.textContent = 'Errore di rete.'; });
+      };
+      if (file.type.startsWith('image/')) {
+        // Compressione lato client: max 1280 px, JPEG 0.82 (foto più leggere).
+        const img = new Image();
+        img.onload = () => {
+          const scala = Math.min(1, 1280 / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scala);
+          canvas.height = Math.round(img.height * scala);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          URL.revokeObjectURL(img.src);
+          invia(dataUrl.split(',')[1], file.name.replace(/\.[^.]+$/, '') + '.jpg', 'image/jpeg');
+        };
+        img.onerror = () => { msg.textContent = 'Immagine non leggibile.'; };
+        img.src = URL.createObjectURL(file);
+      } else {
+        const reader = new FileReader();
+        reader.onload = () => invia(String(reader.result).split(',')[1], file.name, file.type || 'application/octet-stream');
+        reader.onerror = () => { msg.textContent = 'File non leggibile.'; };
+        reader.readAsDataURL(file);
+      }
+    }
+
     async function sendTestPush() {
       const res = await apiPost({ action: 'push' });
       alert(res.ok ? 'Notifica di test inviata!' : (res.error || 'Errore invio notifica.'));
