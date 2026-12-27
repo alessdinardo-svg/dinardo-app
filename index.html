@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.6.2</title>
+  <title>DI NARDO — Gestionale v3.7</title>
   <style>
     :root {
       --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
@@ -101,6 +101,8 @@
     .b-blu { background: #e3f0fb; color: var(--blu); }
     .b-ok { background: #e6f4ea; color: var(--ok); }
     .b-grigio { background: #eeeeee; color: #555; }
+    .b-arancio { background: #fde8d7; color: #b35400; }
+    .b-viola { background: #f3e5f5; color: #6a1b9a; }
 
     /* Banner aggiornamento + pannello chiusura */
     .update-banner { background: #fdf3d7; border: 1px solid var(--oro); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
@@ -240,7 +242,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.6.2</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.7</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -266,7 +268,7 @@
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.6.2</div>
+          <div class="hdr-sub">Gestionale · v3.7</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -275,6 +277,7 @@
         <!-- ========== OGGI ========== -->
         <section id="view-oggi">
           <div id="oggiUpdate"></div>
+          <div id="oggiAlertV37"></div>
 
           <div class="closure-panel">
             <h3>🔴 Studio chiuso 24/12/2026 – 06/01/2027</h3>
@@ -552,6 +555,87 @@
           <div id="proposteContainer">Caricamento…</div>
         </section>
 
+
+        <!-- ========== RICHIESTE FERIE E CAMBI ORARIO (v3.7) ========== -->
+        <section id="view-richieste" class="hidden">
+          <div class="sec-title">Richieste ferie e cambi orario</div>
+          <button class="btn btn-petrolio" style="margin-top:0;" onclick="toggleFormRichiesta()">＋ Nuova richiesta</button>
+          <div id="formRichiesta" class="card hidden" style="margin-top:10px;">
+            <h3>Nuova richiesta</h3>
+            <label>Tipo</label>
+            <select id="rqTipo" onchange="onTipoRichiesta()">
+              <option value="Ferie">Ferie</option>
+              <option value="Cambio orario">Cambio orario</option>
+            </select>
+            <div id="rqCampiFerie">
+              <label>Dal</label><input type="date" id="rqDal">
+              <label>Al</label><input type="date" id="rqAl">
+            </div>
+            <div id="rqCampiCambio" class="hidden">
+              <label>Giorno</label><input type="date" id="rqData">
+              <label>Turno attuale</label><input id="rqAttuale" placeholder="Es. 09:00–14:00 Sala Blu">
+              <label>Orario desiderato</label><input id="rqDesiderato" placeholder="Es. 14:00–19:00">
+            </div>
+            <label>Motivo</label><textarea id="rqMotivo" rows="2" placeholder="Opzionale…"></textarea>
+            <button class="btn btn-petrolio" onclick="creaRichiesta()">Invia richiesta</button>
+            <p class="meta">La richiesta resta «In sospeso» finché un titolare non la decide. Se viene negata, leggi la motivazione qui.</p>
+          </div>
+          <div id="richiesteContainer" style="margin-top:12px;">Caricamento…</div>
+        </section>
+
+        <!-- ========== COPERTURE DA RISOLVERE (v3.7, solo titolari + Enrica) ========== -->
+        <section id="view-coperture" class="hidden">
+          <div class="sec-title">Coperture da risolvere</div>
+          <div class="filtri-row">
+            <div>
+              <label>Dal</label><input type="date" id="copDal" onchange="loadCoperture()">
+            </div>
+            <div>
+              <label>Al</label><input type="date" id="copAl" onchange="loadCoperture()">
+            </div>
+          </div>
+          <div id="copertureContainer">Caricamento…</div>
+          <div class="sec-title">Proposte salvate</div>
+          <div id="proposteCopContainer">—</div>
+          <div class="sec-title">Cambi orario approvati da applicare</div>
+          <div id="cambiDaApplicareContainer">—</div>
+        </section>
+
+
+        <!-- ========== COMUNICAZIONI (modulo unico, v3.7) ========== -->
+        <section id="view-comunicazioni" class="hidden">
+          <div class="sec-title">Comunicazioni</div>
+          <div id="comNuovaWrap" class="hidden">
+            <button class="btn btn-petrolio" style="margin-top:0;" onclick="toggleFormComunicazione()">＋ Nuova comunicazione</button>
+            <div id="formComunicazione" class="card hidden" style="margin-top:10px;">
+              <h3>Nuova comunicazione</h3>
+              <label>Tipo</label>
+              <select id="comTipo"></select>
+              <label>Destinatario</label>
+              <select id="comDestinatario"></select>
+              <label>Titolo</label>
+              <input id="comTitolo" placeholder="Es. Richiamo: puntualità in sala">
+              <label>Testo</label>
+              <textarea id="comTesto" rows="4"></textarea>
+              <label>Data evento (opzionale — es. giorno della riunione o del cambio)</label>
+              <input type="date" id="comDataEvento">
+              <button class="btn btn-petrolio" onclick="creaComunicazioneDaUI()">Invia comunicazione</button>
+              <p class="meta">«Richiamo formale» e «Protocollo/Procedura» richiedono la presa visione del destinatario: restano in evidenza finché non conferma. Le risposte non passano da qui: per richieste e attività usa Richieste e Compiti.</p>
+            </div>
+          </div>
+          <div class="sec-title">Ricevute</div>
+          <div class="turni-nav">
+            <button class="btn-back" style="margin:0;" onclick="comNav(-1)">◀</button>
+            <input type="month" id="comMese" onchange="loadComunicazioni()">
+            <button class="btn-back" style="margin:0;" onclick="comNav(1)">▶</button>
+          </div>
+          <div id="comContainer">Caricamento…</div>
+          <div id="comInviateWrap" class="hidden">
+            <div class="sec-title">Inviate — stato letture e prese visione</div>
+            <div id="comInviateContainer"></div>
+          </div>
+        </section>
+
         <!-- ========== AUDIT (solo titolari) ========== -->
         <section id="view-audit" class="hidden">
           <div class="sec-title">Registro accessi &amp; firme (solo titolari)</div>
@@ -568,11 +652,14 @@
             <button class="tile" id="tileProposte" onclick="switchView('proposte')"><span class="tile-ico">✎</span><span class="tile-label">Proposte protocolli</span></button>
             <button class="tile" id="tileAudit" onclick="switchView('audit')"><span class="tile-ico">🛡️</span><span class="tile-label">Accessi &amp; Firme</span></button>
             <button class="tile" id="tilePush" onclick="sendTestPush()"><span class="tile-ico">🔔</span><span class="tile-label">Test notifica push</span></button>
+            <button class="tile" onclick="switchView('richieste')"><span class="tile-ico">🗓️</span><span class="tile-label">Richieste</span><span class="tile-count" id="countRichieste"></span></button>
+            <button class="tile" id="tileCoperture" onclick="switchView('coperture')"><span class="tile-ico">🧩</span><span class="tile-label">Coperture da risolvere</span><span class="tile-count" id="countCoperture"></span></button>
+            <button class="tile" onclick="switchView('comunicazioni')"><span class="tile-ico">📬</span><span class="tile-label">Comunicazioni</span><span class="tile-count" id="countComunicazioni"></span></button>
           </div>
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.6.2</p>
+            <p><strong>Installata:</strong> v3.7</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -606,7 +693,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.6.2';
+    const VERSIONE_APP = 'v3.7';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -691,6 +778,8 @@
       document.getElementById('tileProposte').classList.toggle('hidden', currentUser.livello < 2);
       document.getElementById('tileAudit').classList.toggle('hidden', currentUser.livello < 3);
       document.getElementById('tilePush').classList.toggle('hidden', currentUser.livello < 2);
+      document.getElementById('tileCoperture').classList.toggle('hidden',
+        !(currentUser.livello >= 3 || (currentUser.nome || '').toLowerCase().indexOf('enrica de simone') >= 0));
       buildAssegnatarioOptions();
       switchView('oggi');
       loadProtocolliLight();
@@ -698,9 +787,10 @@
       loadScadenze();
       loadTurni();
       loadAppStatus();
+      loadRiepilogoV37();
       // Refresh automatico leggero ogni 90 secondi (come la sync del gestionale Muse).
       setInterval(() => {
-        if (currentUser && !document.hidden) { loadOggiCompiti(); loadScadenze(); loadAppStatus(); }
+        if (currentUser && !document.hidden) { loadOggiCompiti(); loadScadenze(); loadAppStatus(); loadRiepilogoV37(); }
       }, 90000);
     }
 
@@ -735,9 +825,10 @@
 
     // --- NAVIGAZIONE (barra nera: Oggi · Compiti · Turni · Chiamate · Altro) ---
     const NAVMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate', altro: 'altro',
-                     protocolli: 'altro', protocollo: 'altro', scadenziario: 'altro', proposte: 'altro', audit: 'altro' };
+                     protocolli: 'altro', protocollo: 'altro', scadenziario: 'altro', proposte: 'altro', audit: 'altro',
+                     richieste: 'altro', coperture: 'altro', comunicazioni: 'altro' };
     function switchView(v) {
-      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit']
+      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit', 'richieste', 'coperture', 'comunicazioni']
         .forEach(id => document.getElementById('view-' + id).classList.toggle('hidden', id !== v));
       const nav = NAVMAP[v];
       ['oggi', 'compiti', 'turni', 'chiamate', 'altro'].forEach(id =>
@@ -749,6 +840,9 @@
       if (v === 'scadenziario') loadScadenze();
       if (v === 'proposte') loadProposte();
       if (v === 'audit') loadAudit();
+      if (v === 'richieste') loadRichieste();
+      if (v === 'coperture') loadCoperture();
+      if (v === 'comunicazioni') loadComunicazioni();
     }
 
     // --- VERSIONI / BANNER «AGGIORNA APP» (dal master Versioni, via backend) ---
@@ -2451,6 +2545,428 @@
       fab.textContent = '🎤';
       document.getElementById('dettaPanel').classList.add('hidden');
       if (elabora && lastTranscript) dettaGestisciTesto(lastTranscript);
+    }
+
+
+    // ================= RICHIESTE · COPERTURE · COMUNICAZIONI TURNI (v3.7) =================
+    function fmtDataIt(iso) {
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? (m[3] + '/' + m[2] + '/' + m[1]) : String(iso || '');
+    }
+    function isoOggiClient() {
+      const d = new Date();
+      const p = n => (n < 10 ? '0' : '') + n;
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    }
+    function isoPlusClient(iso, giorni) {
+      const p = String(iso).split('-').map(Number);
+      const d = new Date(p[0], p[1] - 1, p[2] + giorni);
+      const q = n => (n < 10 ? '0' : '') + n;
+      return d.getFullYear() + '-' + q(d.getMonth() + 1) + '-' + q(d.getDate());
+    }
+
+    // --- Riepilogo per Oggi e conteggi nelle tile ---
+    let riepilogoV37 = null;
+    async function loadRiepilogoV37() {
+      try {
+        const data = await apiPost({ action: 'get_riepilogo_v37' });
+        if (!data || !data.ok) return;
+        riepilogoV37 = data;
+        const box = document.getElementById('oggiAlertV37');
+        if (box) {
+          let h = '';
+          if (data.buchi14 !== null && data.buchi14 !== undefined && data.buchi14 > 0) {
+            h += '<div class="closure-panel"><h3>🧩 ' + data.buchi14 + ' coperture da risolvere</h3>' +
+              '<p>Nei prossimi 14 giorni ci sono turni scoperti (medico senza ASO o segreteria scoperta).</p>' +
+              '<button class="btn btn-petrolio btn-small" onclick="switchView(\'coperture\')">Apri le Coperture</button></div>';
+          }
+          if (data.richiesteSospese !== null && data.richiesteSospese !== undefined && data.richiesteSospese > 0) {
+            h += '<div class="card" style="border-color:var(--oro);"><strong>🗓️ ' + data.richiesteSospese +
+              ' richieste in sospeso</strong><p class="meta">Ferie e cambi orario da decidere.</p>' +
+              '<button class="btn btn-outline btn-small" onclick="switchView(\'richieste\')">Apri le Richieste</button></div>';
+          }
+          if (data.nonLette > 0) {
+            h += '<div class="card" style="border-color:var(--oro);"><strong>📬 ' + data.nonLette +
+              ' comunicazioni non lette</strong><p class="meta">Cambi turno e comunicazioni dei titolari ti aspettano nella sezione Comunicazioni.</p>' +
+              '<button class="btn btn-outline btn-small" onclick="switchView(\'comunicazioni\')">Apri le Comunicazioni</button></div>';
+          }
+          if (data.pvInAttesa > 0) {
+            h += '<div class="card" style="border:2px solid #c62828;"><strong>⚠️ ' + data.pvInAttesa +
+              ' prese visione in attesa</strong><p class="meta">Richiami formali o procedure che richiedono la tua conferma di presa visione.</p>' +
+              '<button class="btn btn-outline btn-small" onclick="switchView(\'comunicazioni\')">Vai alle Comunicazioni</button></div>';
+          }
+          box.innerHTML = h;
+        }
+        const cr = document.getElementById('countRichieste');
+        if (cr) cr.textContent = (data.richiesteSospese !== null && data.richiesteSospese !== undefined) ? String(data.richiesteSospese) : '';
+        const cc = document.getElementById('countCoperture');
+        if (cc) cc.textContent = (data.buchi14 !== null && data.buchi14 !== undefined) ? String(data.buchi14) : '';
+        const cm = document.getElementById('countComunicazioni');
+        if (cm) cm.textContent = data.nonLette ? String(data.nonLette) : (data.pvInAttesa ? data.pvInAttesa + ' PV' : '');
+      } catch (e) { /* riepilogo non critico */ }
+    }
+
+    // --- RICHIESTE ---
+    function toggleFormRichiesta() {
+      document.getElementById('formRichiesta').classList.toggle('hidden');
+    }
+    function onTipoRichiesta() {
+      const t = document.getElementById('rqTipo').value;
+      document.getElementById('rqCampiFerie').classList.toggle('hidden', t !== 'Ferie');
+      document.getElementById('rqCampiCambio').classList.toggle('hidden', t !== 'Cambio orario');
+    }
+    async function creaRichiesta() {
+      const tipo = document.getElementById('rqTipo').value;
+      const body = { action: 'crea_richiesta', tipo: tipo, motivo: document.getElementById('rqMotivo').value.trim() };
+      if (tipo === 'Ferie') {
+        body.dal = document.getElementById('rqDal').value;
+        body.al = document.getElementById('rqAl').value;
+        if (!body.dal || !body.al) { alert('Indica dal e al per le ferie.'); return; }
+      } else {
+        body.dal = document.getElementById('rqData').value;
+        const att = document.getElementById('rqAttuale').value.trim();
+        const des = document.getElementById('rqDesiderato').value.trim();
+        if (!body.dal) { alert('Indica il giorno del cambio.'); return; }
+        if (!att || !des) { alert('Indica turno attuale e orario desiderato.'); return; }
+        body.dettaglioOrario = att + ' → ' + des;
+      }
+      const res = await apiPost(body);
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) {
+        document.getElementById('formRichiesta').classList.add('hidden');
+        loadRichieste();
+        loadRiepilogoV37();
+      }
+    }
+    function badgeRichiesta(r) {
+      if (r.stato === 'Approvata') return '<span class="badge b-ok">Approvata</span>';
+      if (r.stato === 'Negata') return '<span class="badge b-rosso">Negata</span>';
+      return '<span class="badge b-giallo">In sospeso</span>';
+    }
+    async function loadRichieste() {
+      const box = document.getElementById('richiesteContainer');
+      if (!box) return;
+      box.innerHTML = '<div class="card"><p class="meta">Caricamento…</p></div>';
+      const data = await apiPost({ action: 'get_richieste' });
+      if (!data.ok) { box.innerHTML = '<div class="card"><p class="meta">' + esc(data.error || 'Errore') + '</p></div>'; return; }
+      if (!data.richieste.length) { box.innerHTML = '<div class="card"><p class="meta">Nessuna richiesta.</p></div>'; return; }
+      box.innerHTML = data.richieste.map(r => richiestaCard(r, data)).join('');
+    }
+    function richiestaCard(r, data) {
+      let h = '<div class="card">';
+      h += '<div>' + badgeRichiesta(r) + ' <strong>' + esc(r.tipo) + '</strong>' +
+        (data.vedeTutte ? ' · ' + esc(r.dipendente) : '') + '</div>';
+      h += '<p style="margin:6px 0;">' + (r.tipo === 'Ferie'
+        ? 'Dal <strong>' + fmtDataIt(r.dal) + '</strong> al <strong>' + fmtDataIt(r.al) + '</strong>'
+        : 'Giorno <strong>' + fmtDataIt(r.dal) + '</strong> · ' + esc(r.dettaglioOrario)) + '</p>';
+      if (r.motivo) h += '<p class="meta">Motivo: ' + esc(r.motivo) + '</p>';
+      if (r.stato === 'Negata' && r.motivazioneNegazione) {
+        h += '<p class="meta">Motivazione del titolare: ' + esc(r.motivazioneNegazione) + '</p>';
+      }
+      if (r.decisoDa) h += '<p class="meta">Decisa da ' + esc(r.decisoDa) + ' · ' + esc(r.dataDecisione) + '</p>';
+      h += '<p class="meta">Inviata ' + esc(r.creataIl) + '</p>';
+      if (data.puoDecidere) {
+        h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">';
+        if (r.stato !== 'Approvata') h += '<button class="btn btn-petrolio btn-small" onclick="decidiRichiesta(\'' + r.id + '\',\'Approvata\')">Approva</button>';
+        if (r.stato !== 'Negata') h += '<button class="btn btn-nero btn-small" onclick="decidiRichiesta(\'' + r.id + '\',\'Negata\')">Nega</button>';
+        if (r.stato !== 'In sospeso') h += '<button class="btn btn-outline btn-small" onclick="decidiRichiesta(\'' + r.id + '\',\'In sospeso\')">Rimetti in sospeso</button>';
+        h += '</div>';
+      }
+      return h + '</div>';
+    }
+    async function decidiRichiesta(id, decisione) {
+      let motivazione = '';
+      if (decisione === 'Negata') {
+        motivazione = prompt('Motivazione della negazione (la legge il dipendente):');
+        if (motivazione === null) return;
+        if (!motivazione.trim()) { alert('Serve la motivazione.'); return; }
+      }
+      const res = await apiPost({ action: 'decidi_richiesta', id: id, decisione: decisione, motivazione: motivazione });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) { loadRichieste(); loadRiepilogoV37(); }
+    }
+
+    // --- COPERTURE DA RISOLVERE ---
+    let copertureData = null;
+    async function loadCoperture() {
+      const dalEl = document.getElementById('copDal'), alEl = document.getElementById('copAl');
+      if (!dalEl.value) { dalEl.value = isoOggiClient(); alEl.value = isoPlusClient(dalEl.value, 14); }
+      const box = document.getElementById('copertureContainer');
+      box.innerHTML = '<div class="card"><p class="meta">Caricamento…</p></div>';
+      const data = await apiPost({ action: 'get_coperture', dal: dalEl.value, al: alEl.value });
+      if (!data.ok) {
+        box.innerHTML = '<div class="card"><p class="meta">' + esc(data.error || 'Errore') + '</p></div>';
+        document.getElementById('proposteCopContainer').innerHTML = '';
+        document.getElementById('cambiDaApplicareContainer').innerHTML = '';
+        return;
+      }
+      copertureData = data;
+      renderCoperture();
+      renderProposteCop();
+      renderCambiDaApplicare();
+    }
+    function badgeBuco(b) {
+      if (b.tipo === 'Segreteria scoperta') return '<span class="badge b-rosso">' + esc(b.tipo) + '</span>';
+      if (b.tipo === 'Sala scoperta') return '<span class="badge b-giallo">' + esc(b.tipo) + '</span>';
+      return '<span class="badge b-teal">' + esc(b.tipo) + '</span>';
+    }
+    function renderCoperture() {
+      const box = document.getElementById('copertureContainer');
+      const data = copertureData;
+      if (!data.buchi.length) {
+        box.innerHTML = '<div class="card"><p>✅ Nessun buco di copertura nel periodo: medici con ASO e segreteria presidiata.</p></div>';
+        return;
+      }
+      box.innerHTML = data.buchi.map((b, bi) => {
+        let h = '<div class="card">';
+        h += '<div>' + badgeBuco(b) + ' <strong>' + fmtDataIt(b.data) + '</strong></div>';
+        h += '<p style="margin:6px 0;">' + esc(b.dettaglio) + '</p>';
+        if (!b.candidati.length) {
+          h += '<p class="meta">Nessuna soluzione automatica trovata: va composta a mano sui turni.</p>';
+        } else {
+          h += '<div class="sec-title" style="margin-top:8px;">Soluzioni proposte (in ordine di priorità)</div>';
+          b.candidati.forEach((c, ci) => {
+            h += '<label style="display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid #ddd;border-radius:10px;margin:6px 0;">' +
+              '<input type="radio" name="cand-' + bi + '" value="' + ci + '"' + (ci === 0 ? ' checked' : '') + ' style="width:auto;margin-top:3px;">' +
+              '<span><span class="badge b-grigio">Priorità ' + c.priorita + '</span> ' +
+              (c.incastro ? '<span class="badge b-teal">Incastro</span> ' : '') + esc(c.descrizione) +
+              (c.buchiCatena && c.buchiCatena.length
+                ? '<br><span style="color:#b71c1c;">⚠️ Effetti a catena: ' + esc(c.buchiCatena.join(' · ')) + '</span>'
+                : '<br><span class="meta">Nessun effetto a catena.</span>') +
+              '</span></label>';
+          });
+          h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">';
+          if (data.puoApplicare) {
+            h += '<button class="btn btn-petrolio btn-small" onclick="applicaCoperturaDaUI(' + bi + ')">Applica soluzione</button>';
+          }
+          h += '<button class="btn btn-outline btn-small" onclick="salvaPropostaDaUI(' + bi + ')">Salva come proposta</button>';
+          h += '</div>';
+          if (!data.puoApplicare) h += '<p class="meta">Puoi salvare la proposta: la applica un titolare.</p>';
+        }
+        return h + '</div>';
+      }).join('');
+    }
+    function candidatoScelto(bi) {
+      const b = copertureData.buchi[bi];
+      const sel = document.querySelector('input[name="cand-' + bi + '"]:checked');
+      if (!sel) return null;
+      return b.candidati[parseInt(sel.value, 10)];
+    }
+    async function applicaCoperturaDaUI(bi) {
+      const b = copertureData.buchi[bi];
+      const c = candidatoScelto(bi);
+      if (!c) { alert('Scegli una soluzione.'); return; }
+      if (!confirm('Applico questa soluzione?\n\n' + c.descrizione + '\n\nI turni vengono modificati e i coinvolti ricevono la comunicazione.')) return;
+      const res = await apiPost({ action: 'applica_copertura', data: b.data, mosse: c.mosse });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) { turniMesiCache = {}; loadCoperture(); loadRiepilogoV37(); loadTurni(); }
+    }
+    async function salvaPropostaDaUI(bi) {
+      const b = copertureData.buchi[bi];
+      const c = candidatoScelto(bi);
+      if (!c) { alert('Scegli una soluzione.'); return; }
+      const res = await apiPost({ action: 'salva_proposta_copertura', data: b.data, buco: b.dettaglio, mosse: c.mosse });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) loadCoperture();
+    }
+    function renderProposteCop() {
+      const box = document.getElementById('proposteCopContainer');
+      const data = copertureData;
+      if (!data.proposte.length) { box.innerHTML = '<div class="card"><p class="meta">Nessuna proposta salvata.</p></div>'; return; }
+      box.innerHTML = data.proposte.map(p => {
+        let h = '<div class="card"><div><span class="badge b-giallo">Proposta</span> <strong>' + fmtDataIt(p.dataBuco) + '</strong></div>';
+        h += '<p style="margin:6px 0;">' + esc(p.buco) + '</p>';
+        h += '<p class="meta">Proposta da ' + esc(p.propostaDa) + ' · ' + esc(p.creataIl) + ' · ' +
+          (p.mosse || []).length + ' mosse</p>';
+        h += '<div style="display:flex;gap:8px;flex-wrap:wrap;">';
+        if (data.puoApplicare) h += '<button class="btn btn-petrolio btn-small" onclick="applicaPropostaCop(\'' + p.id + '\')">Applica proposta</button>';
+        h += '<button class="btn btn-outline btn-small" onclick="scartaPropostaCop(\'' + p.id + '\')">Scarta</button></div>';
+        return h + '</div>';
+      }).join('');
+    }
+    async function applicaPropostaCop(id) {
+      if (!confirm('Applico questa proposta? I turni vengono modificati e i coinvolti avvisati.')) return;
+      const res = await apiPost({ action: 'applica_proposta_copertura', id: id });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) { turniMesiCache = {}; loadCoperture(); loadRiepilogoV37(); loadTurni(); }
+    }
+    async function scartaPropostaCop(id) {
+      const res = await apiPost({ action: 'scarta_proposta_copertura', id: id });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) loadCoperture();
+    }
+    function renderCambiDaApplicare() {
+      const box = document.getElementById('cambiDaApplicareContainer');
+      const data = copertureData;
+      if (!data.cambiDaApplicare.length) {
+        box.innerHTML = '<div class="card"><p class="meta">Nessun cambio approvato in attesa di applicazione.</p></div>';
+        return;
+      }
+      box.innerHTML = data.cambiDaApplicare.map((item, i) => {
+        const r = item.richiesta;
+        let h = '<div class="card"><div><span class="badge b-ok">Approvato</span> <strong>' + esc(r.dipendente) + '</strong></div>';
+        h += '<p style="margin:6px 0;">Giorno <strong>' + fmtDataIt(r.dal) + '</strong> · ' + esc(r.dettaglioOrario) + '</p>';
+        if (!item.turni.length) {
+          h += '<p class="meta">Nessun turno trovato per questa persona in quel giorno: cambio da gestire a mano.</p>';
+        } else {
+          h += '<label>Turno da modificare</label><select id="cambioTurno-' + i + '" onchange="prefillCambio(' + i + ')">' +
+            item.turni.map(t => '<option value="' + t.id + '">' + esc(t.sala || '—') + ' ' + esc(t.dalle) + '–' + esc(t.alle) + '</option>').join('') + '</select>';
+          h += '<div class="filtri-row"><div><label>Dalle</label><input type="time" id="cambioDalle-' + i + '" value="' + esc(item.turni[0].dalle) + '"></div>' +
+            '<div><label>Alle</label><input type="time" id="cambioAlle-' + i + '" value="' + esc(item.turni[0].alle) + '"></div></div>';
+          if (data.puoApplicare) {
+            h += '<button class="btn btn-petrolio btn-small" onclick="applicaCambioDaUI(' + i + ')">Applica cambio</button>';
+          } else {
+            h += '<p class="meta">L\u2019applicazione è riservata ai titolari.</p>';
+          }
+        }
+        return h + '</div>';
+      }).join('');
+    }
+    function prefillCambio(i) {
+      const item = copertureData.cambiDaApplicare[i];
+      const sel = document.getElementById('cambioTurno-' + i);
+      const t = item.turni.find(x => x.id === sel.value);
+      if (!t) return;
+      document.getElementById('cambioDalle-' + i).value = t.dalle;
+      document.getElementById('cambioAlle-' + i).value = t.alle;
+    }
+    async function applicaCambioDaUI(i) {
+      const item = copertureData.cambiDaApplicare[i];
+      const turnoId = document.getElementById('cambioTurno-' + i).value;
+      const dalle = document.getElementById('cambioDalle-' + i).value;
+      const alle = document.getElementById('cambioAlle-' + i).value;
+      if (!dalle || !alle) { alert('Indica i nuovi orari.'); return; }
+      const res = await apiPost({ action: 'applica_cambio_orario', richiestaId: item.richiesta.id, turnoId: turnoId, dalle: dalle, alle: alle });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) { turniMesiCache = {}; loadCoperture(); loadRiepilogoV37(); loadTurni(); }
+    }
+
+
+    // --- COMUNICAZIONI (modulo unico: cambi turno automatici + dirette) ---
+    // Colori per tipo: Cambio turno neutro · Organizzativa blu · Urgente arancio ·
+    // Richiamo formale ROSSO · Riconoscimento verde · Convocazione teal ·
+    // Protocollo/Procedura viola · Richiesta documenti giallo.
+    function comBadge(tipo) {
+      const mappa = {
+        'Cambio turno': 'b-grigio', 'Organizzativa': 'b-blu', 'Urgente': 'b-arancio',
+        'Richiamo formale': 'b-rosso', 'Riconoscimento': 'b-ok', 'Convocazione': 'b-teal',
+        'Protocollo/Procedura': 'b-viola', 'Richiesta documenti': 'b-giallo'
+      };
+      return '<span class="badge ' + (mappa[tipo] || 'b-grigio') + '">' + esc(tipo) + '</span>';
+    }
+    function comNav(delta) {
+      const el = document.getElementById('comMese');
+      if (!el.value) el.value = isoOggiClient().substring(0, 7);
+      const p = el.value.split('-').map(Number);
+      const d = new Date(p[0], p[1] - 1 + delta, 1);
+      const q = n => (n < 10 ? '0' : '') + n;
+      el.value = d.getFullYear() + '-' + q(d.getMonth() + 1);
+      loadComunicazioni();
+    }
+    function toggleFormComunicazione() {
+      document.getElementById('formComunicazione').classList.toggle('hidden');
+    }
+    let comOpzioniCaricate = false;
+    function comPopolaForm(data) {
+      const wrap = document.getElementById('comNuovaWrap');
+      if (!data.puoCreare) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      if (comOpzioniCaricate) return;
+      document.getElementById('comTipo').innerHTML =
+        (data.tipiConsentiti || []).map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');
+      let h = '<optgroup label="Gruppi">' +
+        (data.gruppi || []).map(g => '<option value="' + esc(g) + '">' + esc(g) + '</option>').join('') + '</optgroup>';
+      h += '<optgroup label="Persone">' +
+        (data.persone || []).map(p => '<option value="' + esc(p) + '">' + esc(p) + '</option>').join('') + '</optgroup>';
+      document.getElementById('comDestinatario').innerHTML = h;
+      comOpzioniCaricate = true;
+    }
+    async function creaComunicazioneDaUI() {
+      const body = {
+        action: 'crea_comunicazione',
+        tipo: document.getElementById('comTipo').value,
+        destinatario: document.getElementById('comDestinatario').value,
+        titolo: document.getElementById('comTitolo').value.trim(),
+        testo: document.getElementById('comTesto').value.trim(),
+        dataEvento: document.getElementById('comDataEvento').value
+      };
+      if (!body.titolo || !body.testo) { alert('Indica titolo e testo.'); return; }
+      const res = await apiPost(body);
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) {
+        document.getElementById('comTitolo').value = '';
+        document.getElementById('comTesto').value = '';
+        document.getElementById('comDataEvento').value = '';
+        document.getElementById('formComunicazione').classList.add('hidden');
+        loadComunicazioni();
+        loadRiepilogoV37();
+      }
+    }
+    async function loadComunicazioni() {
+      const el = document.getElementById('comMese');
+      if (!el.value) el.value = isoOggiClient().substring(0, 7);
+      const box = document.getElementById('comContainer');
+      box.innerHTML = '<div class="card"><p class="meta">Caricamento…</p></div>';
+      const data = await apiPost({ action: 'get_comunicazioni', mese: el.value });
+      if (!data.ok) { box.innerHTML = '<div class="card"><p class="meta">' + esc(data.error || 'Errore') + '</p></div>'; return; }
+      comPopolaForm(data);
+      box.innerHTML = data.items.length
+        ? data.items.map(c => comCardRicevuta(c)).join('')
+        : '<div class="card"><p class="meta">Nessuna comunicazione in questo mese.</p></div>';
+      const wrap = document.getElementById('comInviateWrap');
+      if (data.inviate && data.inviate.length) {
+        wrap.classList.remove('hidden');
+        document.getElementById('comInviateContainer').innerHTML = data.inviate.map(c => comCardInviata(c)).join('');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+    function comCardRicevuta(c) {
+      const pvManca = c.pvRichiesta && !c.presaVisione;
+      let stile = '';
+      if (pvManca) stile = ' style="border:2px solid ' + (c.tipo === 'Richiamo formale' ? '#c62828' : '#8e24aa') + ';"';
+      else if (!c.letta) stile = ' style="border-color:var(--oro);"';
+      let h = '<div class="card"' + stile + '>';
+      h += '<div>' + comBadge(c.tipo) + ' <strong>' + esc(c.titolo || c.tipo) + '</strong>' +
+        (!c.letta ? ' <span class="badge b-rosso">Nuova</span>' : '') +
+        (pvManca ? ' <span class="badge b-rosso">Presa visione richiesta</span>' : '') + '</div>';
+      if (c.testo) h += '<p style="margin:6px 0;white-space:pre-wrap;">' + esc(c.testo) + '</p>';
+      h += '<p class="meta">Da ' + esc(c.mittente) +
+        (c.dataEvento ? ' · Evento: ' + fmtDataIt(c.dataEvento) : '') +
+        ' · ' + esc(c.creataIl) + '</p>';
+      if (c.letta) h += '<p class="meta">Letta ' + esc(c.lettaIl) + '</p>';
+      if (c.pvRichiesta && c.presaVisione) h += '<p class="meta">Presa visione confermata ' + esc(c.presaVisioneIl) + '</p>';
+      if (pvManca) {
+        h += '<button class="btn btn-petrolio btn-small" onclick="segnaPresaVisioneCom(\'' + c.id + '\')">Presa visione</button>';
+      } else if (!c.letta) {
+        h += '<button class="btn btn-outline btn-small" onclick="segnaLettaCom(\'' + c.id + '\')">Segna come letta</button>';
+      }
+      return h + '</div>';
+    }
+    function comCardInviata(c) {
+      let h = '<div class="card">';
+      h += '<div>' + comBadge(c.tipo) + ' <strong>' + esc(c.titolo || c.tipo) + '</strong></div>';
+      h += '<p class="meta">A: ' + esc(c.destinatario) + ' · Da ' + esc(c.mittente) + ' · ' + esc(c.creataIl) + '</p>';
+      if (c.testo) h += '<p style="margin:6px 0;white-space:pre-wrap;">' + esc(c.testo) + '</p>';
+      h += '<p class="meta">Lette ' + c.letteSu + '/' + c.destinatariTot +
+        (c.pvRichiesta ? ' · Prese visione ' + c.pvSu + '/' + c.destinatariTot : '') + '</p>';
+      h += (c.destinatariDettaglio || []).map(d =>
+        '<p class="meta">' + esc(d.nome) + ': ' +
+        (d.letta ? '✓ letta ' + esc(d.lettaIl) : '⏳ non letta') +
+        (c.pvRichiesta
+          ? (d.presaVisione ? ' · ✓ presa visione ' + esc(d.presaVisioneIl) : ' · ⏳ presa visione in attesa')
+          : '') + '</p>').join('');
+      return h + '</div>';
+    }
+    async function segnaLettaCom(id) {
+      const res = await apiPost({ action: 'segna_letta_comunicazione', id: id });
+      if (res.ok) { loadComunicazioni(); loadRiepilogoV37(); }
+      else alert(res.error);
+    }
+    async function segnaPresaVisioneCom(id) {
+      const res = await apiPost({ action: 'segna_presa_visione_comunicazione', id: id });
+      if (res.ok) { loadComunicazioni(); loadRiepilogoV37(); }
+      else alert(res.error);
     }
 
     function esc(s) {
