@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.4</title>
+  <title>DI NARDO — Gestionale v3.4.1</title>
   <style>
     :root {
       --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
@@ -146,6 +146,34 @@
     .azione-box h4 { margin: 0 0 2px; font-size: 13px; color: var(--petrolio); }
     .storico-list { margin: 6px 0 0; padding-left: 16px; }
     .storico-list li { font-size: 12px; margin-bottom: 5px; line-height: 1.45; }
+
+    /* REGISTRO CHIAMATE v3.4.1: legenda stati a colori (stessi colori del
+       calendario «1. CHIAMATE SEGRETERIA»: giallo da risolvere, arancione in
+       triage, azzurro assegnata, viola in attesa, blu fatta/risolto) */
+    .badge-stato { display: inline-block; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; margin: 0 4px 4px 0; letter-spacing: .2px; }
+    .st-risolvere { background: #ffd54f; color: #4a3800; }
+    .st-triage { background: #ef6c00; color: #fff; }
+    .st-assegnata { background: #039be5; color: #fff; }
+    .st-attesa { background: #8e24aa; color: #fff; }
+    .st-fatta { background: #3f51b5; color: #fff; }
+    .card.stato-risolvere { border-left: 6px solid #f0b400; background: #fffbe9; }
+    .card.stato-triage { border-left: 6px solid #ef6c00; background: #fff6ec; }
+    .card.stato-assegnata { border-left: 6px solid #039be5; background: #eef8fd; }
+    .card.stato-attesa { border-left: 6px solid #8e24aa; background: #faf0fc; }
+    .card.stato-fatta { border-left: 6px solid #3f51b5; background: #eef0fa; }
+    .pratica-card:active { background: var(--petrolio-light); }
+    .legenda-stati { display: flex; flex-wrap: wrap; gap: 5px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; margin-top: 12px; font-size: 11px; font-weight: 700; color: var(--muted); }
+    .legenda-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legenda-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: none; }
+    .dot-risolvere { background: #f0b400; }
+    .dot-triage { background: #ef6c00; }
+    .dot-assegnata { background: #039be5; }
+    .dot-attesa { background: #8e24aa; }
+    .dot-fatta { background: #3f51b5; }
+    .dot-urgente { background: var(--red); }
+    .tipo-pratica { display: inline-block; font-size: 11px; font-weight: 600; color: var(--muted); margin: 0 4px 4px 0; vertical-align: middle; }
+    .has-tag { position: relative; }
+    .tag-prova { position: absolute; top: 0; right: 0; background: #616161; color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .6px; padding: 2px 8px; border-radius: 0 16px 0 10px; z-index: 2; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -157,7 +185,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.4</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.4.1</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -183,7 +211,7 @@
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.4</div>
+          <div class="hdr-sub">Gestionale · v3.4.1</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -335,6 +363,14 @@
             <button class="btn btn-petrolio" onclick="creaChiamata()">Registra pratica</button>
             <p class="meta">La pratica viene firmata con il tuo nome. Se sei in segreteria entra nella coda del tuo turno (mattina/pomeriggio, con passaggio di consegne in sovrapposizione).</p>
           </div>
+          <div class="legenda-stati" aria-label="Legenda stati">
+            <span class="legenda-item"><span class="legenda-dot dot-risolvere"></span>Da risolvere</span>
+            <span class="legenda-item"><span class="legenda-dot dot-triage"></span>In triage</span>
+            <span class="legenda-item"><span class="legenda-dot dot-assegnata"></span>Assegnata</span>
+            <span class="legenda-item"><span class="legenda-dot dot-attesa"></span>In attesa</span>
+            <span class="legenda-item"><span class="legenda-dot dot-fatta"></span>Fatta</span>
+            <span class="legenda-item"><span class="legenda-dot dot-urgente"></span>Rosso = Urgente</span>
+          </div>
           <div id="chiamateContainer" style="margin-top:12px;">Caricamento…</div>
           <datalist id="dlPersone"></datalist>
         </section>
@@ -423,7 +459,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.4</p>
+            <p><strong>Installata:</strong> v3.4.1</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -457,7 +493,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.4';
+    const VERSIONE_APP = 'v3.4.1';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -1515,22 +1551,29 @@
     let chStatoFiltro = 'aperte';
     let chAssegnatari = [];
 
-    function badgeStatoPratica(p) {
+    function classeStatoPratica(p) {
       switch (p.stato) {
-        case 'Da risolvere': return '<span class="badge b-giallo">Da risolvere</span>';
-        case 'In triage': return '<span class="badge b-teal">In triage</span>';
-        case 'Assegnata': return '<span class="badge b-blu">Assegnata</span>';
-        case 'In attesa': return '<span class="badge b-grigio">In attesa</span>';
-        case 'Fatta': return '<span class="badge b-ok">Fatta' + (p.chiusuraTipo ? ' · ' + esc(p.chiusuraTipo) : '') + '</span>';
-        default: return '<span class="badge b-grigio">' + esc(p.stato || '') + '</span>';
+        case 'Da risolvere': return 'stato-risolvere';
+        case 'In triage': return 'stato-triage';
+        case 'Assegnata': return 'stato-assegnata';
+        case 'In attesa': return 'stato-attesa';
+        case 'Fatta': return 'stato-fatta';
+        default: return 'stato-attesa';
       }
+    }
+    function badgeStatoPratica(p) {
+      const mappa = { 'Da risolvere': 'st-risolvere', 'In triage': 'st-triage', 'Assegnata': 'st-assegnata', 'In attesa': 'st-attesa', 'Fatta': 'st-fatta' };
+      const cls = mappa[p.stato] || 'st-attesa';
+      let label = p.stato || '';
+      if (p.stato === 'Fatta' && p.chiusuraTipo) label += ' · ' + p.chiusuraTipo;
+      return '<span class="badge-stato ' + cls + '">' + esc(label) + '</span>';
     }
     function badgePriorita(p) {
       if (p.stato === 'Fatta') return '';
       if (p.priorita === 'Urgente') return '<span class="badge b-rosso">🔴 Urgente</span>';
       if (p.priorita === 'Oggi') return '<span class="badge b-giallo">Oggi</span>';
       if (p.priorita === 'Domani') return '<span class="badge b-blu">Domani</span>';
-      return '<span class="badge b-grigio">Normale</span>';
+      return '';
     }
     function setChiamateStato(s) {
       chStatoFiltro = s;
@@ -1598,10 +1641,10 @@
     }
     function praticaCard(p) {
       const tent = (p.tentativi || []).length;
-      return '<div class="card pratica-card" data-apri-pratica="' + esc(p.id) + '">' +
+      return '<div class="card pratica-card has-tag ' + classeStatoPratica(p) + '" data-apri-pratica="' + esc(p.id) + '">' +
+        (p.prova ? '<span class="tag-prova">PROVA</span>' : '') +
         badgeStatoPratica(p) + badgePriorita(p) +
-        '<span class="badge b-teal">' + esc(p.tipologia) + '</span>' +
-        (p.prova ? '<span class="badge b-giallo">PROVA</span>' : '') +
+        '<span class="tipo-pratica">Tipo: ' + esc(p.tipologia) + '</span>' +
         '<h3>' + esc(p.iniziali || '—') + (p.codiceGso ? ' <span class="meta">' + esc(p.codiceGso) + '</span>' : '') + '</h3>' +
         (p.motivo ? '<p class="clamp2">' + esc(p.motivo) + '</p>' : '') +
         '<p class="meta">' +
@@ -1657,9 +1700,10 @@
     function renderPratica(p) {
       praticaCorrente = p;
       const aperta = p.stato !== 'Fatta';
-      let html = '<div class="card">' + badgeStatoPratica(p) + badgePriorita(p) +
-        '<span class="badge b-teal">' + esc(p.tipologia) + '</span>' +
-        (p.prova ? '<span class="badge b-giallo">PROVA</span>' : '') +
+      let html = '<div class="card has-tag ' + classeStatoPratica(p) + '">' +
+        (p.prova ? '<span class="tag-prova">PROVA</span>' : '') +
+        badgeStatoPratica(p) + badgePriorita(p) +
+        '<span class="tipo-pratica">Tipo: ' + esc(p.tipologia) + '</span>' +
         '<h3>' + esc(p.iniziali || '—') + (p.codiceGso ? ' <span class="meta">' + esc(p.codiceGso) + '</span>' : '') + '</h3>' +
         (p.motivo ? '<div class="testo">' + esc(p.motivo) + '</div>' : '') +
         '<p class="meta">Origine: <strong>' + esc(p.origine) + '</strong>' +
