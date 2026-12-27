@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.7</title>
+  <title>DI NARDO — Gestionale v3.8</title>
   <style>
     :root {
       --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
@@ -50,6 +50,14 @@
     .tile-ico { font-size: 20px; }
     .tile-label { font-size: 13px; font-weight: 700; color: var(--text); }
     .tile-count { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .chk-gruppo { margin: 8px 0; }
+    .chk-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 10px 0 4px; }
+    .chk-row { display: flex; gap: 8px; align-items: flex-start; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid #eee; padding: 7px 2px; font: inherit; cursor: pointer; color: inherit; }
+    div.chk-row { cursor: default; }
+    .chk-done { opacity: .72; }
+    .chk-voce { flex: 1; }
+    .chk-firma { white-space: nowrap; }
+    .chk-scaduta { color: #c62828; font-weight: 700; }
 
     .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
     .card h3 { margin: 0 0 6px; font-size: 15px; color: var(--petrolio); }
@@ -242,7 +250,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.7</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.8</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -268,7 +276,7 @@
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.7</div>
+          <div class="hdr-sub">Gestionale · v3.8</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -278,6 +286,7 @@
         <section id="view-oggi">
           <div id="oggiUpdate"></div>
           <div id="oggiAlertV37"></div>
+          <div id="oggiRuolo"></div>
 
           <div class="closure-panel">
             <h3>🔴 Studio chiuso 24/12/2026 – 06/01/2027</h3>
@@ -636,6 +645,35 @@
           </div>
         </section>
 
+        <!-- ========== CHECKLIST GIORNALIERE PER RUOLO (v3.8) ========== -->
+        <section id="view-checklist" class="hidden">
+          <div class="sec-title">✅ Checklist giornaliere</div>
+          <div id="chkMie"></div>
+          <div id="chkAdmin"></div>
+          <div id="chkModelliWrap" class="hidden">
+            <div class="sec-title">Modelli checklist (titolari ed Enrica)</div>
+            <div class="card">
+              <div id="chkModelli">Caricamento…</div>
+              <h3 id="chkFormTitolo">Aggiungi voce</h3>
+              <label>Ruolo</label>
+              <select id="chkRuolo"><option>Segreteria</option><option>ASO</option></select>
+              <label>Momento</label>
+              <select id="chkMomento"><option>Apertura</option><option>Chiusura</option></select>
+              <label>Voce</label>
+              <input id="chkVoce" placeholder="Testo della voce">
+              <label>Ordine</label>
+              <input id="chkOrdine" type="number" value="1" min="1">
+              <label>Entro le</label>
+              <input id="chkEntro" placeholder="09:30">
+              <label><input type="checkbox" id="chkAttiva" checked> Attiva</label>
+              <input type="hidden" id="chkId">
+              <button class="btn btn-petrolio" onclick="salvaModelloChk()">Salva voce</button>
+              <button class="btn-back" onclick="resetFormModelloChk()">Annulla modifica</button>
+              <p class="meta">Modelli iniziali = checklist reali dello studio dal database protocolli: Segreteria da «6. Spiegazione check list segreteria» (lunedì mattina → Apertura, lunedì pomeriggio → Chiusura), ASO da «Apertura sale, preparazione e disinfezione poltrone, chiusura sale» (inizio giornata → Apertura, fine giornata → Chiusura). Voci, ordini e orari limite sono modificabili; una voce disattivata non compare più.</p>
+            </div>
+          </div>
+        </section>
+
         <!-- ========== AUDIT (solo titolari) ========== -->
         <section id="view-audit" class="hidden">
           <div class="sec-title">Registro accessi &amp; firme (solo titolari)</div>
@@ -655,11 +693,12 @@
             <button class="tile" onclick="switchView('richieste')"><span class="tile-ico">🗓️</span><span class="tile-label">Richieste</span><span class="tile-count" id="countRichieste"></span></button>
             <button class="tile" id="tileCoperture" onclick="switchView('coperture')"><span class="tile-ico">🧩</span><span class="tile-label">Coperture da risolvere</span><span class="tile-count" id="countCoperture"></span></button>
             <button class="tile" onclick="switchView('comunicazioni')"><span class="tile-ico">📬</span><span class="tile-label">Comunicazioni</span><span class="tile-count" id="countComunicazioni"></span></button>
+            <button class="tile" id="tileChecklist" onclick="switchView('checklist')"><span class="tile-ico">✅</span><span class="tile-label">Checklist giornaliere</span><span class="tile-count" id="countChecklist"></span></button>
           </div>
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.7</p>
+            <p><strong>Installata:</strong> v3.8</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -693,7 +732,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.7';
+    const VERSIONE_APP = 'v3.8';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -788,9 +827,10 @@
       loadTurni();
       loadAppStatus();
       loadRiepilogoV37();
+      loadChecklistOggi();
       // Refresh automatico leggero ogni 90 secondi (come la sync del gestionale Muse).
       setInterval(() => {
-        if (currentUser && !document.hidden) { loadOggiCompiti(); loadScadenze(); loadAppStatus(); loadRiepilogoV37(); }
+        if (currentUser && !document.hidden) { loadOggiCompiti(); loadScadenze(); loadAppStatus(); loadRiepilogoV37(); loadChecklistOggi(); }
       }, 90000);
     }
 
@@ -826,9 +866,9 @@
     // --- NAVIGAZIONE (barra nera: Oggi · Compiti · Turni · Chiamate · Altro) ---
     const NAVMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate', altro: 'altro',
                      protocolli: 'altro', protocollo: 'altro', scadenziario: 'altro', proposte: 'altro', audit: 'altro',
-                     richieste: 'altro', coperture: 'altro', comunicazioni: 'altro' };
+                     richieste: 'altro', coperture: 'altro', comunicazioni: 'altro', checklist: 'altro' };
     function switchView(v) {
-      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit', 'richieste', 'coperture', 'comunicazioni']
+      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit', 'richieste', 'coperture', 'comunicazioni', 'checklist']
         .forEach(id => document.getElementById('view-' + id).classList.toggle('hidden', id !== v));
       const nav = NAVMAP[v];
       ['oggi', 'compiti', 'turni', 'chiamate', 'altro'].forEach(id =>
@@ -843,6 +883,7 @@
       if (v === 'richieste') loadRichieste();
       if (v === 'coperture') loadCoperture();
       if (v === 'comunicazioni') loadComunicazioni();
+      if (v === 'checklist') loadChecklistView();
     }
 
     // --- VERSIONI / BANNER «AGGIORNA APP» (dal master Versioni, via backend) ---
@@ -2967,6 +3008,189 @@
       const res = await apiPost({ action: 'segna_presa_visione_comunicazione', id: id });
       if (res.ok) { loadComunicazioni(); loadRiepilogoV37(); }
       else alert(res.error);
+    }
+
+
+    // ================= CHECKLIST GIORNALIERE + DASHBOARD PER RUOLO (v3.8) =================
+    let chkOggi = null;
+    let chkAdminData = null;
+
+    function chkGruppoHtml(g) {
+      const fatte = g.voci.filter(v => v.fatta).length;
+      let h = '<div class="chk-gruppo"><div class="chk-head"><strong>' + esc(g.momento) + '</strong>' +
+        '<span class="meta">entro le ' + esc(g.entroLe) + ' · ' + fatte + '/' + g.voci.length + '</span></div>';
+      g.voci.forEach(v => {
+        if (v.fatta) {
+          h += '<div class="chk-row chk-done"><span class="chk-box">✅</span><span class="chk-voce">' + esc(v.voce) +
+            '</span><span class="meta chk-firma">' + esc(v.firma) + ' · ' + esc(v.orario) + '</span></div>';
+        } else {
+          h += '<button class="chk-row" onclick="completaVoceChk(\'' + v.id + '\', this)"><span class="chk-box">⬜</span><span class="chk-voce">' + esc(v.voce) + '</span></button>';
+        }
+      });
+      return h + '</div>';
+    }
+
+    function chkCompitiExtraHtml(extra) {
+      if (!extra || !extra.length) return '';
+      let h = '<div class="chk-head" style="margin-top:10px;"><strong>Compiti extra di oggi</strong></div>';
+      extra.forEach(c => {
+        h += '<div class="chk-row" onclick="switchView(\'compiti\')"><span class="chk-box">' + (c.scaduto ? '🔴' : '📌') + '</span><span class="chk-voce">' +
+          esc(c.titolo) + '</span><span class="meta">' + (c.scaduto ? 'scaduto' : 'scade oggi') + '</span></div>';
+      });
+      return h;
+    }
+
+    function chkAdminBoxHtml(admin) {
+      if (!admin || !admin.gruppi) return '';
+      let h = '<div class="card"><h3>✅ Checklist di oggi — responsabili</h3>';
+      admin.gruppi.forEach(g => {
+        const pct = g.persone.length ? Math.min.apply(null, g.persone.map(p => p.pct)) : 100;
+        h += '<p style="margin:4px 0;"><strong>' + esc(g.ruolo) + ' · ' + esc(g.momento) + '</strong> — ' + pct + '%' +
+          ' <span class="meta">(entro le ' + esc(g.entroLe) + ')</span>' +
+          (g.scaduta ? ' <span class="chk-scaduta">⚠️ SCADUTA</span>' : '') + '</p>';
+      });
+      h += '<button class="btn btn-petrolio" onclick="switchView(\'checklist\')">Apri checklist</button></div>';
+      return h;
+    }
+
+    async function loadChecklistOggi() {
+      const box = document.getElementById('oggiRuolo');
+      if (!box) return;
+      try {
+        const r = await apiPost({ action: 'get_checklist_oggi' });
+        if (!r || !r.ok) { box.innerHTML = ''; return; }
+        chkOggi = r;
+        let h = '';
+        if (r.ruolo) {
+          h += '<div class="card"><h3>✅ I TUOI COMPITI DI OGGI</h3>';
+          if (r.inTurno) {
+            (r.gruppi || []).forEach(g => { h += chkGruppoHtml(g); });
+            if (!(r.gruppi || []).length) h += '<p class="meta">Nessuna checklist attiva per il tuo ruolo.</p>';
+          } else {
+            h += '<p class="meta">Oggi non risulti in turno: nessuna checklist da compilare.</p>';
+          }
+          h += chkCompitiExtraHtml(r.compitiExtra);
+          h += '</div>';
+        }
+        if (r.gestisce && r.admin) h += chkAdminBoxHtml(r.admin);
+        box.innerHTML = h;
+        const cnt = document.getElementById('countChecklist');
+        if (cnt) cnt.textContent = (r.gestisce && r.admin && r.admin.scadute) ? '⚠️ ' + r.admin.scadute : '';
+      } catch (e) { box.innerHTML = ''; }
+    }
+
+    async function completaVoceChk(id, el) {
+      if (el) el.disabled = true;
+      const r = await apiPost({ action: 'completa_voce_checklist', id: id });
+      if (r && r.ok) {
+        loadChecklistOggi();
+        const vista = document.getElementById('view-checklist');
+        if (vista && !vista.classList.contains('hidden')) loadChecklistView();
+      } else {
+        alert((r && r.error) || 'Errore.');
+        if (el) el.disabled = false;
+      }
+    }
+
+    async function loadChecklistView() {
+      const mie = document.getElementById('chkMie');
+      const adm = document.getElementById('chkAdmin');
+      const wrap = document.getElementById('chkModelliWrap');
+      if (!mie) return;
+      mie.innerHTML = '<div class="card"><p class="meta">Caricamento…</p></div>';
+      adm.innerHTML = '';
+      wrap.classList.add('hidden');
+      try {
+        const r = await apiPost({ action: 'get_checklist_oggi' });
+        if (r && r.ok && r.ruolo && r.inTurno) {
+          let h = '<div class="card"><h3>Le mie checklist di oggi (' + esc(r.ruolo) + ')</h3>';
+          (r.gruppi || []).forEach(g => { h += chkGruppoHtml(g); });
+          mie.innerHTML = h + '</div>';
+        } else if (r && r.ok && r.ruolo) {
+          mie.innerHTML = '<div class="card"><p class="meta">Oggi non risulti in turno: nessuna checklist da compilare.</p></div>';
+        } else { mie.innerHTML = ''; }
+      } catch (e) { mie.innerHTML = ''; }
+      try {
+        const a = await apiPost({ action: 'get_checklist_admin' });
+        if (a && a.ok) {
+          chkAdminData = a;
+          let h = '<div class="sec-title">Stato di oggi (titolari ed Enrica)</div>';
+          (a.admin.gruppi || []).forEach(g => {
+            h += '<div class="card"><h3>' + esc(g.ruolo) + ' · ' + esc(g.momento) + ' <span class="meta">entro le ' + esc(g.entroLe) + '</span>' +
+              (g.scaduta ? ' <span class="chk-scaduta">⚠️ SCADUTA</span>' : '') + '</h3>';
+            g.persone.forEach(p => {
+              h += '<p style="margin:4px 0;"><strong>' + esc(p.persona) + '</strong>: ' + p.fatte + '/' + p.totale + ' (' + p.pct + '%)</p>';
+              if (p.mancanti && p.mancanti.length) h += '<p class="meta" style="margin:2px 0 8px;">Mancano: ' + p.mancanti.map(esc).join(' · ') + '</p>';
+            });
+            if (g.voci && g.voci.length) {
+              h += '<div>' + g.voci.map(v => v.fatta
+                ? '<div class="chk-row chk-done"><span class="chk-box">✅</span><span class="chk-voce">' + esc(v.voce) + '</span><span class="meta chk-firma">' + esc(v.firma) + ' · ' + esc(v.orario) + '</span></div>'
+                : '<div class="chk-row"><span class="chk-box">⬜</span><span class="chk-voce">' + esc(v.voce) + '</span></div>').join('') + '</div>';
+            }
+            h += '</div>';
+          });
+          h += '<p class="meta">Alert di scadenza: trigger ' + esc(a.trigger || 'non installato') + '; in ogni caso il controllo scatta anche all\u2019apertura dell\u2019app da parte dei responsabili.</p>';
+          adm.innerHTML = h;
+          wrap.classList.remove('hidden');
+          renderModelliChecklist(a.modelli || []);
+        }
+      } catch (e) {}
+    }
+
+    function renderModelliChecklist(modelli) {
+      const box = document.getElementById('chkModelli');
+      const gruppi = {};
+      modelli.forEach(m => { const k = m.ruolo + ' · ' + m.momento; (gruppi[k] = gruppi[k] || []).push(m); });
+      let h = '';
+      Object.keys(gruppi).sort().forEach(k => {
+        h += '<p style="margin:10px 0 4px;"><strong>' + esc(k) + '</strong></p>';
+        gruppi[k].sort((a, b) => a.ordine - b.ordine).forEach(m => {
+          h += '<div class="chk-row"><span class="chk-voce">' + esc(m.voce) + '</span><span class="meta">entro ' + esc(m.entroLe) + (m.attiva ? '' : ' · DISATTIVA') + '</span>' +
+            '<button class="btn-back" style="margin:0;" onclick="modificaModelloChk(\'' + m.id + '\')">Modifica</button></div>';
+        });
+      });
+      box.innerHTML = h || '<p class="meta">Nessun modello.</p>';
+    }
+
+    function modificaModelloChk(id) {
+      if (!chkAdminData) return;
+      const m = (chkAdminData.modelli || []).find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('chkId').value = m.id;
+      document.getElementById('chkRuolo').value = m.ruolo;
+      document.getElementById('chkMomento').value = m.momento;
+      document.getElementById('chkVoce').value = m.voce;
+      document.getElementById('chkOrdine').value = m.ordine;
+      document.getElementById('chkEntro').value = m.entroLe;
+      document.getElementById('chkAttiva').checked = !!m.attiva;
+      document.getElementById('chkFormTitolo').textContent = 'Modifica voce';
+      document.getElementById('chkFormTitolo').scrollIntoView();
+    }
+
+    function resetFormModelloChk() {
+      document.getElementById('chkId').value = '';
+      document.getElementById('chkVoce').value = '';
+      document.getElementById('chkOrdine').value = 1;
+      document.getElementById('chkEntro').value = '';
+      document.getElementById('chkAttiva').checked = true;
+      document.getElementById('chkFormTitolo').textContent = 'Aggiungi voce';
+    }
+
+    async function salvaModelloChk() {
+      const payload = {
+        action: 'salva_modello_checklist',
+        id: document.getElementById('chkId').value,
+        ruolo: document.getElementById('chkRuolo').value,
+        momento: document.getElementById('chkMomento').value,
+        voce: document.getElementById('chkVoce').value.trim(),
+        ordine: document.getElementById('chkOrdine').value,
+        entroLe: document.getElementById('chkEntro').value.trim(),
+        attiva: document.getElementById('chkAttiva').checked ? 'Sì' : 'No'
+      };
+      if (!payload.voce) { alert('Inserisci il testo della voce.'); return; }
+      const r = await apiPost(payload);
+      alert(r && r.ok ? r.msg : (r && r.error) || 'Errore.');
+      if (r && r.ok) { resetFormModelloChk(); loadChecklistView(); loadChecklistOggi(); }
     }
 
     function esc(s) {
