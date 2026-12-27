@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#111214">
   <link rel="manifest" href="manifest.json">
-  <title>DI NARDO — Gestionale v3.5.1</title>
+  <title>DI NARDO — Gestionale v3.6</title>
   <style>
     :root {
       --bg: #f4f4f2; --card: #ffffff; --nero: #111214; --oro: #c99700;
@@ -188,6 +188,30 @@
     .timeline-list { margin: 6px 0 0; padding-left: 16px; }
     .timeline-list li { font-size: 12px; margin-bottom: 6px; line-height: 1.45; }
     .timeline-list .tl-data { color: var(--muted); white-space: nowrap; }
+
+    /* REGISTRO CHIAMATE v3.6: questionario triage e motore di valutazione */
+    .triage-form { background: #f4f9fa; border: 1px solid var(--border); border-left: 6px solid #00838f; border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+    .triage-form h4 { margin: 0 0 6px; color: #00696f; }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+    .pill-group label { display: inline-flex; align-items: center; gap: 5px; background: var(--card); border: 1px solid var(--border); border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; margin: 0; }
+    .pill-group label:has(input:checked) { background: var(--petrolio); color: #fff; border-color: var(--petrolio); }
+    .pill-group input { margin: 0; accent-color: var(--petrolio); }
+    .sino-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .sino-row > div { flex: 1; min-width: 100px; }
+    .redflag-box { background: #fdecea; border: 2px solid var(--red); color: #8e1414; border-radius: 10px; padding: 8px 12px; font-weight: 800; font-size: 13px; margin-top: 10px; }
+    .valutazione-box { border-radius: 10px; padding: 10px 12px; margin-top: 10px; border: 1px solid var(--border); background: var(--card); }
+    .valutazione-box .val-label { font-size: 11px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); }
+    .livello-badge { display: inline-block; font-size: 14px; font-weight: 800; padding: 4px 12px; border-radius: 99px; color: #fff; margin: 4px 6px 4px 0; }
+    .lv-urgentissimo { background: #8e1414; }
+    .lv-urgente { background: var(--red); }
+    .lv-prioritario { background: #ef6c00; }
+    .lv-programmabile { background: #2e7d32; }
+    .valutazione-box ul { margin: 4px 0 0; padding-left: 16px; font-size: 13px; }
+    .valutazione-box .val-flag { color: #8e1414; font-weight: 700; font-size: 13px; margin-top: 6px; }
+    .triage-box { background: #f4f9fa; border-left: 6px solid #00838f; border-radius: 10px; padding: 10px 12px; margin: 10px 0 4px; }
+    .triage-box .istruzione-label { color: #00696f; }
+    .triage-box ul { margin: 4px 0 0; padding-left: 16px; font-size: 13px; line-height: 1.5; }
+    .triage-box .intensita-alta { color: #8e1414; font-weight: 800; }
     .giorno-nav { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
     .giorno-nav button.nav-giorno { flex: none; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); font-size: 18px; font-weight: 800; color: var(--petrolio); cursor: pointer; }
     .giorno-nav input[type="date"] { flex: 1; margin: 0; }
@@ -205,7 +229,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="brand-title">DI NARDO</div>
-          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.5.1</div>
+          <div class="brand-sub">Gestionale Studio · Accesso protetto 2FA · v3.6</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -231,7 +255,7 @@
       <header>
         <div>
           <div class="hdr-title">DI NARDO</div>
-          <div class="hdr-sub">Gestionale · v3.5.1</div>
+          <div class="hdr-sub">Gestionale · v3.6</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -372,7 +396,7 @@
             <h3>Nuova pratica (firma automatica)</h3>
             <label>Iniziali paziente (mai il nome completo)</label><input id="chIniz" placeholder="es. M.R.">
             <label>Codice GSO (se presente)</label><input id="chCod" placeholder="es. #4821">
-            <label>Tipologia</label><select id="chTipo"></select>
+            <label>Tipologia</label><select id="chTipo" onchange="onTipoChiamata()"></select>
             <label>Origine</label>
             <select id="chOrig" onchange="onOrigineChiamata()">
               <option>Telefono</option><option>WhatsApp</option><option>Email</option><option>Di persona</option><option>Interna</option>
@@ -381,6 +405,61 @@
             <label>Motivo / nota</label><textarea id="chMotivo" rows="2" placeholder="Motivo della chiamata o azione richiesta…"></textarea>
             <label>Priorità</label>
             <select id="chPrio"><option>Normale</option><option>Domani</option><option>Oggi</option><option>Urgente</option></select>
+            <div id="chTriage" class="triage-form hidden">
+              <h4>🩺 Questionario triage</h4>
+              <label>1. Problema</label>
+              <div class="pill-group" id="trProblemaGroup">
+                <label><input type="radio" name="trProblema" value="Dolore" onchange="onTriageChange()"> Dolore</label>
+                <label><input type="radio" name="trProblema" value="Ponte o corona staccato" onchange="onTriageChange()"> Ponte o corona staccato</label>
+                <label><input type="radio" name="trProblema" value="Dente rotto" onchange="onTriageChange()"> Dente rotto</label>
+                <label><input type="radio" name="trProblema" value="Altro" onchange="onTriageChange()"> Altro</label>
+              </div>
+              <div id="trProblemaAltroWrap" class="hidden"><label>Specifica il problema</label><input id="trProblemaAltro" placeholder="Testo libero (es. mobilità di un dente)" oninput="onTriageChange()"></div>
+              <div class="tr-solo-triage">
+                <div id="trTipiWrap" class="hidden">
+                  <label>2. Tipo di dolore (anche più di uno)</label>
+                  <div class="pill-group" id="trTipiGroup">
+                    <label><input type="checkbox" value="Pulsante" onchange="onTriageChange()"> Pulsante</label>
+                    <label><input type="checkbox" value="Continuo" onchange="onTriageChange()"> Continuo</label>
+                    <label><input type="checkbox" value="A fitte" onchange="onTriageChange()"> A fitte</label>
+                    <label><input type="checkbox" value="Alla masticazione" onchange="onTriageChange()"> Alla masticazione</label>
+                    <label><input type="checkbox" value="Al freddo" onchange="onTriageChange()"> Al freddo</label>
+                    <label><input type="checkbox" value="Al caldo" onchange="onTriageChange()"> Al caldo</label>
+                  </div>
+                </div>
+                <label>3. Intensità del dolore (1–10)</label>
+                <select id="trIntensita" onchange="onTriageChange()">
+                  <option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                  <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+                </select>
+                <label>4. Da quando è iniziato</label>
+                <select id="trDaQuando" onchange="onTriageChange()">
+                  <option value="">—</option><option>Oggi</option><option>Ieri</option><option>2–3 giorni</option><option>Da una settimana o più</option>
+                </select>
+                <label>5. Zona / dente</label><input id="trZona" placeholder="es. molare superiore destro" oninput="onTriageChange()">
+                <div class="sino-row">
+                  <div><label>6a. Gonfiore?</label><select id="trGonfiore" onchange="onTriageChange()"><option value="">—</option><option>Sì</option><option>No</option></select></div>
+                  <div><label>6b. Febbre?</label><select id="trFebbre" onchange="onTriageChange()"><option value="">—</option><option>Sì</option><option>No</option></select></div>
+                  <div><label>6c. Urto o trauma?</label><select id="trTrauma" onchange="onTriageChange()"><option value="">—</option><option>Sì</option><option>No</option></select></div>
+                </div>
+                <label>7. Farmaci presi (quali e quando)</label><input id="trFarmaci" placeholder="es. Tachipirina stamattina" oninput="onTriageChange()">
+                <div id="trFarmaciEffettoWrap" class="hidden">
+                  <label>I farmaci fanno effetto?</label>
+                  <select id="trFarmaciEffetto" onchange="onTriageChange()"><option value="">—</option><option>Sì</option><option>No</option></select>
+                </div>
+                <label>8. Allergie o terapie in corso (es. anticoagulanti)</label><input id="trAllergie" placeholder="es. anticoagulante, allergia alla penicillina" oninput="onTriageChange()">
+                <label>9. Il dolore sveglia di notte?</label>
+                <select id="trNotte" onchange="onTriageChange()"><option value="">—</option><option>Sì</option><option>No</option></select>
+              </div>
+              <div class="tr-solo-pv hidden">
+                <label>10. Come ci ha conosciuti</label>
+                <select id="trConosciuto" onchange="onTriageChange()">
+                  <option value="">—</option><option>Passaparola</option><option>Google</option><option>Social</option><option>Di passaggio</option><option>Altro</option>
+                </select>
+              </div>
+              <div id="trRedFlag" class="redflag-box hidden">⚠️ Gonfiore + febbre: priorità impostata su URGENTE</div>
+              <div id="trValutazione" class="valutazione-box hidden"></div>
+            </div>
             <label>Gruppo famiglia (stesso codice per le pratiche collegate)</label><input id="chGruppo" placeholder="Opzionale, es. FAM-1">
             <button class="btn btn-petrolio" onclick="creaChiamata()">Registra pratica</button>
             <p class="meta">La pratica viene firmata con il tuo nome ed entra nella coda unica della Segreteria («Da risolvere»): da lì si esegue subito oppure si chiede un'istruzione a chi deve decidere.</p>
@@ -395,6 +474,7 @@
           </div>
           <div id="chiamateContainer" style="margin-top:12px;">Caricamento…</div>
           <datalist id="dlPersone"></datalist>
+          <datalist id="dlMedici"></datalist>
         </section>
 
         <!-- ========== DETTAGLIO PRATICA (Registro chiamate) ========== -->
@@ -481,7 +561,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.5.1</p>
+            <p><strong>Installata:</strong> v3.6</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -515,7 +595,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.5.1';
+    const VERSIONE_APP = 'v3.6';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -1567,8 +1647,17 @@
     // (segreteria, o Marika come esecutrice). Nel dettaglio si vede SOLO
     // il passaggio corrente, con «Tocca a: …» in testa. Vista Giorno di
     // default: pratiche del giorno + sospesi riportati dai giorni prima.
-    const CH_TIPOLOGIE = ['Igiene da rifissare', 'Richiamata paziente', 'Laboratorio — lavori rientrati',
-      'Appuntamento da fissare o spostare', 'Amministrativo', 'Altro'];
+    const CH_TIPOLOGIE = ['Triage urgenza', 'Prima visita', 'Appuntamento da fissare o spostare',
+      'Igiene da rifissare', 'Laboratorio — lavori rientrati', 'Amministrativo', 'Altro'];
+    // v3.6: referenti completi (squadra intera). Il backend li restituisce
+    // in get_chiamate/get_chiamata (referenti/persone); queste costanti
+    // sono il fallback se il backend non li manda.
+    const CH_PERSONE = ['Dott. Alessandro Di Nardo', 'Marika Tanzi', 'Isabella Favorito',
+      'Virginia Biferi', 'Luigi De Luca', 'Elena Di Vincenzo', 'Saverio Mercogliano',
+      'Enrica De Simone', 'Alessia Bonacci'];
+    const CH_REFERENTI = [...CH_PERSONE, 'Segreteria', 'Paziente'];
+    let chReferenti = CH_REFERENTI.slice();
+    let chPersone = CH_PERSONE.slice();
     const CH_CHIUSURE = ['Paziente chiamato', 'WhatsApp inviato', 'WhatsApp risposto',
       'Bonifico ricevuto', 'Ritiro effettuato', 'Altro'];
     const CH_ESITI = ['Risposto', 'Non risponde', 'Occupato', 'Numero errato'];
@@ -1634,6 +1723,15 @@
     // v3.5.1: timestamp senza secondi («27/12/2026, 02:33:30» → «27/12/2026, 02:33»)
     function fmtOra(s) {
       return String(s || '').replace(/(\d{1,2}:\d{2}):\d{2}\b/g, '$1');
+    }
+    // v3.6: priorità precompilata nell'istruzione dal livello suggerito
+    // dal motore di triage (se presente); resta sempre modificabile dal
+    // medico e l'override viene registrato lato server in cronologia.
+    function prioDefaultIstruzione(p) {
+      if (p.triage && p.triage.livelloSuggerito && CH_LIVELLO_PRIORITA[p.triage.livelloSuggerito]) {
+        return CH_LIVELLO_PRIORITA[p.triage.livelloSuggerito];
+      }
+      return p.priorita || 'Normale';
     }
     // v3.5.1: compone l'istruzione come una frase dai campi strutturati
     // («Fissare oggi app» + tempo 30 + medico Isabella → «Fissare oggi
@@ -1715,18 +1813,30 @@
       const selA = document.getElementById('chFiltroAss');
       if (selA) {
         const corrente = selA.value || '';
+        // v3.6: il filtro referenti include SEMPRE tutta la squadra
+        // (referenti), più eventuali nomi extra visti nelle pratiche.
+        const opzioni = [...chReferenti];
+        chAssegnatari.forEach(a => { if (!opzioni.includes(a)) opzioni.push(a); });
         selA.innerHTML = '<option value="">Tutti i referenti</option>' +
-          chAssegnatari.map(a => '<option value="' + esc(a) + '">' + esc(a) + '</option>').join('');
+          opzioni.map(a => '<option value="' + esc(a) + '">' + esc(a) + '</option>').join('');
         selA.value = [...selA.options].some(o => o.value === corrente) ? corrente : '';
       }
       aggiornaDatalistPersone();
     }
     function aggiornaDatalistPersone() {
       const dl = document.getElementById('dlPersone');
-      if (!dl) return;
-      const nomi = new Set(['Segreteria', ...chAssegnatari, ...compitiPersone]);
-      if (currentUser) nomi.add(currentUser.nome);
-      dl.innerHTML = [...nomi].filter(Boolean).map(n => '<option value="' + esc(n) + '">').join('');
+      if (dl) {
+        const nomi = new Set([...chReferenti, ...chAssegnatari, ...compitiPersone]);
+        if (currentUser) nomi.add(currentUser.nome);
+        dl.innerHTML = [...nomi].filter(Boolean).map(n => '<option value="' + esc(n) + '">').join('');
+      }
+      // Medico di riferimento: solo PERSONE (no Segreteria/Paziente).
+      const dlM = document.getElementById('dlMedici');
+      if (dlM) {
+        const medici = new Set([...chPersone, ...compitiPersone]);
+        if (currentUser) medici.add(currentUser.nome);
+        dlM.innerHTML = [...medici].filter(Boolean).map(n => '<option value="' + esc(n) + '">').join('');
+      }
     }
     function toggleFormChiamata() {
       buildChiamateFiltri();
@@ -1735,6 +1845,174 @@
     function onOrigineChiamata() {
       const interna = document.getElementById('chOrig').value === 'Interna';
       document.getElementById('chOrigNomeWrap').classList.toggle('hidden', !interna);
+    }
+
+    // ================= QUESTIONARIO TRIAGE (v3.6) =================
+    // Mostrato nel form di creazione per «Triage urgenza» (completo) e
+    // «Prima visita» (solo problema + come ci ha conosciuti). Il motore
+    // di valutazione FE (valutaTriageFE) replica le regole del backend
+    // (regValutaTriage) per l'ANTEPRIMA LIVE: il valore ufficiale è
+    // quello ricalcolato dal server alla creazione e salvato nel
+    // Triage_JSON. La decisione finale resta sempre del medico.
+    const CH_LIVELLI_FINESTRA = {
+      'URGENTISSIMO': 'Oggi, appena possibile', 'URGENTE': 'Entro 24 ore',
+      'PRIORITARIO': 'Entro 48–72 ore', 'PROGRAMMABILE': 'Prima disponibilità'
+    };
+    const CH_LIVELLO_PRIORITA = {
+      'URGENTISSIMO': 'Urgente', 'URGENTE': 'Urgente',
+      'PRIORITARIO': 'Domani', 'PROGRAMMABILE': 'Normale'
+    };
+    const CH_LIVELLO_CLASSE = {
+      'URGENTISSIMO': 'lv-urgentissimo', 'URGENTE': 'lv-urgente',
+      'PRIORITARIO': 'lv-prioritario', 'PROGRAMMABILE': 'lv-programmabile'
+    };
+    function valutaTriageFE(t, testoLibero) {
+      if (!t) return null;
+      const intensita = (typeof t.intensita === 'number') ? t.intensita : 0;
+      const daQuando = String(t.daQuando || '');
+      const recente = (daQuando === 'Oggi' || daQuando === 'Ieri');
+      const lungaDurata = (daQuando === 'Da una settimana o più') || /mes/i.test(daQuando);
+      const daMesi = /mes/i.test(daQuando);
+      const tipi = Array.isArray(t.tipiDolore) ? t.tipiDolore : [];
+      const pulsante = tipi.indexOf('Pulsante') >= 0;
+      const farmaciPresi = !!String(t.farmaci || '').trim();
+      const testo = (String(t.problemaAltro || '') + ' ' + String(testoLibero || '')).toLowerCase();
+      const mobilitaFrattura = /mobilit|frattur/.test(testo);
+      const per = { 'URGENTISSIMO': [], 'URGENTE': [], 'PRIORITARIO': [], 'PROGRAMMABILE': [] };
+      if ((t.trauma === 'Sì' && t.problema === 'Dente rotto') || mobilitaFrattura) {
+        per['URGENTISSIMO'].push('Trauma con dente rotto: possibile frattura o mobilità dentale');
+      }
+      if (t.gonfiore === 'Sì' && t.febbre === 'Sì') per['URGENTISSIMO'].push('Gonfiore + febbre');
+      if (intensita >= 9 && t.notte === 'Sì' && t.farmaciEffetto === 'No') {
+        per['URGENTISSIMO'].push('Dolore ' + intensita + '/10 che sveglia di notte, farmaci senza effetto');
+      }
+      if (intensita >= 7 && recente && (pulsante || t.notte === 'Sì')) {
+        per['URGENTE'].push('Dolore ' + intensita + '/10 insorto ' + daQuando.toLowerCase() + (pulsante ? ', pulsante' : ', notturno'));
+      }
+      if (t.problema === 'Dente rotto' && intensita >= 1) per['URGENTE'].push('Dente rotto con dolore (' + intensita + '/10)');
+      if (t.problema === 'Ponte o corona staccato' && intensita >= 1) per['URGENTE'].push('Ponte/corona staccato con dolore (' + intensita + '/10)');
+      if (intensita >= 4 && intensita <= 6 && !lungaDurata) per['PRIORITARIO'].push('Dolore ' + intensita + '/10 recente');
+      if (t.problema === 'Ponte o corona staccato' && !intensita) per['PRIORITARIO'].push('Ponte/corona staccato senza dolore');
+      if (t.problema === 'Dente rotto' && !intensita) per['PRIORITARIO'].push('Dente rotto senza dolore');
+      if (intensita >= 1 && intensita <= 3) per['PROGRAMMABILE'].push('Dolore lieve (' + intensita + '/10)');
+      if (lungaDurata && intensita < 7) per['PROGRAMMABILE'].push('Sintomi presenti da una settimana o più, senza segnali di peggioramento');
+      let livello = 'PROGRAMMABILE';
+      if (per['URGENTISSIMO'].length) livello = 'URGENTISSIMO';
+      else if (per['URGENTE'].length) livello = 'URGENTE';
+      else if (per['PRIORITARIO'].length) livello = 'PRIORITARIO';
+      const motivi = per[livello].length ? per[livello] : ['Nessun criterio di urgenza rilevato dalle risposte'];
+      const flag = [];
+      if (!farmaciPresi && (daMesi || (lungaDurata && intensita >= 7))) {
+        flag.push('Quadro poco coerente con l\u2019urgenza dichiarata: dolore di lunga durata senza terapia — valutare in istruzione');
+      }
+      return { livello, finestra: CH_LIVELLI_FINESTRA[livello], motivi, flag };
+    }
+    function onTipoChiamata() {
+      const tipo = document.getElementById('chTipo').value;
+      const box = document.getElementById('chTriage');
+      const isTriage = tipo === 'Triage urgenza';
+      const isPV = tipo === 'Prima visita';
+      box.classList.toggle('hidden', !(isTriage || isPV));
+      box.querySelectorAll('.tr-solo-triage').forEach(el => el.classList.toggle('hidden', !isTriage));
+      box.querySelectorAll('.tr-solo-pv').forEach(el => el.classList.toggle('hidden', !isPV));
+      onTriageChange();
+    }
+    function raccogliTriage() {
+      const tipo = document.getElementById('chTipo').value;
+      if (tipo !== 'Triage urgenza' && tipo !== 'Prima visita') return null;
+      const radio = document.querySelector('input[name="trProblema"]:checked');
+      const t = {};
+      if (radio) t.problema = radio.value;
+      const altro = document.getElementById('trProblemaAltro').value.trim();
+      if (altro) t.problemaAltro = altro;
+      if (tipo === 'Prima visita') {
+        const con = document.getElementById('trConosciuto').value;
+        if (con) t.conosciuto = con;
+        return Object.keys(t).length ? t : null;
+      }
+      const tipi = [...document.querySelectorAll('#trTipiGroup input:checked')].map(i => i.value);
+      if (tipi.length) t.tipiDolore = tipi;
+      const inten = parseInt(document.getElementById('trIntensita').value, 10);
+      if (!isNaN(inten)) t.intensita = inten;
+      const dq = document.getElementById('trDaQuando').value; if (dq) t.daQuando = dq;
+      const zona = document.getElementById('trZona').value.trim(); if (zona) t.zona = zona;
+      const gon = document.getElementById('trGonfiore').value; if (gon) t.gonfiore = gon;
+      const feb = document.getElementById('trFebbre').value; if (feb) t.febbre = feb;
+      const tra = document.getElementById('trTrauma').value; if (tra) t.trauma = tra;
+      const far = document.getElementById('trFarmaci').value.trim(); if (far) t.farmaci = far;
+      const fe = document.getElementById('trFarmaciEffetto').value; if (fe && far) t.farmaciEffetto = fe;
+      const all = document.getElementById('trAllergie').value.trim(); if (all) t.allergie = all;
+      const not = document.getElementById('trNotte').value; if (not) t.notte = not;
+      return Object.keys(t).length ? t : null;
+    }
+    function onTriageChange() {
+      const tipo = document.getElementById('chTipo').value;
+      const radio = document.querySelector('input[name="trProblema"]:checked');
+      const problema = radio ? radio.value : '';
+      document.getElementById('trProblemaAltroWrap').classList.toggle('hidden', problema !== 'Altro');
+      document.getElementById('trTipiWrap').classList.toggle('hidden', problema !== 'Dolore');
+      const farmaci = document.getElementById('trFarmaci').value.trim();
+      document.getElementById('trFarmaciEffettoWrap').classList.toggle('hidden', !farmaci);
+      const t = raccogliTriage();
+      const redFlag = !!(t && t.gonfiore === 'Sì' && t.febbre === 'Sì');
+      document.getElementById('trRedFlag').classList.toggle('hidden', !redFlag);
+      const box = document.getElementById('trValutazione');
+      if (tipo === 'Triage urgenza' && t) {
+        const v = valutaTriageFE(t, document.getElementById('chMotivo').value);
+        if (v) {
+          box.classList.remove('hidden');
+          box.innerHTML = '<div class="val-label">Valutazione triage (suggerimento — decide il medico)</div>' +
+            '<span class="livello-badge ' + (CH_LIVELLO_CLASSE[v.livello] || '') + '">' + esc(v.livello) + '</span>' +
+            '<span class="meta">Finestra: <strong>' + esc(v.finestra) + '</strong></span>' +
+            '<ul>' + v.motivi.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul>' +
+            v.flag.map(f => '<div class="val-flag">⚠️ ' + esc(f) + '</div>').join('');
+          if (v.livello === 'URGENTISSIMO' || v.livello === 'URGENTE') {
+            document.getElementById('chPrio').value = 'Urgente';
+          }
+        } else box.classList.add('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+    function resetTriageForm() {
+      document.querySelectorAll('input[name="trProblema"]').forEach(r => { r.checked = false; });
+      document.querySelectorAll('#trTipiGroup input').forEach(c => { c.checked = false; });
+      ['trProblemaAltro', 'trZona', 'trFarmaci', 'trAllergie'].forEach(id => document.getElementById(id).value = '');
+      ['trIntensita', 'trDaQuando', 'trGonfiore', 'trFebbre', 'trTrauma', 'trFarmaciEffetto', 'trNotte', 'trConosciuto']
+        .forEach(id => document.getElementById(id).value = '');
+      onTriageChange();
+    }
+    // Box «🩺 Triage» del dettaglio: risposte in elenco leggibile +
+    // valutazione del motore (livello, finestra, motivi, flag) in
+    // evidenza. Si vede PRIMA del passaggio di istruzione.
+    function boxTriageHtml(p) {
+      const t = p.triage;
+      if (!t) return '';
+      const righe = [];
+      if (t.problema) righe.push('<li><strong>Problema:</strong> ' + esc(t.problema) + (t.problemaAltro ? ' — ' + esc(t.problemaAltro) : '') + '</li>');
+      if (t.tipiDolore && t.tipiDolore.length) righe.push('<li><strong>Tipo di dolore:</strong> ' + esc(t.tipiDolore.join(', ')) + '</li>');
+      if (t.intensita) righe.push('<li><strong>Intensità:</strong> ' + (t.intensita >= 7 ? '<span class="intensita-alta">' + t.intensita + '/10</span>' : t.intensita + '/10') + '</li>');
+      if (t.daQuando) righe.push('<li><strong>Da quando:</strong> ' + esc(t.daQuando) + '</li>');
+      if (t.zona) righe.push('<li><strong>Zona/dente:</strong> ' + esc(t.zona) + '</li>');
+      const siNo = [];
+      if (t.gonfiore) siNo.push('Gonfiore: <strong>' + esc(t.gonfiore) + '</strong>');
+      if (t.febbre) siNo.push('Febbre: <strong>' + esc(t.febbre) + '</strong>');
+      if (t.trauma) siNo.push('Urto/trauma: <strong>' + esc(t.trauma) + '</strong>');
+      if (t.notte) siNo.push('Sveglia di notte: <strong>' + esc(t.notte) + '</strong>');
+      if (siNo.length) righe.push('<li>' + siNo.join(' · ') + '</li>');
+      if (t.farmaci) righe.push('<li><strong>Farmaci presi:</strong> ' + esc(t.farmaci) + (t.farmaciEffetto ? ' (fanno effetto: <strong>' + esc(t.farmaciEffetto) + '</strong>)' : '') + '</li>');
+      if (t.allergie) righe.push('<li><strong>Allergie / terapie in corso:</strong> ' + esc(t.allergie) + '</li>');
+      if (t.conosciuto) righe.push('<li><strong>Come ci ha conosciuti:</strong> ' + esc(t.conosciuto) + '</li>');
+      if (!righe.length) return '';
+      let html = '<div class="triage-box"><div class="istruzione-label">🩺 Triage</div><ul>' + righe.join('') + '</ul>';
+      if (t.livelloSuggerito) {
+        html += '<div style="margin-top:8px;"><span class="livello-badge ' + (CH_LIVELLO_CLASSE[t.livelloSuggerito] || '') + '">' + esc(t.livelloSuggerito) + '</span>' +
+          (t.finestra ? '<span class="meta">Finestra suggerita: <strong>' + esc(t.finestra) + '</strong></span>' : '') + '</div>';
+        if (t.motivi && t.motivi.length) html += '<ul>' + t.motivi.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul>';
+        if (t.flag && t.flag.length) html += t.flag.map(f => '<div class="val-flag" style="color:#8e1414;font-weight:700;font-size:13px;margin-top:6px;">⚠️ ' + esc(f) + '</div>').join('');
+        html += '<div class="istruzione-meta">Suggerimento del motore a regole: la decisione resta del medico, che può modificare la priorità in istruzione.</div>';
+      }
+      return html + '</div>';
     }
     async function loadChiamate() {
       chInitGiorno();
@@ -1752,6 +2030,8 @@
         });
         if (!data.ok) { box.innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore caricamento.') + '</p></div>'; return; }
         if (data.assegnatari) { chAssegnatari = data.assegnatari; buildChiamateFiltri(); }
+        if (data.referenti) { chReferenti = data.referenti; buildChiamateFiltri(); }
+        if (data.persone) { chPersone = data.persone; aggiornaDatalistPersone(); }
         if (typeof data.vedeTutti === 'boolean') chVedeTutti = data.vedeTutti;
         const c = data.conteggi || {};
         riepilogo.innerHTML = '<span class="conteggio-grande">Sospese: ' + (c.aperte || 0) + '</span>' +
@@ -1810,13 +2090,15 @@
         origineNome: document.getElementById('chOrigNome').value.trim(),
         motivo: document.getElementById('chMotivo').value.trim(),
         priorita: document.getElementById('chPrio').value,
-        gruppoFamiglia: document.getElementById('chGruppo').value.trim()
+        gruppoFamiglia: document.getElementById('chGruppo').value.trim(),
+        triage: raccogliTriage()
       };
       if (!payload.iniziali && !payload.codiceGso) { alert('Inserisci almeno le iniziali del paziente o il codice GSO.'); return; }
       const res = await apiPost(payload);
       alert(res.ok ? res.msg : res.error);
       if (res.ok) {
         ['chIniz', 'chCod', 'chMotivo', 'chGruppo', 'chOrigNome'].forEach(id => document.getElementById(id).value = '');
+        resetTriageForm();
         document.getElementById('formChiamata').classList.add('hidden');
         loadChiamate();
       }
@@ -1846,6 +2128,8 @@
         const data = await apiPost({ action: 'get_chiamata', id });
         if (!data.ok) { document.getElementById('praticaDettaglio').innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore.') + '</p></div>'; return; }
         if (typeof data.vedeTutti === 'boolean') chVedeTutti = data.vedeTutti;
+        if (data.referenti) chReferenti = data.referenti;
+        if (data.persone) chPersone = data.persone;
         renderPratica(data.item);
       } catch (e) { document.getElementById('praticaDettaglio').innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
     }
@@ -1858,6 +2142,7 @@
         '<span class="tipo-pratica">Tipo: ' + esc(p.tipologia) + '</span>' +
         '<h3>' + esc(p.iniziali || '—') + (p.codiceGso ? ' <span class="meta">' + esc(p.codiceGso) + '</span>' : '') + '</h3>' +
         (aperta && p.toccaA ? '<div class="tocca-a">👉 Tocca a: ' + esc(p.toccaA) + '</div>' : '') +
+        boxTriageHtml(p) +
         (p.istruzione ? '<div class="istruzione-box"><div class="istruzione-label">📋 Istruzione' + (badgePriorita(p) ? ' ' + badgePriorita(p) : '') + '</div>' +
           '<div class="istruzione-frase">' + esc(fraseIstruzione(p)) + '</div>' +
           (p.triageNote ? '<div class="istruzione-note">Note: ' + esc(p.triageNote) + '</div>' : '') +
@@ -1905,11 +2190,12 @@
         if (possoIstruireFE(p)) {
           html += '<div class="azione-box"><h4>📋 Passaggio corrente: istruzione di ' + esc(p.istruttore || '—') + '</h4>' +
             '<label>Cosa fare (istruzione)</label><textarea id="prIstruzione" rows="2" placeholder="Es. richiamare e fissare consegna…">' + esc(p.istruzione || '') + '</textarea>' +
-            '<label>Medico di riferimento</label><input id="prMedicoRif" list="dlPersone" placeholder="es. nome del medico" value="' + esc(p.medicoRiferimento || '') + '">' +
+            '<label>Medico di riferimento</label><input id="prMedicoRif" list="dlMedici" placeholder="es. nome del medico" value="' + esc(p.medicoRiferimento || '') + '">' +
             '<label>Tempo necessario</label><input id="prTempo" placeholder="es. 30 min" value="' + esc(p.triageTempo || '') + '">' +
             '<label>Note</label><textarea id="prNote" rows="2" placeholder="Indicazioni operative…">' + esc(p.triageNote || '') + '</textarea>' +
             '<label>Priorità</label><select id="prPrio">' +
-            ['Normale', 'Domani', 'Oggi', 'Urgente'].map(x => '<option' + (p.priorita === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+            ['Normale', 'Domani', 'Oggi', 'Urgente'].map(x => '<option' + (prioDefaultIstruzione(p) === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+            (p.triage && p.triage.livelloSuggerito ? '<p class="meta">Motore triage: livello <strong>' + esc(p.triage.livelloSuggerito) + '</strong> → priorità precompilata «' + esc(CH_LIVELLO_PRIORITA[p.triage.livelloSuggerito] || '') + '». Puoi modificarla: l\u2019eventuale override resta registrato in cronologia.</p>' : '') +
             '<label>Dopo l\u2019istruzione tocca a (esecutore)</label><input id="prEsecutore" list="dlPersone" placeholder="Segreteria" value="' + esc(p.assegnataA && !/^segreteria/i.test(p.assegnataA) ? p.assegnataA : 'Segreteria') + '">' +
             '<button class="btn btn-petrolio btn-small" onclick="istruisciPratica()">Dai istruzione → passa all\u2019esecuzione</button></div>';
         } else {
