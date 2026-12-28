@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.12.0</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.12.1</title>
   <style>
     :root {
       --bg: #f6f3ec; --card: #ffffff; --nero: #0d3540; --oro: #d9930d;
@@ -302,7 +302,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.12.0</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.12.1</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -357,7 +357,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.12.0</div>
+          <div class="hdr-sub">Gestionale · v3.12.1</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -575,7 +575,7 @@
             <label>Priorità</label>
             <select id="chPrio"><option>Normale</option><option>Domani</option><option>Oggi</option><option>Urgente</option></select>
             <label>Gruppo famiglia (stesso codice per le pratiche collegate)</label><input id="chGruppo" placeholder="Opzionale, es. FAM-1">
-            <button class="btn btn-petrolio" onclick="creaChiamata()">Registra pratica</button>
+            <button class="btn btn-petrolio" id="btnCreaChiamata" onclick="creaChiamata()">Registra pratica</button>
             <p class="meta">La pratica viene firmata con il tuo nome ed entra nella coda unica della Segreteria («Da risolvere»): da lì si esegue subito oppure si chiede un'istruzione a chi deve decidere.</p>
           </div>
           <div class="legenda-stati" aria-label="Legenda stati">
@@ -958,7 +958,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.12.0</p>
+            <p><strong>Installata:</strong> v3.12.1</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -992,7 +992,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.12.0';
+    const VERSIONE_APP = 'v3.12.1';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -2707,7 +2707,15 @@
       box.querySelectorAll('[data-apri-pratica]').forEach(el =>
         el.addEventListener('click', () => apriPratica(el.dataset.apriPratica)));
     }
+    let invioChiamataInCorso = false;
     async function creaChiamata() {
+      // v3.12.1: un solo invio alla volta — il pulsante si disattiva finché
+      // il server non risponde (niente pratiche doppie da tocchi ripetuti).
+      if (invioChiamataInCorso) return;
+      invioChiamataInCorso = true;
+      const btnCrea = document.getElementById('btnCreaChiamata');
+      if (btnCrea) { btnCrea.disabled = true; btnCrea.textContent = 'Registrazione…'; }
+      try {
       const payload = {
         action: 'crea_chiamata',
         iniziali: document.getElementById('chIniz').value.trim(),
@@ -2728,6 +2736,10 @@
         resetTriageForm();
         document.getElementById('formChiamata').classList.add('hidden');
         loadChiamate();
+      }
+      } finally {
+        invioChiamataInCorso = false;
+        if (btnCrea) { btnCrea.disabled = false; btnCrea.textContent = 'Registra pratica'; }
       }
     }
 
