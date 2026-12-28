@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.12.1</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.12.2</title>
   <style>
     :root {
       --bg: #f6f3ec; --card: #ffffff; --nero: #0d3540; --oro: #d9930d;
@@ -302,7 +302,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.12.1</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.12.2</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -357,7 +357,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.12.1</div>
+          <div class="hdr-sub">Gestionale · v3.12.2</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -823,7 +823,7 @@
             <select id="labFormLab" onchange="labFormLavorazioni()"></select>
             <label>Iniziali paziente</label><input id="labFormPaziente" placeholder="Es. RM">
             <label>Codice GSO</label><input id="labFormGso" placeholder="Es. 3821">
-            <label>Medico di riferimento</label>
+            <label>Medico appuntamento</label>
             <input id="labFormMedico" list="labMediciList" placeholder="Chi segue il caso">
             <datalist id="labMediciList">
               <option>Alessandro Di Nardo</option><option>Marika Tanzi</option>
@@ -958,7 +958,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.12.1</p>
+            <p><strong>Installata:</strong> v3.12.2</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -992,7 +992,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.12.1';
+    const VERSIONE_APP = 'v3.12.2';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -2370,7 +2370,7 @@
       const numTempo = tempo.match(/\d+/);
       if (numTempo) frase += ' di ' + numTempo[0] + ' minuti';
       else if (tempo) frase += ' · tempo ' + tempo;
-      if (p.medicoRiferimento) frase += ' con ' + p.medicoRiferimento;
+      if (p.medicoRiferimento) frase += ' · medico appuntamento ' + p.medicoRiferimento;
       return frase;
     }
     // v3.5.1: parsing data/ora italiana «dd/mm/yyyy, HH:mm[:ss]»
@@ -2844,9 +2844,9 @@
           '<button class="btn btn-petrolio btn-small" style="margin-top:0;" onclick="azionePratica(\'riattiva_chiamata\', {})">Riattiva ora</button></div>';
       } else if (p.stato === 'In attesa di istruzione') {
         if (possoIstruireFE(p)) {
-          html += '<div class="azione-box azione-corrente"><h4>📋 Passaggio corrente: istruzione di ' + esc(p.istruttore || '—') + '</h4>' +
+          html += '<div class="azione-box azione-corrente"><h4>📋 Passaggio corrente: medico triage ' + esc(p.istruttore || '—') + '</h4>' +
             '<label>Cosa fare (istruzione)</label><textarea id="prIstruzione" rows="2" placeholder="Es. richiamare e fissare consegna…">' + esc(p.istruzione || '') + '</textarea>' +
-            '<label>Medico di riferimento</label><input id="prMedicoRif" list="dlMedici" placeholder="es. nome del medico" value="' + esc(p.medicoRiferimento || '') + '">' +
+            '<label>Medico appuntamento</label><input id="prMedicoRif" list="dlMedici" placeholder="es. nome del medico" value="' + esc(p.medicoRiferimento || '') + '">' +
             '<label>Tempo necessario</label><input id="prTempo" placeholder="es. 30 min" value="' + esc(p.triageTempo || '') + '">' +
             '<label>Note</label><textarea id="prNote" rows="2" placeholder="Indicazioni operative…">' + esc(p.triageNote || '') + '</textarea>' +
             '<label>Priorità</label><select id="prPrio">' +
@@ -2856,7 +2856,7 @@
             '<button class="btn btn-petrolio btn-small" onclick="istruisciPratica()">Dai istruzione → passa all\u2019esecuzione</button></div>';
         } else {
           html += '<div class="azione-box azione-corrente"><h4>📋 Passaggio corrente: in attesa di istruzione</h4>' +
-            '<p class="meta">Tocca a <strong>' + esc(p.istruttore || '—') + '</strong> decidere cosa fare. Appena dà l\u2019istruzione, il ticket passa all\u2019esecuzione.</p></div>';
+            '<p class="meta">Tocca al medico triage <strong>' + esc(p.istruttore || '—') + '</strong>, che deve decidere cosa fare. Appena dà l\u2019istruzione, il ticket passa all\u2019esecuzione.</p></div>';
         }
       } else {
         // «Da risolvere» o «Da eseguire»: passaggio corrente = esecuzione
@@ -2869,10 +2869,10 @@
           '<label>Prossimo tentativo (opzionale)</label><input id="prProssimo" placeholder="es. domani mattina">' +
           '<button class="btn btn-outline btn-small" onclick="tentativoPratica()">Registra tentativo</button></div>';
         if (p.stato === 'Da risolvere') {
-          html += accHtml('📋 Chiedi istruzione',
+          html += accHtml('📋 Medico triage',
             '<p class="meta">La pratica passa a chi deve decidere cosa fare.</p>' +
-            '<label>Chiedi istruzione a</label><input id="prIstruttore" list="dlPersone" placeholder="Nome di chi deve decidere (medico, Alessia, Marika…)">' +
-            '<button class="btn btn-outline btn-small" onclick="chiediIstruzionePratica()">Invia all’istruttore</button>');
+            '<label>Medico triage</label><input id="prIstruttore" list="dlPersone" placeholder="Nome del medico triage">' +
+            '<button class="btn btn-outline btn-small" onclick="chiediIstruzionePratica()">Invia al medico triage</button>');
         }
         html += accHtml('⏳ Attesa slot',
           '<button class="btn btn-outline btn-small" style="margin-top:0;" onclick="azionePratica(\'attesa_slot_chiamata\', { attiva: ' + (p.attesaSlot ? 'false' : 'true') + ' })">' +
@@ -2910,7 +2910,7 @@
     }
     function chiediIstruzionePratica() {
       const istr = document.getElementById('prIstruttore').value.trim();
-      if (!istr) { alert('Indica a chi chiedere l\u2019istruzione.'); return; }
+      if (!istr) { alert('Indica il medico triage.'); return; }
       azionePratica('chiedi_istruzione_chiamata', { istruttore: istr });
     }
     function istruisciPratica() {
