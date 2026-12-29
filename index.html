@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.13.1</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.13.2</title>
   <style>
     :root {
       --bg: #f6f3ec; --card: #ffffff; --nero: #0d3540; --oro: #d9930d;
@@ -201,6 +201,10 @@
     #view-chiamate .filtri-row select { padding: 7px 9px; font-size: 13px; }
     #chSearch { padding: 8px 10px; font-size: 13px; }
     .sec-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    /* v3.13.2: con il modulo Nuova pratica aperto si vede solo il modulo */
+    #view-chiamate.form-aperto #chiamateRiepilogo, #view-chiamate.form-aperto .giorno-nav,
+    #view-chiamate.form-aperto #chiamateChipsStato, #view-chiamate.form-aperto .filtri-row,
+    #view-chiamate.form-aperto #chSearch, #view-chiamate.form-aperto #chiamateContainer { display: none; }
     .sec-title-row .sec-title { margin: 0; }
     .tipo-pratica { display: inline-block; font-size: 11px; font-weight: 600; color: var(--muted); margin: 0 4px 4px 0; vertical-align: middle; }
     .has-tag { position: relative; }
@@ -310,7 +314,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.13.1</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.13.2</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -365,7 +369,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.13.1</div>
+          <div class="hdr-sub">Gestionale · v3.13.2</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -961,7 +965,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.13.1</p>
+            <p><strong>Installata:</strong> v3.13.2</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -995,7 +999,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.13.1';
+    const VERSIONE_APP = 'v3.13.2';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -2289,7 +2293,7 @@
     const CH_CHIUSURE = ['Paziente chiamato', 'WhatsApp inviato', 'WhatsApp risposto',
       'Bonifico ricevuto', 'Ritiro effettuato', 'Altro'];
     const CH_ESITI = ['Risposto', 'Non risponde', 'Occupato', 'Numero errato'];
-    // v3.13.1: menù a tendina dell'istruzione («Cosa fare») e dei tempi.
+    // v3.13.2: menù a tendina dell'istruzione («Cosa fare») e dei tempi.
     const CH_AZIONI_ISTRUZIONE = ['Richiamare il paziente', 'Richiamare e fissare appuntamento',
       'Richiamare e fissare consegna', 'Fissare appuntamento', 'Spostare appuntamento',
       'Confermare appuntamento', 'Avvisare che il lavoro è pronto', 'Richiamare per controllo o esito',
@@ -2490,7 +2494,7 @@
       const a = document.getElementById('chAssegnaA'); if (a) a.value = 'Segreteria';
       const r = document.getElementById('chReferente'); if (r) r.value = '';
       resetTriageForm();
-      document.getElementById('formChiamata').classList.add('hidden');
+      setFormChiamata(false);
     }
     function aggiornaDatalistPersone() {
       const dl = document.getElementById('dlPersone');
@@ -2509,8 +2513,13 @@
     }
     function toggleFormChiamata() {
       buildChiamateFiltri();
-      document.getElementById('formChiamata').classList.toggle('hidden');
+      setFormChiamata(document.getElementById('formChiamata').classList.contains('hidden'));
       onTipoChiamata();
+    }
+    function setFormChiamata(apri) {
+      document.getElementById('formChiamata').classList.toggle('hidden', !apri);
+      document.getElementById('view-chiamate').classList.toggle('form-aperto', apri);
+      if (apri) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function onOrigineChiamata() {
       const interna = document.getElementById('chOrig').value === 'Interna';
@@ -2782,7 +2791,7 @@
         const aOk = document.getElementById('chAssegnaA'); if (aOk) aOk.value = 'Segreteria';
         const rOk = document.getElementById('chReferente'); if (rOk) rOk.value = '';
         resetTriageForm();
-        document.getElementById('formChiamata').classList.add('hidden');
+        setFormChiamata(false);
         loadChiamate();
       }
       } finally {
@@ -2861,7 +2870,7 @@
         (p.stato === 'Fatta' ? '<br>✅ Chiusa (' + esc(p.chiusuraTipo) + ') da <strong>' + esc(p.chiusaDa) + '</strong> · ' + esc(fmtOra(p.chiusaIl)) + (p.chiusuraNota ? ' · ' + esc(p.chiusuraNota) : '') : '') +
         '</p>';
 
-      // Cronologia (v3.5.1) e allegati: dal v3.13.1 stanno IN CODA, dopo
+      // Cronologia (v3.5.1) e allegati: dal v3.13.2 stanno IN CODA, dopo
       // il passaggio corrente e le azioni (decisione di Alessandro 29/12).
       const cronologia = cronologiaPratica(p);
       let codaHtml = '<div class="azione-box"><h4>🕘 Cronologia</h4>';
