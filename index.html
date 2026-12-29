@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.13.3</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.13.4</title>
   <style>
     :root {
       --bg: #f6f3ec; --card: #ffffff; --nero: #0d3540; --oro: #d9930d;
@@ -201,7 +201,7 @@
     #view-chiamate .filtri-row select { padding: 7px 9px; font-size: 13px; }
     #chSearch { padding: 8px 10px; font-size: 13px; }
     .sec-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    /* v3.13.3: con il modulo Nuova pratica aperto si vede solo il modulo */
+    /* v3.13.4: con il modulo Nuova pratica aperto si vede solo il modulo */
     #view-chiamate.form-aperto #chiamateRiepilogo, #view-chiamate.form-aperto .giorno-nav,
     #view-chiamate.form-aperto #chiamateChipsStato, #view-chiamate.form-aperto .filtri-row,
     #view-chiamate.form-aperto #chSearch, #view-chiamate.form-aperto #chiamateContainer { display: none; }
@@ -314,7 +314,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.13.3</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.13.4</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -369,7 +369,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.13.3</div>
+          <div class="hdr-sub">Gestionale · v3.13.4</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -587,7 +587,6 @@
             <label>Priorità</label>
             <select id="chPrio"><option>Normale</option><option>Domani</option><option>Oggi</option><option>Urgente</option></select>
             <label>Tocca a (obbligatorio)</label><select id="chAssegnaA"></select>
-            <label>Gruppo famiglia (stesso codice per le pratiche collegate)</label><input id="chGruppo" placeholder="Opzionale, es. FAM-1">
             <button class="btn btn-petrolio" id="btnCreaChiamata" onclick="creaChiamata()">Registra pratica</button>
             <button class="btn btn-outline" onclick="annullaFormChiamata()">✕ Annulla</button>
             <p class="meta">La pratica viene firmata con il tuo nome ed entra nella coda unica della Segreteria («Da risolvere»): da lì si esegue subito oppure si chiede un'istruzione a chi deve decidere.</p>
@@ -964,7 +963,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.13.3</p>
+            <p><strong>Installata:</strong> v3.13.4</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -998,7 +997,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.13.3';
+    const VERSIONE_APP = 'v3.13.4';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -2292,7 +2291,7 @@
     const CH_CHIUSURE = ['Paziente chiamato', 'WhatsApp inviato', 'WhatsApp risposto',
       'Bonifico ricevuto', 'Ritiro effettuato', 'Altro'];
     const CH_ESITI = ['Risposto', 'Non risponde', 'Occupato', 'Numero errato'];
-    // v3.13.3: menù a tendina dell'istruzione («Cosa fare») e dei tempi.
+    // v3.13.4: menù a tendina dell'istruzione («Cosa fare») e dei tempi.
     const CH_AZIONI_ISTRUZIONE = ['Richiamare il paziente', 'Richiamare e fissare appuntamento',
       'Richiamare e fissare consegna', 'Fissare appuntamento', 'Spostare appuntamento',
       'Confermare appuntamento', 'Avvisare che il lavoro è pronto', 'Richiamare per controllo o esito',
@@ -2480,7 +2479,7 @@
       aggiornaDatalistPersone();
     }
     function annullaFormChiamata() {
-      ['chIniz', 'chCod', 'chMotivo', 'chGruppo', 'chOrigNome'].forEach(id => {
+      ['chIniz', 'chCod', 'chMotivo', 'chOrigNome'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
       const a = document.getElementById('chAssegnaA'); if (a) a.value = '';
@@ -2769,7 +2768,6 @@
         origineNome: document.getElementById('chOrigNome').value.trim(),
         motivo: document.getElementById('chMotivo').value.trim(),
         priorita: document.getElementById('chPrio').value,
-        gruppoFamiglia: document.getElementById('chGruppo').value.trim(),
         assegnaA: (document.getElementById('chAssegnaA') || {}).value || '',
         triage: raccogliTriage()
       };
@@ -2778,7 +2776,7 @@
       const res = await apiPost(payload);
       alert(res.ok ? res.msg : res.error);
       if (res.ok) {
-        ['chIniz', 'chCod', 'chMotivo', 'chGruppo', 'chOrigNome'].forEach(id => document.getElementById(id).value = '');
+        ['chIniz', 'chCod', 'chMotivo', 'chOrigNome'].forEach(id => document.getElementById(id).value = '');
         const aOk = document.getElementById('chAssegnaA'); if (aOk) aOk.value = '';
         resetTriageForm();
         setFormChiamata(false);
@@ -2860,7 +2858,7 @@
         (p.stato === 'Fatta' ? '<br>✅ Chiusa (' + esc(p.chiusuraTipo) + ') da <strong>' + esc(p.chiusaDa) + '</strong> · ' + esc(fmtOra(p.chiusaIl)) + (p.chiusuraNota ? ' · ' + esc(p.chiusuraNota) : '') : '') +
         '</p>';
 
-      // Cronologia (v3.5.1) e allegati: dal v3.13.3 stanno IN CODA, dopo
+      // Cronologia (v3.5.1) e allegati: dal v3.13.4 stanno IN CODA, dopo
       // il passaggio corrente e le azioni (decisione di Alessandro 29/12).
       const cronologia = cronologiaPratica(p);
       let codaHtml = '<div class="azione-box"><h4>🕘 Cronologia</h4>';
