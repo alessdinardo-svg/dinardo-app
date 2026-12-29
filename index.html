@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.12.2</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.13.0</title>
   <style>
     :root {
       --bg: #f6f3ec; --card: #ffffff; --nero: #0d3540; --oro: #d9930d;
@@ -175,13 +175,14 @@
        triage, azzurro assegnata, viola in attesa, blu fatta/risolto) */
     .badge-stato { display: inline-block; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; margin: 0 4px 4px 0; letter-spacing: .2px; }
     .st-risolvere { background: #ffd54f; color: #4a3800; }
-    .st-triage { background: #ef6c00; color: #fff; }
-    .st-assegnata { background: #039be5; color: #fff; }
+    .st-triage { background: #ffca28; color: #4a3800; }
+    .st-assegnata { background: #ef6c00; color: #fff; }
     .st-attesa { background: #8e24aa; color: #fff; }
     .st-fatta { background: #3f51b5; color: #fff; }
+    .st-bianco { background: #ffffff; color: #666; border: 1.5px solid #c9c9c9; }
     .card.stato-risolvere { border-left: 6px solid #f0b400; background: #fffbe9; }
-    .card.stato-triage { border-left: 6px solid #ef6c00; background: #fff6ec; }
-    .card.stato-assegnata { border-left: 6px solid #039be5; background: #eef8fd; }
+    .card.stato-triage { border-left: 6px solid #f0b400; background: #fffbe9; }
+    .card.stato-assegnata { border-left: 6px solid #ef6c00; background: #fff6ec; }
     .card.stato-attesa { border-left: 6px solid #8e24aa; background: #faf0fc; }
     .card.stato-fatta { border-left: 6px solid #3f51b5; background: #eef0fa; }
     .pratica-card:active { background: var(--petrolio-light); }
@@ -194,6 +195,13 @@
     .dot-attesa { background: #8e24aa; }
     .dot-fatta { background: #3f51b5; }
     .dot-urgente { background: var(--red); }
+    /* v3.13: testata Registro chiamate compatta (filtri piccoli, nuova pratica in alto) */
+    #view-chiamate .chip { font-size: 11px; padding: 4px 10px; }
+    #view-chiamate .filtri-row label { font-size: 11px; margin-bottom: 2px; }
+    #view-chiamate .filtri-row select { padding: 7px 9px; font-size: 13px; }
+    #chSearch { padding: 8px 10px; font-size: 13px; }
+    .sec-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .sec-title-row .sec-title { margin: 0; }
     .tipo-pratica { display: inline-block; font-size: 11px; font-weight: 600; color: var(--muted); margin: 0 4px 4px 0; vertical-align: middle; }
     .has-tag { position: relative; }
     .tag-prova { position: absolute; top: 0; right: 0; background: #616161; color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .6px; padding: 2px 8px; border-radius: 0 16px 0 10px; z-index: 2; }
@@ -302,7 +310,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.12.2</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.13.0</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -357,7 +365,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.12.2</div>
+          <div class="hdr-sub">Gestionale · v3.13.0</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -477,7 +485,7 @@
 
         <!-- ========== REGISTRO CHIAMATE SMART (v3.5, modello a ticket) ========== -->
         <section id="view-chiamate" class="hidden">
-          <div class="sec-title">Registro chiamate</div>
+          <div class="sec-title-row"><div class="sec-title">Registro chiamate</div><button class="btn btn-petrolio btn-small" onclick="toggleFormChiamata()">＋ Nuova pratica</button></div>
           <div class="card" id="chiamateRiepilogo"><p class="meta">Caricamento…</p></div>
           <div class="giorno-nav">
             <button class="nav-giorno" onclick="chVaiGiorno(-1)" aria-label="Giorno precedente">‹</button>
@@ -486,7 +494,7 @@
             <button class="btn btn-outline btn-small btn-oggi" onclick="chVaiOggi()">Oggi</button>
           </div>
           <div class="chips" id="chiamateChipsStato">
-            <button class="chip" data-cstato="aperte" onclick="setChiamateStato('aperte')">Solo sospesi</button>
+            <button class="chip" data-cstato="aperte" onclick="setChiamateStato('aperte')">Aperte</button>
             <button class="chip" data-cstato="Da risolvere" onclick="setChiamateStato('Da risolvere')">Da risolvere</button>
             <button class="chip" data-cstato="In attesa di istruzione" onclick="setChiamateStato('In attesa di istruzione')">In attesa di istruzione</button>
             <button class="chip" data-cstato="Da eseguire" onclick="setChiamateStato('Da eseguire')">Da eseguire</button>
@@ -504,12 +512,12 @@
               <select id="chFiltroAss" onchange="loadChiamate()"></select>
             </div>
           </div>
-          <input type="text" id="chSearch" placeholder="Cerca (iniziali, codice GSO, testo)…" oninput="loadChiamate()" style="margin:8px 0 10px;">
-          <button class="btn btn-petrolio" style="margin-top:0;" onclick="toggleFormChiamata()">＋ Nuova pratica</button>
+          <input type="text" id="chSearch" placeholder="Cerca (iniziali, codice paziente, testo)…" oninput="loadChiamate()" style="margin:8px 0 10px;">
+          
           <div id="formChiamata" class="card hidden" style="margin-top:10px;">
             <h3>Nuova pratica (firma automatica)</h3>
             <label>Iniziali paziente (mai il nome completo)</label><input id="chIniz" placeholder="es. M.R.">
-            <label>Codice GSO (se presente)</label><input id="chCod" placeholder="es. #4821">
+            <label>Codice paziente (se presente)</label><input id="chCod" placeholder="es. #4821">
             <label>Tipologia</label><select id="chTipo" onchange="onTipoChiamata()"></select>
             <div id="chTriage" class="triage-form hidden">
               <h4>🩺 Questionario triage</h4>
@@ -577,14 +585,6 @@
             <label>Gruppo famiglia (stesso codice per le pratiche collegate)</label><input id="chGruppo" placeholder="Opzionale, es. FAM-1">
             <button class="btn btn-petrolio" id="btnCreaChiamata" onclick="creaChiamata()">Registra pratica</button>
             <p class="meta">La pratica viene firmata con il tuo nome ed entra nella coda unica della Segreteria («Da risolvere»): da lì si esegue subito oppure si chiede un'istruzione a chi deve decidere.</p>
-          </div>
-          <div class="legenda-stati" aria-label="Legenda stati">
-            <span class="legenda-item"><span class="legenda-dot dot-risolvere"></span>Da risolvere</span>
-            <span class="legenda-item"><span class="legenda-dot dot-triage"></span>In attesa di istruzione</span>
-            <span class="legenda-item"><span class="legenda-dot dot-assegnata"></span>Da eseguire</span>
-            <span class="legenda-item"><span class="legenda-dot dot-attesa"></span>In attesa</span>
-            <span class="legenda-item"><span class="legenda-dot dot-fatta"></span>Fatta</span>
-            <span class="legenda-item"><span class="legenda-dot dot-urgente"></span>Rosso = Urgente</span>
           </div>
           <div id="chiamateContainer" style="margin-top:12px;">Caricamento…</div>
           <datalist id="dlPersone"></datalist>
@@ -822,7 +822,7 @@
             <label>Laboratorio</label>
             <select id="labFormLab" onchange="labFormLavorazioni()"></select>
             <label>Iniziali paziente</label><input id="labFormPaziente" placeholder="Es. RM">
-            <label>Codice GSO</label><input id="labFormGso" placeholder="Es. 3821">
+            <label>Codice paziente</label><input id="labFormGso" placeholder="Es. 3821">
             <label>Medico appuntamento</label>
             <input id="labFormMedico" list="labMediciList" placeholder="Chi segue il caso">
             <datalist id="labMediciList">
@@ -850,7 +850,7 @@
           <div style="margin:10px 0;display:flex;gap:6px;flex-wrap:wrap;">
             <select id="labFiltroLab" onchange="renderLabList()" style="flex:1;min-width:130px;"><option value="">Tutti i laboratori</option></select>
             <select id="labFiltroStato" onchange="renderLabList()" style="flex:1;min-width:130px;"><option value="">Tutti gli stati</option></select>
-            <input id="labCerca" placeholder="Cerca: iniziali, GSO, lavorazione…" oninput="renderLabList()" style="flex:2;min-width:160px;">
+            <input id="labCerca" placeholder="Cerca: iniziali, codice paziente, lavorazione…" oninput="renderLabList()" style="flex:2;min-width:160px;">
           </div>
           <div id="labContainer">Caricamento…</div>
           <div id="labContatti"></div>
@@ -867,11 +867,11 @@
         <!-- ========== REGISTRO RX (v3.11) ========== -->
         <section id="view-rx" class="hidden">
           <div class="sec-title">Registro RX</div>
-          <p class="meta">Ogni esame radiografico va registrato singolarmente (art. 168, D.Lgs 101/2020): paziente con iniziali e codice GSO, tipo di esame, parametri e dose. Il registro alimenta i dati da trasmettere alla Regione.</p>
+          <p class="meta">Ogni esame radiografico va registrato singolarmente (art. 168, D.Lgs 101/2020): paziente con iniziali e codice paziente, tipo di esame, parametri e dose. Il registro alimenta i dati da trasmettere alla Regione.</p>
           <div class="card">
             <h3 style="margin-top:0;">Nuovo esame</h3>
             <label>Iniziali paziente</label><input id="rxPaziente" placeholder="Es. RM">
-            <label>Codice GSO</label><input id="rxGso" placeholder="Es. 3821">
+            <label>Codice paziente</label><input id="rxGso" placeholder="Es. 3821">
             <div style="display:flex;gap:6px;">
               <div style="flex:1;"><label>Sesso</label>
                 <select id="rxSesso"><option value="">—</option><option>M</option><option>F</option></select></div>
@@ -922,7 +922,7 @@
             <p class="meta" id="udiParsedMsg"></p>
             <label>Dimensione</label><input id="udiDimensione" placeholder="Es. 3,8x10">
             <label>Iniziali paziente</label><input id="udiPaziente" placeholder="Es. RM">
-            <label>Codice GSO</label><input id="udiGso" placeholder="Es. 3821">
+            <label>Codice paziente</label><input id="udiGso" placeholder="Es. 3821">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <div style="flex:1;min-width:100px;"><label>Posizione</label><input id="udiPosizione" placeholder="Es. 36"></div>
               <div style="flex:1;min-width:140px;"><label>Data inserzione</label><input id="udiData" type="date"></div>
@@ -958,7 +958,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.12.2</p>
+            <p><strong>Installata:</strong> v3.13.0</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -992,7 +992,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.12.2';
+    const VERSIONE_APP = 'v3.13.0';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -2329,10 +2329,12 @@
       }
     }
     function badgeStatoPratica(p) {
+      // v3.13: la pill dice PER CHI è la palla (il colore di sfondo dice la categoria)
       const mappa = { 'Da risolvere': 'st-risolvere', 'In attesa di istruzione': 'st-triage', 'Da eseguire': 'st-assegnata', 'In attesa': 'st-attesa', 'Fatta': 'st-fatta' };
       const cls = mappa[p.stato] || 'st-attesa';
-      let label = p.stato || '';
-      if (p.stato === 'Fatta' && p.chiusuraTipo) label += ' · ' + p.chiusuraTipo;
+      let label;
+      if (p.stato === 'Fatta') label = 'Chiusa' + (p.chiusuraTipo ? ' · ' + p.chiusuraTipo : '');
+      else label = 'Per ' + (p.toccaA || 'Segreteria');
       return '<span class="badge-stato ' + cls + '">' + esc(label) + '</span>';
     }
     function badgeSlot(p) {
@@ -2343,7 +2345,7 @@
       if (p.priorita === 'Urgente') return '<span class="badge b-rosso">🔴 Urgente</span>';
       if (p.priorita === 'Oggi') return '<span class="badge b-giallo">Oggi</span>';
       if (p.priorita === 'Domani') return '<span class="badge b-blu">Domani</span>';
-      return '';
+      return '<span class="badge-stato st-bianco">Non urgente</span>';
     }
     // v3.5.1: timestamp senza secondi («27/12/2026, 02:33:30» → «27/12/2026, 02:33»)
     function fmtOra(s) {
@@ -2661,13 +2663,12 @@
         if (data.persone) { chPersone = data.persone; aggiornaDatalistPersone(); }
         if (typeof data.vedeTutti === 'boolean') chVedeTutti = data.vedeTutti;
         const c = data.conteggi || {};
-        riepilogo.innerHTML = '<span class="conteggio-grande">Sospese: ' + (c.aperte || 0) + '</span>' +
-          '<p class="meta" style="margin-top:4px;">Da risolvere ' + (c.daRisolvere || 0) +
-          ' · In attesa di istruzione ' + (c.inAttesaIstruzione || 0) +
-          ' · Da eseguire ' + (c.daEseguire || 0) +
+        riepilogo.innerHTML = '<span class="conteggio-grande">Pratiche aperte: ' + (c.aperte || 0) + '</span>' +
+          '<p class="meta" style="margin-top:4px;">Per il medico ' + ((c.daRisolvere || 0) + (c.inAttesaIstruzione || 0)) +
+          ' · Per segreteria ' + (c.daEseguire || 0) +
           ' · In attesa ' + (c.inAttesa || 0) +
           ((c.attesaSlot || 0) ? ' · ⏳ In attesa di slot ' + c.attesaSlot : '') +
-          ' · Fatte ' + (c.fatte || 0) + '</p>';
+          ' · Chiuse ' + (c.fatte || 0) + '</p>';
         renderChiamate(data.items || [], box);
       } catch (e) { box.innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
     }
@@ -2676,7 +2677,7 @@
       return '<div class="card pratica-card has-tag ' + classeStatoPratica(p) + '" data-apri-pratica="' + esc(p.id) + '">' +
         (p.prova ? '<span class="tag-prova">PROVA</span>' : '') +
         badgeStatoPratica(p) + badgePriorita(p) + badgeSlot(p) +
-        '<span class="tipo-pratica">Tipo: ' + esc(p.tipologia) + '</span>' +
+        '<span class="tipo-pratica">' + esc(p.tipologia) + '</span>' +
         '<h3>' + esc(p.iniziali || '—') + (p.codiceGso ? ' <span class="meta">' + esc(p.codiceGso) + '</span>' : '') + '</h3>' +
         (p.motivo ? '<p class="clamp2">' + esc(p.motivo) + '</p>' : '') +
         '<p class="meta">' +
@@ -2697,7 +2698,7 @@
       const delGiorno = items.filter(p => !p.riportata);
       let html = '';
       if (riportate.length) {
-        html += '<div class="sezione-giorno riportate">⏪ Sospesi dai giorni precedenti (' + riportate.length + ')</div>' +
+        html += '<div class="sezione-giorno riportate">⏪ Pratiche aperte dai giorni precedenti (' + riportate.length + ')</div>' +
           riportate.map(praticaCard).join('');
       }
       html += '<div class="sezione-giorno">📅 Pratiche del giorno (' + delGiorno.length + ')</div>';
@@ -2728,7 +2729,7 @@
         gruppoFamiglia: document.getElementById('chGruppo').value.trim(),
         triage: raccogliTriage()
       };
-      if (!payload.iniziali && !payload.codiceGso) { alert('Inserisci almeno le iniziali del paziente o il codice GSO.'); return; }
+      if (!payload.iniziali && !payload.codiceGso) { alert('Inserisci almeno le iniziali del paziente o il codice paziente.'); return; }
       const res = await apiPost(payload);
       alert(res.ok ? res.msg : res.error);
       if (res.ok) {
@@ -4065,7 +4066,7 @@
         (esami.length ? esami.map(e =>
           '<div class="card"><span class="badge b-teal">' + esc(e.tipo) + '</span>' +
           '<span class="badge">' + esc(e.codice) + '</span>' +
-          '<h3>' + esc(e.paziente) + (e.gso ? ' · GSO ' + esc(e.gso) : '') + '</h3>' +
+          '<h3>' + esc(e.paziente) + (e.gso ? ' · Cod. ' + esc(e.gso) : '') + '</h3>' +
           '<p class="meta">' + esc(e.data) + ' ' + esc(e.ora) + ' · ' + esc(e.apparecchiatura) +
           (e.parametri ? ' · ' + esc(e.parametri) : '') +
           (e.dap ? ' · DAP ' + esc(e.dap) : '') +
@@ -4119,7 +4120,7 @@
         (items.length ? items.map(u =>
           '<div class="card"><span class="badge b-teal">' + esc(u.marca) + '</span>' +
           (u.lotto ? '<span class="badge">Lotto ' + esc(u.lotto) + '</span>' : '') +
-          '<h3>' + esc(u.paziente) + (u.gso ? ' · GSO ' + esc(u.gso) : '') + ' · Pos. ' + esc(u.posizione) + '</h3>' +
+          '<h3>' + esc(u.paziente) + (u.gso ? ' · Cod. ' + esc(u.gso) : '') + ' · Pos. ' + esc(u.posizione) + '</h3>' +
           '<p class="meta">Inserito: ' + esc(u.dataInserzione) + ' · ' + esc(u.medico) +
           (u.dimensione ? ' · ' + esc(u.dimensione) : '') +
           (u.scadenza ? ' · Scad. dispositivo: ' + esc(u.scadenza) : '') + '</p>' +
