@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.14.0</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.14.1</title>
   <style>
     :root {
       --bg: #f6f3ec; --card: #ffffff; --nero: #0d3540; --oro: #96690a;
@@ -175,9 +175,11 @@
     .storico-list { margin: 6px 0 0; padding-left: 16px; }
     .storico-list li { font-size: 12px; margin-bottom: 5px; line-height: 1.45; }
 
-    /* REGISTRO CHIAMATE v3.4.1: legenda stati a colori (stessi colori del
-       calendario «1. CHIAMATE SEGRETERIA»: giallo da risolvere, arancione in
-       triage, azzurro assegnata, viola in attesa, blu fatta/risolto) */
+    /* CHIAMATE/TICKET v3.14.1: colori = CHI HA LA PALLA (regola Alessandro):
+       arancio Segreteria (anche lista d'attesa), giallo medico/titolare,
+       blu chiusa. Le classi .st-attesa/.stato-attesa (viola) e
+       .st-triage/.stato-triage NON sono più emesse dal render: restano
+       definite solo per compatibilità con markup già in pagina. */
     .badge-stato { display: inline-block; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; margin: 0 4px 4px 0; letter-spacing: .2px; }
     .st-risolvere { background: #ffd54f; color: #4a3800; }
     .st-triage { background: #ffca28; color: #4a3800; }
@@ -319,7 +321,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.14.0</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.14.1</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -375,7 +377,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.14.0</div>
+          <div class="hdr-sub">Gestionale · v3.14.1</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -992,7 +994,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.14.0</p>
+            <p><strong>Installata:</strong> v3.14.1</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1041,7 +1043,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.14.0';
+    const VERSIONE_APP = 'v3.14.1';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -2385,23 +2387,42 @@
       document.getElementById('chGiorno').value = chGiorno;
       loadChiamate();
     }
+    // v3.14.1 — REGOLA COLORI (Alessandro, 30/12): il colore di card e pill
+    // segue SEMPRE e SOLO chi ha la palla adesso, mai stato/tipologia:
+    // Segreteria (incluse le pratiche in lista d'attesa) = ARANCIO,
+    // medico/titolare = GIALLO, pratica chiusa = BLU. Il viola NON è un
+    // colore-palla: la lista d'attesa resta visibile solo come testo
+    // secondario («In attesa di … fino al …» / badge slot).
+    function pallaPratica(p) {
+      if (!p || p.stato === 'Fatta') return 'chiusa';
+      if (p.stato === 'In attesa') return 'segreteria'; // lista d'attesa: palla alla Segreteria
+      const t = String(p.toccaA || 'Segreteria').trim();
+      if (/^segreteria/i.test(t)) return 'segreteria';
+      if (p.stato === 'In attesa di istruzione') return 'medico'; // toccaA = istruttore (medico)
+      if (CH_MEDICI.some(m => stessoNomeFE(m, t))) return 'medico';
+      return 'segreteria'; // palla operativa non medica (ASO/altro personale)
+    }
+    // Chi mostrare come «Tocca a»: in lista d'attesa la palla è della
+    // Segreteria (il referente atteso resta nel testo «In attesa di …»).
+    function toccaAVisuale(p) {
+      if (p && p.stato === 'In attesa') return 'Segreteria';
+      return (p && p.toccaA) || 'Segreteria';
+    }
     function classeStatoPratica(p) {
-      switch (p.stato) {
-        case 'Da risolvere': return 'stato-risolvere';
-        case 'In attesa di istruzione': return 'stato-triage';
-        case 'Da eseguire': return 'stato-assegnata';
-        case 'In attesa': return 'stato-attesa';
-        case 'Fatta': return 'stato-fatta';
-        default: return 'stato-attesa';
+      switch (pallaPratica(p)) {
+        case 'medico': return 'stato-risolvere';   // giallo
+        case 'segreteria': return 'stato-assegnata'; // arancio
+        case 'chiusa': return 'stato-fatta';       // blu
+        default: return 'stato-assegnata';
       }
     }
     function badgeStatoPratica(p) {
-      // v3.13: la pill dice PER CHI è la palla (il colore di sfondo dice la categoria)
-      const mappa = { 'Da risolvere': 'st-risolvere', 'In attesa di istruzione': 'st-triage', 'Da eseguire': 'st-assegnata', 'In attesa': 'st-attesa', 'Fatta': 'st-fatta' };
-      const cls = mappa[p.stato] || 'st-attesa';
+      // v3.14.1: pill e colore dicono la stessa cosa — PER CHI è la palla.
+      const mappa = { medico: 'st-risolvere', segreteria: 'st-assegnata', chiusa: 'st-fatta' };
+      const cls = mappa[pallaPratica(p)] || 'st-assegnata';
       let label;
       if (p.stato === 'Fatta') label = 'Chiusa' + (p.chiusuraTipo ? ' · ' + p.chiusuraTipo : '');
-      else label = 'Per ' + (p.toccaA || 'Segreteria');
+      else label = 'Per ' + toccaAVisuale(p);
       return '<span class="badge-stato ' + cls + '">' + esc(label) + '</span>';
     }
     function badgeSlot(p) {
@@ -2805,7 +2826,7 @@
         '<h3>' + esc(p.iniziali || '—') + (p.codiceGso ? ' <span class="meta">' + esc(p.codiceGso) + '</span>' : '') + '</h3>' +
         (p.motivo ? '<p class="clamp2">' + esc(p.motivo) + '</p>' : '') +
         '<p class="meta">' +
-        (p.stato !== 'Fatta' && p.toccaA ? 'Tocca a: <strong>' + esc(p.toccaA) + '</strong> · ' : '') +
+        (p.stato !== 'Fatta' && p.toccaA ? 'Tocca a: <strong>' + esc(toccaAVisuale(p)) + '</strong> · ' : '') +
         'Registrata da ' + esc(p.registrataDa) + ' · ' + esc(p.registrataIl) + '</p>' +
         (p.istruzione ? '<p class="meta">📋 ' + esc(fraseIstruzione(p)) + '</p>' : '') +
         (p.proposta ? '<p class="meta">💡 Proposta: ' + esc(p.proposta) + '</p>' : '') +
@@ -2962,7 +2983,7 @@
         badgeStatoPratica(p) + (p.istruzione ? '' : badgePriorita(p)) + badgeSlot(p) +
         '<span class="tipo-pratica">' + esc(p.tipologia) + '</span>' +
         '<h3>' + esc(p.iniziali || '—') + (p.codiceGso ? ' <span class="meta">' + esc(p.codiceGso) + '</span>' : '') + '</h3>' +
-        (aperta && p.toccaA ? '<div class="tocca-a">👉 Tocca a: ' + esc(p.toccaA) + '</div>' : '') +
+        (aperta && p.toccaA ? '<div class="tocca-a">👉 Tocca a: ' + esc(toccaAVisuale(p)) + '</div>' : '') +
         boxTriageHtml(p) +
         (p.istruzione ? '<div class="istruzione-box"><div class="istruzione-label">📋 Istruzione' + (badgePriorita(p) ? ' ' + badgePriorita(p) : '') + '</div>' +
           '<div class="istruzione-frase">' + esc(fraseIstruzione(p)) + '</div>' +
