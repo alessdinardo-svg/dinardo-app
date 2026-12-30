@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.13.5</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.14.0</title>
   <style>
     :root {
       --bg: #f6f3ec; --card: #ffffff; --nero: #0d3540; --oro: #96690a;
@@ -319,7 +319,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.13.5</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.14.0</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -351,7 +351,7 @@
         <button class="side-btn" data-view="oggi" onclick="switchView('oggi')"><span class="ico">🏠</span><span class="side-label">Oggi</span></button>
         <button class="side-btn" data-view="compiti" onclick="switchView('compiti')"><span class="ico">☑️</span><span class="side-label">Compiti</span></button>
         <button class="side-btn" data-view="turni" onclick="switchView('turni')"><span class="ico">📅</span><span class="side-label">Turni</span></button>
-        <button class="side-btn" data-view="chiamate" onclick="switchView('chiamate')"><span class="ico">📞</span><span class="side-label">Chiamate</span></button>
+        <button class="side-btn" data-view="chiamate" onclick="switchView('chiamate')"><span class="ico">📞</span><span class="side-label">Chiamate/Ticket</span></button>
         <button class="side-btn" data-view="protocolli" onclick="switchView('protocolli')"><span class="ico">📚</span><span class="side-label">Protocolli</span></button>
         <button class="side-btn" data-view="scadenziario" onclick="switchView('scadenziario')"><span class="ico">☑️</span><span class="side-label">Scadenziario</span></button>
         <button class="side-btn" data-view="richieste" onclick="switchView('richieste')"><span class="ico">🗓️</span><span class="side-label">Richieste</span><span class="side-count" id="sideCountRichieste"></span></button>
@@ -375,7 +375,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.13.5</div>
+          <div class="hdr-sub">Gestionale · v3.14.0</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -495,7 +495,7 @@
 
         <!-- ========== REGISTRO CHIAMATE SMART (v3.5, modello a ticket) ========== -->
         <section id="view-chiamate" class="hidden">
-          <div class="sec-title-row"><div class="sec-title">Registro chiamate</div><button class="btn btn-petrolio btn-small" onclick="toggleFormChiamata()">＋ Nuova pratica</button></div>
+          <div class="sec-title-row"><div class="sec-title">Chiamate/Ticket</div><button class="btn btn-petrolio btn-small" onclick="toggleFormChiamata()">＋ Nuova pratica</button></div>
           <div class="card" id="chiamateRiepilogo"><p class="meta">Caricamento…</p></div>
           <div class="giorno-nav">
             <button class="nav-giorno" onclick="chVaiGiorno(-1)" aria-label="Giorno precedente">‹</button>
@@ -584,9 +584,32 @@
               <div id="trRedFlag" class="redflag-box hidden">⚠️ Gonfiore + febbre: priorità impostata su URGENTE</div>
               <div id="trValutazione" class="valutazione-box hidden"></div>
             </div>
+            <div id="chPropostaWrap" class="triage-form hidden">
+              <h4>💡 Domanda al titolare</h4>
+              <label>La mia proposta di soluzione (obbligatoria)</label>
+              <textarea id="chProposta" rows="3" placeholder="Scrivi come la risolveresti tu: il titolare approva la proposta o la corregge con la sua decisione…"></textarea>
+              <p class="meta">La pratica va al titolare scelto in «Tocca a» (solo Alessandro o Marika) e resta in attesa della sua decisione.</p>
+            </div>
+            <div id="chSegnalazione" class="triage-form hidden">
+              <h4>🦷 Segnalazione igienista</h4>
+              <label>Problema</label>
+              <select id="sgProblema">
+                <option value="">— scegli il problema —</option>
+                <option>Carie sospetta</option>
+                <option>Otturazione o frattura da rifare</option>
+                <option>Problema gengivale/parodontale</option>
+                <option>Lesione da controllare</option>
+                <option>Dolore riferito</option>
+                <option>Altro</option>
+              </select>
+              <label>Dente / zona</label><input id="sgZona" placeholder="es. 36, arcata superiore destra">
+              <label>Urgenza</label>
+              <select id="sgUrgenza"><option>Non urgente</option><option>Urgente</option></select>
+              <p class="meta">La segnalazione crea un ticket assegnato alla Segreteria (origine «da igienista»): la segreteria decide se aprire un triage o gestirla con un percorso standard (rifacimento, rivalutazione…). Foto e RX si allegano dalla pratica appena creata.</p>
+            </div>
             <label>Origine</label>
             <select id="chOrig" onchange="onOrigineChiamata()">
-              <option>Telefono</option><option>WhatsApp</option><option>Email</option><option>Di persona</option><option>Interna</option>
+              <option>Telefono</option><option>WhatsApp</option><option>Email</option><option>Di persona</option><option>Interna</option><option>da igienista</option>
             </select>
             <div id="chOrigNomeWrap" class="hidden"><label>Chi del team l'ha segnalata</label><input id="chOrigNome" placeholder="Nome del collega"></div>
             <label>Motivo / nota</label><textarea id="chMotivo" rows="2" placeholder="Motivo della chiamata o azione richiesta…"></textarea>
@@ -604,7 +627,7 @@
 
         <!-- ========== DETTAGLIO PRATICA (Registro chiamate) ========== -->
         <section id="view-pratica" class="hidden">
-          <button class="btn-back" onclick="switchView('chiamate')">← Torna al Registro chiamate</button>
+          <button class="btn-back" onclick="switchView('chiamate')">← Torna a Chiamate/Ticket</button>
           <div id="praticaDettaglio">Caricamento…</div>
         </section>
 
@@ -969,7 +992,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.13.5</p>
+            <p><strong>Installata:</strong> v3.14.0</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1010,7 +1033,7 @@
         <button id="nav-oggi" class="active" onclick="switchView('oggi')"><span class="ico">🏠</span><span>Oggi</span></button>
         <button id="nav-compiti" onclick="switchView('compiti')"><span class="ico">☑️</span><span>Compiti</span></button>
         <button id="nav-turni" onclick="switchView('turni')"><span class="ico">📅</span><span>Turni</span></button>
-        <button id="nav-chiamate" onclick="switchView('chiamate')"><span class="ico">📞</span><span>Chiamate</span></button>
+        <button id="nav-chiamate" onclick="switchView('chiamate')"><span class="ico">📞</span><span>Chiamate/Ticket</span></button>
         <button id="nav-altro" onclick="switchView('altro')"><span class="ico">⋯</span><span>Altro</span></button>
       </nav>
     </div>
@@ -1018,7 +1041,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.13.5';
+    const VERSIONE_APP = 'v3.14.0';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -2299,7 +2322,10 @@
     // il passaggio corrente, con «Tocca a: …» in testa. Vista Giorno di
     // default: pratiche del giorno + sospesi riportati dai giorni prima.
     const CH_TIPOLOGIE = ['Triage urgenza', 'Prima visita', 'Appuntamento da fissare o spostare',
-      'Igiene da rifissare', 'Laboratorio — lavori rientrati', 'Amministrativo', 'Altro'];
+      'Igiene da rifissare', 'Laboratorio — lavori rientrati', 'Amministrativo',
+      'Segnalazione igienista', 'Domanda al titolare', 'Altro'];
+    // v3.14: destinatari ammessi per «Domanda al titolare» (solo i titolari).
+    const CH_TITOLARI = ['Dott. Alessandro Di Nardo', 'Marika Tanzi'];
     // v3.6: referenti completi (squadra intera). Il backend li restituisce
     // in get_chiamate/get_chiamata (referenti/persone); queste costanti
     // sono il fallback se il backend non li manda.
@@ -2330,6 +2356,7 @@
     let chStatoFiltro = 'aperte';
     let chAssegnatari = [];
     let chVedeTutti = false;
+    let chToccaAModo = ''; // '' | 'domanda' | 'segn' — opzioni «Tocca a» limitate per tipo
     let chGiorno = '';
 
     function chOggiISO() {
@@ -2490,7 +2517,7 @@
         selA.value = [...selA.options].some(o => o.value === corrente) ? corrente : '';
       }
       const selAssegna = document.getElementById('chAssegnaA');
-      if (selAssegna) {
+      if (selAssegna && !chToccaAModo) {
         const correnteA = selAssegna.value || '';
         const persone = opzioniPersoneFE().filter(n => !/^segreteria$/i.test(n) && !/^paziente$/i.test(n));
         selAssegna.innerHTML = '<option value="">— seleziona a chi tocca —</option><option>Segreteria</option>' +
@@ -2500,10 +2527,13 @@
       aggiornaDatalistPersone();
     }
     function annullaFormChiamata() {
-      ['chIniz', 'chCod', 'chMotivo', 'chOrigNome'].forEach(id => {
+      ['chIniz', 'chCod', 'chMotivo', 'chOrigNome', 'chProposta', 'sgZona'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
-      const a = document.getElementById('chAssegnaA'); if (a) a.value = '';
+      const sgP = document.getElementById('sgProblema'); if (sgP) sgP.value = '';
+      const sgU = document.getElementById('sgUrgenza'); if (sgU) sgU.value = 'Non urgente';
+      const a = document.getElementById('chAssegnaA'); if (a) { a.value = ''; a.disabled = false; }
+      const o = document.getElementById('chOrig'); if (o) o.disabled = false;
       resetTriageForm();
       setFormChiamata(false);
     }
@@ -2602,11 +2632,42 @@
       const box = document.getElementById('chTriage');
       const isTriage = tipo === 'Triage urgenza';
       const isPV = tipo === 'Prima visita';
+      const isDomanda = tipo === 'Domanda al titolare';
+      const isSegn = tipo === 'Segnalazione igienista';
       box.classList.toggle('hidden', !(isTriage || isPV));
       box.querySelectorAll('.tr-solo-triage').forEach(el => el.classList.toggle('hidden', !isTriage));
       box.querySelectorAll('.tr-solo-pv').forEach(el => el.classList.toggle('hidden', !isPV));
       const titQ = document.getElementById('chTriageTitolo');
       if (titQ) titQ.textContent = isPV ? '📋 Domande prima visita · profilazione paziente' : '🩺 Questionario triage';
+      // v3.14: blocchi dedicati e «Tocca a» limitato per i due nuovi tipi.
+      const propW = document.getElementById('chPropostaWrap');
+      if (propW) propW.classList.toggle('hidden', !isDomanda);
+      const segnW = document.getElementById('chSegnalazione');
+      if (segnW) segnW.classList.toggle('hidden', !isSegn);
+      const modo = isDomanda ? 'domanda' : (isSegn ? 'segn' : '');
+      if (modo !== chToccaAModo) {
+        chToccaAModo = modo;
+        const selA = document.getElementById('chAssegnaA');
+        if (selA) {
+          if (modo === 'domanda') {
+            selA.innerHTML = '<option value="">— scegli il titolare —</option>' +
+              CH_TITOLARI.map(n => '<option>' + esc(n) + '</option>').join('');
+            selA.disabled = false;
+          } else if (modo === 'segn') {
+            selA.innerHTML = '<option>Segreteria</option>';
+            selA.disabled = true;
+          } else {
+            selA.disabled = false;
+            buildChiamateFiltri();
+          }
+        }
+      }
+      const selO = document.getElementById('chOrig');
+      if (selO) {
+        if (isSegn) { selO.value = 'da igienista'; selO.disabled = true; }
+        else if (selO.disabled) selO.disabled = false;
+      }
+      onOrigineChiamata();
       onTriageChange();
     }
     function raccogliTriage() {
@@ -2747,6 +2808,7 @@
         (p.stato !== 'Fatta' && p.toccaA ? 'Tocca a: <strong>' + esc(p.toccaA) + '</strong> · ' : '') +
         'Registrata da ' + esc(p.registrataDa) + ' · ' + esc(p.registrataIl) + '</p>' +
         (p.istruzione ? '<p class="meta">📋 ' + esc(fraseIstruzione(p)) + '</p>' : '') +
+        (p.proposta ? '<p class="meta">💡 Proposta: ' + esc(p.proposta) + '</p>' : '') +
         (p.stato === 'In attesa' ? '<p class="meta">⏳ In attesa di <strong>' + esc(p.attesaReferente) + '</strong> fino al ' + esc(formatData(p.attesaData)) + '</p>' : '') +
         (tent ? '<p class="meta">📞 Tentativi: ' + tent + ' (ultimo: ' + esc(p.tentativi[tent - 1].esito) + ')</p>' : '') +
         ((p.allegati || []).length ? '<p class="meta">📎 Allegati: ' + p.allegati.length + '</p>' : '') +
@@ -2780,11 +2842,32 @@
       const btnCrea = document.getElementById('btnCreaChiamata');
       if (btnCrea) { btnCrea.disabled = true; btnCrea.textContent = 'Registrazione…'; }
       try {
+      const tipoSel = document.getElementById('chTipo').value;
+      // v3.14 — Segnalazione igienista: azione dedicata, crea il ticket
+      // assegnato alla Segreteria con origine «da igienista».
+      if (tipoSel === 'Segnalazione igienista') {
+        const payloadS = {
+          action: 'crea_segnalazione_igienista',
+          iniziali: document.getElementById('chIniz').value.trim(),
+          codiceGso: document.getElementById('chCod').value.trim(),
+          problema: document.getElementById('sgProblema').value,
+          zona: document.getElementById('sgZona').value.trim(),
+          urgenza: document.getElementById('sgUrgenza').value,
+          nota: document.getElementById('chMotivo').value.trim()
+        };
+        if (!payloadS.iniziali && !payloadS.codiceGso) { alert('Inserisci almeno le iniziali del paziente o il codice paziente.'); return; }
+        if (!payloadS.problema) { alert('Scegli il problema della segnalazione.'); return; }
+        const resS = await apiPost(payloadS);
+        alert(resS.ok ? 'Segnalazione registrata: ticket creato e assegnato alla Segreteria.' : resS.error);
+        if (resS.ok) { annullaFormChiamata(); loadChiamate(); }
+        return;
+      }
+      const isDomanda = tipoSel === 'Domanda al titolare';
       const payload = {
         action: 'crea_chiamata',
         iniziali: document.getElementById('chIniz').value.trim(),
         codiceGso: document.getElementById('chCod').value.trim(),
-        tipologia: document.getElementById('chTipo').value,
+        tipologia: tipoSel,
         origine: document.getElementById('chOrig').value,
         origineNome: document.getElementById('chOrigNome').value.trim(),
         motivo: document.getElementById('chMotivo').value.trim(),
@@ -2792,12 +2875,18 @@
         assegnaA: (document.getElementById('chAssegnaA') || {}).value || '',
         triage: raccogliTriage()
       };
-      if (!payload.iniziali && !payload.codiceGso) { alert('Inserisci almeno le iniziali del paziente o il codice paziente.'); return; }
+      if (isDomanda) {
+        // Proposta di soluzione OBBLIGATORIA (anche il server la rifiuta senza).
+        payload.proposta = document.getElementById('chProposta').value.trim();
+        if (!payload.proposta) { alert('Scrivi la tua proposta di soluzione: per una «Domanda al titolare» è obbligatoria.'); return; }
+        payload.istruttore = payload.assegnaA; // il titolare scelto in «Tocca a»
+      }
+      if (!payload.iniziali && !payload.codiceGso && !isDomanda) { alert('Inserisci almeno le iniziali del paziente o il codice paziente.'); return; }
       if (!payload.assegnaA) { alert('Seleziona «Tocca a»: devi dire a chi spetta la pratica.'); return; }
       const res = await apiPost(payload);
       alert(res.ok ? res.msg : res.error);
       if (res.ok) {
-        ['chIniz', 'chCod', 'chMotivo', 'chOrigNome'].forEach(id => document.getElementById(id).value = '');
+        ['chIniz', 'chCod', 'chMotivo', 'chOrigNome', 'chProposta'].forEach(id => document.getElementById(id).value = '');
         const aOk = document.getElementById('chAssegnaA'); if (aOk) aOk.value = '';
         resetTriageForm();
         setFormChiamata(false);
@@ -2825,6 +2914,16 @@
       if (currentUser && currentUser.livello >= 2) return true;
       if (!currentUser) return false;
       return stessoNomeFE(p.istruttore, currentUser.nome) || stessoNomeFE(p.assegnataA, currentUser.nome);
+    }
+    // v3.14: l'ESITO del triage lo decide SOLO un medico (se è l'istruttore
+    // designato) o un titolare — replica FE del controllo server
+    // (regPuoDecidereTriage). Segreteria e ASO vedono il passaggio in attesa.
+    function possoDecidereTriageFE(p) {
+      if (!currentUser) return false;
+      const r = String(currentUser.ruolo || '').toLowerCase();
+      if (currentUser.livello >= 3 || r.indexOf('titolare') >= 0) return true;
+      if (r.indexOf('medic') >= 0) return stessoNomeFE(p.istruttore, currentUser.nome);
+      return false;
     }
     // v3.6.2: blocco azione a comparsa nel dettaglio pratica. Nel dettaglio
     // resta aperto solo il passaggio corrente; gli altri blocchi azione sono
@@ -2871,6 +2970,7 @@
           (p.triageDa ? '<div class="istruzione-meta">Istruzione di ' + esc(p.triageDa) + (p.triageIl ? ' · ' + esc(fmtOra(p.triageIl)) : '') + '</div>' : '') +
           '</div>' : '') +
         (p.motivo ? '<div class="testo">' + esc(p.motivo) + '</div>' : '') +
+        (p.proposta ? '<div class="istruzione-box"><div class="istruzione-label">💡 Proposta di soluzione</div><div class="istruzione-frase">' + esc(p.proposta) + '</div></div>' : '') +
         '<p class="meta">Origine: <strong>' + esc(p.origine) + '</strong>' +
         (p.origineNome ? ' · segnalata da ' + esc(p.origineNome) : '') +
         '<br>Registrata da <strong>' + esc(p.registrataDa) + '</strong> · ' + esc(fmtOra(p.registrataIl)) +
@@ -2908,7 +3008,7 @@
           '<p class="meta">La pratica si riattiva da sola il ' + esc(formatData(p.attesaData)) + '. Se l\u2019attesa è finita prima, riattivala ora.</p>' +
           '<button class="btn btn-petrolio btn-small" style="margin-top:0;" onclick="azionePratica(\'riattiva_chiamata\', {})">Riattiva ora</button></div>';
       } else if (p.stato === 'In attesa di istruzione') {
-        if (possoIstruireFE(p)) {
+        if (possoDecidereTriageFE(p)) {
           const esecutoreDefault = (p.assegnataA && !/^segreteria/i.test(p.assegnataA)) ? p.assegnataA : 'Segreteria';
           html += '<div class="azione-box azione-corrente"><h4>📋 Passaggio corrente: medico triage ' + esc(p.istruttore || '—') + '</h4>' +
             '<label>Cosa fare (istruzione)</label><select id="prIstruzione"><option value="">— scegli l\u2019azione —</option>' +
@@ -2930,8 +3030,8 @@
             (esecutoreDefault !== 'Segreteria' && !opzioniPersoneFE().some(n => stessoNomeFE(n, esecutoreDefault)) ? '<option selected>' + esc(esecutoreDefault) + '</option>' : '') + '</select>' +
             '<button class="btn btn-petrolio btn-small" onclick="istruisciPratica()">Dai istruzione → passa all\u2019esecuzione</button></div>';
         } else {
-          html += '<div class="azione-box azione-corrente"><h4>📋 Passaggio corrente: in attesa di istruzione</h4>' +
-            '<p class="meta">Tocca al medico triage <strong>' + esc(p.istruttore || '—') + '</strong>, che deve decidere cosa fare. Appena dà l\u2019istruzione, il ticket passa all\u2019esecuzione.</p></div>';
+          html += '<div class="azione-box azione-corrente"><h4>📋 Passaggio corrente: in attesa di decisione del medico/titolare</h4>' +
+            '<p class="meta">In attesa di decisione del medico/titolare' + (p.istruttore ? ' (medico triage: <strong>' + esc(p.istruttore) + '</strong>)' : '') + ': solo un medico o un titolare può decidere l\u2019esito del triage e dare l\u2019istruzione. La segreteria può registrare la pratica, raccogliere i dati e smistarla, ma non decide l\u2019esito.</p></div>';
         }
       } else {
         // «Da risolvere» o «Da eseguire»: passaggio corrente = esecuzione
@@ -2944,6 +3044,12 @@
           '<label>Prossimo tentativo (opzionale)</label><input id="prProssimo" placeholder="es. domani mattina">' +
           '<button class="btn btn-outline btn-small" onclick="tentativoPratica()">Registra tentativo</button></div>';
         if (p.stato === 'Da risolvere') {
+          html += accHtml('🧭 Instradamento',
+            '<p class="meta">La segreteria decide il percorso della pratica: aprire un triage (l\u2019esito lo decide poi il medico/titolare) oppure gestirla con un percorso standard, senza triage clinico.</p>' +
+            '<label>Apri triage — medico triage</label><input id="prInstradaMedico" list="dlMedici" placeholder="Nome del medico triage">' +
+            '<button class="btn btn-outline btn-small" onclick="instradaPratica(\'triage\')">Apri triage</button>' +
+            '<label>Oppure: percorso senza triage</label><select id="prInstradaPercorso"><option>Rifacimento</option><option>Rivalutazione</option><option>Altro percorso standard</option></select>' +
+            '<button class="btn btn-outline btn-small" onclick="instradaPratica(\'senza\')">Gestisci senza triage</button>');
           html += accHtml('📋 Medico triage',
             '<p class="meta">La pratica passa a chi deve decidere cosa fare.</p>' +
             '<label>Medico triage</label><input id="prIstruttore" list="dlPersone" placeholder="Nome del medico triage">' +
@@ -2988,6 +3094,16 @@
       const istr = document.getElementById('prIstruttore').value.trim();
       if (!istr) { alert('Indica il medico triage.'); return; }
       azionePratica('chiedi_istruzione_chiamata', { istruttore: istr });
+    }
+    // v3.14: instradamento (segreteria): apri triage oppure percorso senza triage.
+    function instradaPratica(scelta) {
+      if (scelta === 'triage') {
+        const istr = document.getElementById('prInstradaMedico').value.trim();
+        if (!istr) { alert('Indica il medico triage.'); return; }
+        azionePratica('instrada_chiamata', { scelta: 'triage', istruttore: istr });
+      } else {
+        azionePratica('instrada_chiamata', { scelta: 'senza', percorso: document.getElementById('prInstradaPercorso').value });
+      }
     }
     function istruisciPratica() {
       const istruzione = document.getElementById('prIstruzione').value.trim();
