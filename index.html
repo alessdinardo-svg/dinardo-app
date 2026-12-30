@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.14.1</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.14.2</title>
   <style>
     :root {
       --bg: #f6f3ec; --card: #ffffff; --nero: #0d3540; --oro: #96690a;
@@ -321,7 +321,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.14.1</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.14.2</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -377,7 +377,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.14.1</div>
+          <div class="hdr-sub">Gestionale · v3.14.2</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -994,7 +994,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.14.1</p>
+            <p><strong>Installata:</strong> v3.14.2</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1043,7 +1043,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.14.1';
+    const VERSIONE_APP = 'v3.14.2';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -2346,7 +2346,11 @@
       'Confermare appuntamento', 'Avvisare che il lavoro è pronto', 'Richiamare per controllo o esito',
       'Altro (dettagli nelle note)'];
     const CH_TEMPI_ISTRUZIONE = ['10 min', '15 min', '20 min', '30 min', '45 min', '60 min', '90 min', '120 min'];
-    const CH_MEDICI = ['Dott. Alessandro Di Nardo', 'Marika Tanzi', 'Isabella Favorito',
+    // v3.14.2: Marika Tanzi NON è in questo elenco — è titolare, non medico
+    // per triage/appuntamenti (menù «Medico appuntamento»). Come titolare
+    // resta in CH_TITOLARI (destinataria «Domanda al titolare») e la sua
+    // palla resta gialla: vedi pallaPratica, che controlla anche CH_TITOLARI.
+    const CH_MEDICI = ['Dott. Alessandro Di Nardo', 'Isabella Favorito',
       'Virginia Biferi', 'Luigi De Luca', 'Elena Di Vincenzo', 'Saverio Mercogliano'];
     function opzioniMediciFE() { return CH_MEDICI.slice(); }
     function opzioniPersoneFE() {
@@ -2399,7 +2403,9 @@
       const t = String(p.toccaA || 'Segreteria').trim();
       if (/^segreteria/i.test(t)) return 'segreteria';
       if (p.stato === 'In attesa di istruzione') return 'medico'; // toccaA = istruttore (medico)
-      if (CH_MEDICI.some(m => stessoNomeFE(m, t))) return 'medico';
+      // v3.14.2: giallo per medici E titolari (Marika è fuori da CH_MEDICI
+      // ma la palla a lei come titolare resta gialla in ogni stato).
+      if (CH_MEDICI.some(m => stessoNomeFE(m, t)) || CH_TITOLARI.some(m => stessoNomeFE(m, t))) return 'medico';
       return 'segreteria'; // palla operativa non medica (ASO/altro personale)
     }
     // Chi mostrare come «Tocca a»: in lista d'attesa la palla è della
