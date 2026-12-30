@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.14.2</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.14.3</title>
   <style>
     :root {
       --bg: #f6f3ec; --card: #ffffff; --nero: #0d3540; --oro: #96690a;
@@ -321,7 +321,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.14.2</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.14.3</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -377,7 +377,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.14.2</div>
+          <div class="hdr-sub">Gestionale · v3.14.3</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -994,7 +994,7 @@
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.14.2</p>
+            <p><strong>Installata:</strong> v3.14.3</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1043,7 +1043,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.14.2';
+    const VERSIONE_APP = 'v3.14.3';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -3036,7 +3036,10 @@
           '<button class="btn btn-petrolio btn-small" style="margin-top:0;" onclick="azionePratica(\'riattiva_chiamata\', {})">Riattiva ora</button></div>';
       } else if (p.stato === 'In attesa di istruzione') {
         if (possoDecidereTriageFE(p)) {
-          const esecutoreDefault = (p.assegnataA && !/^segreteria/i.test(p.assegnataA)) ? p.assegnataA : 'Segreteria';
+          // v3.14.3: il default dell'esecutore è SEMPRE la Segreteria
+          // (automatismo approvato da Alessandro): prima il campo era
+          // precompilato con l'assegnatario corrente — spesso il medico
+          // stesso — e la palla restava a lui per errore.
           html += '<div class="azione-box azione-corrente"><h4>📋 Passaggio corrente: medico triage ' + esc(p.istruttore || '—') + '</h4>' +
             '<label>Cosa fare (istruzione)</label><select id="prIstruzione"><option value="">— scegli l\u2019azione —</option>' +
             CH_AZIONI_ISTRUZIONE.map(x => '<option' + (p.istruzione === x ? ' selected' : '') + '>' + x + '</option>').join('') +
@@ -3051,10 +3054,10 @@
             '<label>Priorità</label><select id="prPrio">' +
             ['Normale', 'Domani', 'Oggi', 'Urgente'].map(x => '<option' + (prioDefaultIstruzione(p) === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
             (p.triage && p.triage.livelloSuggerito ? '<p class="meta">Motore triage: livello <strong>' + esc(p.triage.livelloSuggerito) + '</strong> → priorità precompilata «' + esc(CH_LIVELLO_PRIORITA[p.triage.livelloSuggerito] || '') + '». Puoi modificarla: l\u2019eventuale override resta registrato in cronologia.</p>' : '') +
-            '<label>Dopo l\u2019istruzione tocca a (esecutore)</label><select id="prEsecutore">' +
-            '<option' + (esecutoreDefault === 'Segreteria' ? ' selected' : '') + '>Segreteria</option>' +
-            opzioniPersoneFE().filter(n => !/^segreteria/i.test(n)).map(n => '<option' + (stessoNomeFE(n, esecutoreDefault) ? ' selected' : '') + '>' + esc(n) + '</option>').join('') +
-            (esecutoreDefault !== 'Segreteria' && !opzioniPersoneFE().some(n => stessoNomeFE(n, esecutoreDefault)) ? '<option selected>' + esc(esecutoreDefault) + '</option>' : '') + '</select>' +
+            '<label>Dopo l\u2019istruzione tocca a (esecutore)</label><select id="prEsecutore" onchange="this.dataset.scelto=\'1\'">' +
+            '<option selected>Segreteria</option>' +
+            opzioniPersoneFE().filter(n => !/^segreteria/i.test(n)).map(n => '<option>' + esc(n) + '</option>').join('') + '</select>' +
+            '<p class="meta">Automatico: dopo la tua istruzione la pratica torna alla Segreteria per l\u2019esecuzione. Cambia il campo solo se vuoi passarla a un\u2019altra persona.</p>' +
             '<button class="btn btn-petrolio btn-small" onclick="istruisciPratica()">Dai istruzione → passa all\u2019esecuzione</button></div>';
         } else {
           html += '<div class="azione-box azione-corrente"><h4>📋 Passaggio corrente: in attesa di decisione del medico/titolare</h4>' +
@@ -3135,13 +3138,21 @@
     function istruisciPratica() {
       const istruzione = document.getElementById('prIstruzione').value.trim();
       if (!istruzione) { alert('Scrivi cosa fare (l\u2019istruzione).'); return; }
+      // v3.14.3 — automatismo palla alla Segreteria: l'esecutore viene
+      // inviato SOLO se il medico lo ha cambiato a mano nel menu (scelta
+      // esplicita, marcata da onchange con dataset.scelto). Se il campo
+      // è rimasto sul default «Segreteria» senza modifiche, si invia
+      // stringa vuota e il server applica l'automatismo registrando il
+      // passaggio automatico in cronologia.
+      const selEsec = document.getElementById('prEsecutore');
+      const esecutore = (selEsec && selEsec.dataset.scelto === '1') ? selEsec.value.trim() : '';
       azionePratica('istruisci_chiamata', {
         istruzione,
         medicoRiferimento: document.getElementById('prMedicoRif').value.trim(),
         tempo: document.getElementById('prTempo').value.trim(),
         note: document.getElementById('prNote').value.trim(),
         priorita: document.getElementById('prPrio').value,
-        esecutore: document.getElementById('prEsecutore').value.trim() || 'Segreteria'
+        esecutore
       });
     }
     function tentativoPratica() {
