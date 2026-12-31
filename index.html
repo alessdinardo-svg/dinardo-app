@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.16.0</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.17.0</title>
   <style>
     :root {
       --bg: #f2f6fa; --card: #ffffff; --nero: #0a2a47; --oro: #96690a;
@@ -187,12 +187,14 @@
     .st-assegnata { background: #ef6c00; color: #fff; }
     .st-attesa { background: #8e24aa; color: #fff; }
     .st-fatta { background: #3f51b5; color: #fff; }
+    .st-igiene { background: #d81b9e; color: #fff; }
     .st-bianco { background: #ffffff; color: #666; border: 1.5px solid #c9c9c9; }
     .card.stato-risolvere { border-left: 6px solid #f0b400; background: #fffbe9; }
     .card.stato-triage { border-left: 6px solid #f0b400; background: #fffbe9; }
     .card.stato-assegnata { border-left: 6px solid #ef6c00; background: #fff6ec; }
     .card.stato-attesa { border-left: 6px solid #8e24aa; background: #faf0fc; }
     .card.stato-fatta { border-left: 6px solid #3f51b5; background: #eef0fa; }
+    .card.stato-igiene { border-left: 6px solid #d81b9e; background: #fdf0f8; }
     .pratica-card:active { background: var(--petrolio-light); }
     .legenda-stati { display: flex; flex-wrap: wrap; gap: 5px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; margin-top: 12px; font-size: 11px; font-weight: 700; color: var(--muted); }
     .legenda-item { display: inline-flex; align-items: center; gap: 5px; }
@@ -211,7 +213,8 @@
     .sec-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     /* v3.13.4: con il modulo Nuova pratica aperto si vede solo il modulo */
     #view-chiamate.form-aperto #chiamateRiepilogo, #view-chiamate.form-aperto .giorno-nav,
-    #view-chiamate.form-aperto #chiamateChipsStato, #view-chiamate.form-aperto .filtri-row,
+    #view-chiamate.form-aperto #chiamateChipsStato, #view-chiamate.form-aperto #chiamateChipsCoda,
+    #view-chiamate.form-aperto #chiamateAsoMsg, #view-chiamate.form-aperto .filtri-row,
     #view-chiamate.form-aperto #chSearch, #view-chiamate.form-aperto #chiamateContainer { display: none; }
     .sec-title-row .sec-title { margin: 0; }
     .tipo-pratica { display: inline-block; font-size: 11px; font-weight: 600; color: var(--muted); margin: 0 4px 4px 0; vertical-align: middle; }
@@ -360,7 +363,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.16.0</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.17.0</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -418,7 +421,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.16.0</div>
+          <div class="hdr-sub">Gestionale · v3.17.0</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -580,6 +583,14 @@
             <button class="chip" data-cstato="Fatta" onclick="setChiamateStato('Fatta')">Fatte</button>
             <button class="chip" data-cstato="" onclick="setChiamateStato('')">Tutte</button>
           </div>
+          <div class="chips hidden" id="chiamateChipsCoda">
+            <button class="chip" data-ccoda="" onclick="setChiamateCoda('')">Tutto</button>
+            <button class="chip" data-ccoda="segreteria" onclick="setChiamateCoda('segreteria')">Da risolvere</button>
+            <button class="chip" data-ccoda="igiene" onclick="setChiamateCoda('igiene')">Da risolvere igiene</button>
+          </div>
+          <div class="card hidden" id="chiamateAsoMsg">
+            <p>Puoi creare nuovi ticket con il pulsante «＋ Nuova pratica» qui sopra. L'elenco delle pratiche non è visibile per il tuo ruolo (per ora).</p>
+          </div>
           <div class="filtri-row">
             <div>
               <label>Tipologia</label>
@@ -674,6 +685,10 @@
               <label>Urgenza</label>
               <select id="sgUrgenza"><option>Non urgente</option><option>Urgente</option></select>
               <p class="meta">La segnalazione crea un ticket assegnato alla Segreteria (origine «da igienista»): la segreteria decide se aprire un triage o gestirla con un percorso standard (rifacimento, rivalutazione…). Foto e RX si allegano dalla pratica appena creata.</p>
+            </div>
+            <div id="chIgieneNote" class="triage-form hidden">
+              <h4>🗓️ Igiene da spostare</h4>
+              <p class="meta">Ticket per un paziente che ha disdetto un appuntamento di igiene ed è da richiamare per spostarlo. Nasce nella coda della Segreteria «Da risolvere igiene» (scheda fucsia) e lo lavora la segreteria.</p>
             </div>
             <label>Origine</label>
             <select id="chOrig" onchange="onOrigineChiamata()">
@@ -1092,7 +1107,7 @@
           </div>
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.16.0</p>
+            <p><strong>Installata:</strong> v3.17.0</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1141,7 +1156,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.16.0';
+    const VERSIONE_APP = 'v3.17.0';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -1310,6 +1325,7 @@
       ['oggi', 'compiti', 'turni', 'chiamate', 'altro'].forEach(id =>
         document.getElementById('nav-' + id).classList.toggle('active', id === nav));
       syncSidebar(v);
+      chSezioneAttiva = (v === 'chiamate' || v === 'pratica');
       window.scrollTo(0, 0);
       if (v === 'compiti') loadCompiti();
       if (v === 'chiamate') loadChiamate();
@@ -2468,8 +2484,11 @@
     // il passaggio corrente, con «Tocca a: …» in testa. Vista Giorno di
     // default: pratiche del giorno + sospesi riportati dai giorni prima.
     const CH_TIPOLOGIE = ['Triage urgenza', 'Prima visita', 'Appuntamento da fissare o spostare',
-      'Igiene da rifissare', 'Laboratorio — lavori rientrati', 'Amministrativo',
+      'Igiene da spostare', 'Laboratorio — lavori rientrati', 'Amministrativo',
       'Segnalazione igienista', 'Domanda al titolare', 'Altro'];
+    // v3.17: la coda «Da risolvere igiene» (FUCSIA) comprende la nuova
+    // tipologia «Igiene da spostare» e la storica «Igiene da rifissare».
+    const CH_TIPI_IGIENE = ['Igiene da spostare', 'Igiene da rifissare'];
     // v3.14: destinatari ammessi per «Domanda al titolare» (solo i titolari).
     const CH_TITOLARI = ['Dott. Alessandro Di Nardo', 'Marika Tanzi'];
     // v3.6: referenti completi (squadra intera). Il backend li restituisce
@@ -2506,8 +2525,13 @@
     let chStatoFiltro = 'aperte';
     let chAssegnatari = [];
     let chVedeTutti = false;
-    let chToccaAModo = ''; // '' | 'domanda' | 'segn' — opzioni «Tocca a» limitate per tipo
+    let chToccaAModo = ''; // '' | 'domanda' | 'segn' | 'igiene' — opzioni «Tocca a» limitate per tipo
     let chGiorno = '';
+    // v3.17: viste per ruolo e filtro coda segreteria.
+    let chCodaFiltro = ''; // '' = Tutto | 'segreteria' = Da risolvere | 'igiene' = Da risolvere igiene
+    let chVista = '';      // vista calcolata per l'utente corrente (specchio del server)
+    let chSezioneAttiva = false; // true mentre la sezione Chiamate/Ticket è a schermo
+    let chIdsVisti = null; // id pratiche già viste: base per l'avviso sonoro in-app
 
     function chOggiISO() {
       const d = new Date();
@@ -2535,22 +2559,28 @@
       document.getElementById('chGiorno').value = chGiorno;
       loadChiamate();
     }
-    // v3.14.1 — REGOLA COLORI (Alessandro, 30/12): il colore di card e pill
-    // segue SEMPRE e SOLO chi ha la palla adesso, mai stato/tipologia:
-    // Segreteria (incluse le pratiche in lista d'attesa) = ARANCIO,
-    // medico/titolare = GIALLO, pratica chiusa = BLU. Il viola NON è un
-    // colore-palla: la lista d'attesa resta visibile solo come testo
-    // secondario («In attesa di … fino al …» / badge slot).
+    // v3.17 — REGOLA COLORI DEFINITIVA (Alessandro, 31/12/2026): il colore
+    // di card e pill segue SEMPRE e SOLO chi ha la palla adesso:
+    // FUCSIA = coda «Da risolvere igiene» (palla alla Segreteria su un
+    // ticket di igiene da spostare/rifissare); ARANCIO = Segreteria
+    // (incluse le pratiche in lista d'attesa); GIALLO = medico/titolare;
+    // BLU = pratica chiusa. Il ROSSO non è mai un colore scheda: resta
+    // solo la scelta urgente/non urgente (badge priorità).
     function pallaPratica(p) {
       if (!p || p.stato === 'Fatta') return 'chiusa';
-      if (p.stato === 'In attesa') return 'segreteria'; // lista d'attesa: palla alla Segreteria
-      const t = String(p.toccaA || 'Segreteria').trim();
-      if (/^segreteria/i.test(t)) return 'segreteria';
-      if (p.stato === 'In attesa di istruzione') return 'medico'; // toccaA = istruttore (medico)
-      // v3.14.2: giallo per medici E titolari (Marika è fuori da CH_MEDICI
-      // ma la palla a lei come titolare resta gialla in ogni stato).
-      if (CH_MEDICI.some(m => stessoNomeFE(m, t)) || CH_TITOLARI.some(m => stessoNomeFE(m, t))) return 'medico';
-      return 'segreteria'; // palla operativa non medica (ASO/altro personale)
+      let base;
+      if (p.stato === 'In attesa') base = 'segreteria'; // lista d'attesa: palla alla Segreteria
+      else {
+        const t = String(p.toccaA || 'Segreteria').trim();
+        if (/^segreteria/i.test(t)) base = 'segreteria';
+        else if (p.stato === 'In attesa di istruzione') base = 'medico'; // toccaA = istruttore (medico)
+        // v3.14.2: giallo per medici E titolari (Marika è fuori da CH_MEDICI
+        // ma la palla a lei come titolare resta gialla in ogni stato).
+        else if (CH_MEDICI.some(m => stessoNomeFE(m, t)) || CH_TITOLARI.some(m => stessoNomeFE(m, t))) base = 'medico';
+        else base = 'segreteria'; // palla operativa non medica (ASO/altro personale)
+      }
+      if (base === 'segreteria' && CH_TIPI_IGIENE.indexOf(p.tipologia) >= 0) return 'igiene';
+      return base;
     }
     // Chi mostrare come «Tocca a»: in lista d'attesa la palla è della
     // Segreteria (il referente atteso resta nel testo «In attesa di …»).
@@ -2562,13 +2592,14 @@
       switch (pallaPratica(p)) {
         case 'medico': return 'stato-risolvere';   // giallo
         case 'segreteria': return 'stato-assegnata'; // arancio
+        case 'igiene': return 'stato-igiene';      // fucsia (v3.17)
         case 'chiusa': return 'stato-fatta';       // blu
         default: return 'stato-assegnata';
       }
     }
     function badgeStatoPratica(p) {
       // v3.14.1: pill e colore dicono la stessa cosa — PER CHI è la palla.
-      const mappa = { medico: 'st-risolvere', segreteria: 'st-assegnata', chiusa: 'st-fatta' };
+      const mappa = { medico: 'st-risolvere', segreteria: 'st-assegnata', igiene: 'st-igiene', chiusa: 'st-fatta' };
       const cls = mappa[pallaPratica(p)] || 'st-assegnata';
       let label;
       if (p.stato === 'Fatta') label = 'Chiusa' + (p.chiusuraTipo ? ' · ' + p.chiusuraTipo : '');
@@ -2659,6 +2690,82 @@
       });
       return ev;
     }
+    // v3.17 — VISTE PER RUOLO (specchio FE della regola server): titolari
+    // tutto; segreteria code arancione+fucsia con filtro a 3 voci; medici
+    // solo la propria palla, nessun filtro; ASO crea ma non vede liste;
+    // igienisti invariati. Il server applica le stesse regole sui dati:
+    // questa parte regola solo l'interfaccia.
+    function chCalcolaVista() {
+      if (!currentUser) return 'standard';
+      if (currentUser.livello >= 3 || /enrica de simone/i.test(String(currentUser.nome || ''))) return 'tutti';
+      const r = String(currentUser.ruolo || '').toLowerCase();
+      if (r.indexOf('segreter') >= 0) return 'segreteria';
+      if (r.indexOf('igien') >= 0 || stessoNomeFE(currentUser.nome, 'Elena Di Vincenzo') ||
+          stessoNomeFE(currentUser.nome, 'Saverio Mercogliano')) return 'standard';
+      if (r.indexOf('medic') >= 0) return 'medico';
+      if (r.indexOf('aso') >= 0) return 'aso';
+      return 'standard';
+    }
+    function applicaVistaChiamate() {
+      chVista = chCalcolaVista();
+      const seg = chVista === 'segreteria', med = chVista === 'medico', aso = chVista === 'aso';
+      const el = (id) => document.getElementById(id);
+      if (el('chiamateChipsStato')) el('chiamateChipsStato').classList.toggle('hidden', seg || med || aso);
+      if (el('chiamateChipsCoda')) el('chiamateChipsCoda').classList.toggle('hidden', !seg);
+      if (el('chiamateAsoMsg')) el('chiamateAsoMsg').classList.toggle('hidden', !aso);
+      if (el('chiamateContainer')) el('chiamateContainer').classList.toggle('hidden', aso);
+      if (el('chiamateRiepilogo')) el('chiamateRiepilogo').classList.toggle('hidden', aso);
+      document.querySelectorAll('#view-chiamate .giorno-nav').forEach(n => n.classList.toggle('hidden', med || aso));
+      document.querySelectorAll('#view-chiamate .filtri-row').forEach(n => n.classList.toggle('hidden', med || aso));
+      if (el('chSearch')) el('chSearch').classList.toggle('hidden', med || aso);
+      if (seg) {
+        // Per la segreteria il filtro «Tocca a / Referente» non serve:
+        // la sua vista è già solo la sua coda (+ igiene).
+        const selA = el('chFiltroAss');
+        if (selA && selA.parentElement) selA.parentElement.classList.add('hidden');
+        document.querySelectorAll('#chiamateChipsCoda .chip').forEach(ch =>
+          ch.classList.toggle('active', ch.dataset.ccoda === chCodaFiltro));
+      }
+    }
+    function setChiamateCoda(c) {
+      chCodaFiltro = c;
+      document.querySelectorAll('#chiamateChipsCoda .chip').forEach(ch =>
+        ch.classList.toggle('active', ch.dataset.ccoda === c));
+      loadChiamate();
+    }
+    // Rilettura periodica con la sezione a schermo: fa scattare
+    // l'avviso sonoro in-app quando arriva un ticket nuovo.
+    setInterval(() => {
+      if (currentUser && chSezioneAttiva && !document.hidden) loadChiamate();
+    }, 60000);
+    // v3.17 — AVVISO SONORO IN-APP (best effort): quando, con la sezione
+    // aperta, arriva un ticket che non c'era, due toni brevi via WebAudio.
+    // I browser richiedono almeno un'interazione utente prima di far
+    // suonare la pagina: il contesto si sblocca al primo tocco/click.
+    let chAudioCtx = null;
+    document.addEventListener('pointerdown', () => {
+      try {
+        if (!chAudioCtx) chAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (chAudioCtx.state === 'suspended') chAudioCtx.resume();
+      } catch (e) { /* audio non disponibile: si prosegue senza suono */ }
+    }, { passive: true });
+    function chSuonaNuovoTicket() {
+      try {
+        if (!chAudioCtx) chAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (chAudioCtx.state === 'suspended') { chAudioCtx.resume(); }
+        const t0 = chAudioCtx.currentTime + 0.02;
+        [880, 1174.66].forEach((f, i) => {
+          const o = chAudioCtx.createOscillator(), g = chAudioCtx.createGain();
+          o.type = 'sine'; o.frequency.value = f;
+          const s = t0 + i * 0.19;
+          g.gain.setValueAtTime(0.0001, s);
+          g.gain.exponentialRampToValueAtTime(0.22, s + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0001, s + 0.17);
+          o.connect(g); g.connect(chAudioCtx.destination);
+          o.start(s); o.stop(s + 0.19);
+        });
+      } catch (e) { /* best effort */ }
+    }
     function setChiamateStato(s) {
       chStatoFiltro = s;
       document.querySelectorAll('#chiamateChipsStato .chip').forEach(ch =>
@@ -2668,8 +2775,11 @@
     function buildChiamateFiltri() {
       const selT = document.getElementById('chFiltroTipo');
       if (selT && !selT.options.length) {
+        // Nel filtro resta anche la tipologia storica «Igiene da
+        // rifissare» (pratiche già registrate), fuori dal menù di creazione.
+        const tipiFiltro = CH_TIPOLOGIE.concat(CH_TIPI_IGIENE.filter(t => CH_TIPOLOGIE.indexOf(t) < 0));
         selT.innerHTML = '<option value="">Tutte le tipologie</option>' +
-          CH_TIPOLOGIE.map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');
+          tipiFiltro.map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');
       }
       const selTipo = document.getElementById('chTipo');
       if (selTipo && !selTipo.options.length) {
@@ -2805,6 +2915,7 @@
       const isPV = tipo === 'Prima visita';
       const isDomanda = tipo === 'Domanda al titolare';
       const isSegn = tipo === 'Segnalazione igienista';
+      const isIgiene = CH_TIPI_IGIENE.indexOf(tipo) >= 0;
       box.classList.toggle('hidden', !(isTriage || isPV));
       box.querySelectorAll('.tr-solo-triage').forEach(el => el.classList.toggle('hidden', !isTriage));
       box.querySelectorAll('.tr-solo-pv').forEach(el => el.classList.toggle('hidden', !isPV));
@@ -2815,7 +2926,9 @@
       if (propW) propW.classList.toggle('hidden', !isDomanda);
       const segnW = document.getElementById('chSegnalazione');
       if (segnW) segnW.classList.toggle('hidden', !isSegn);
-      const modo = isDomanda ? 'domanda' : (isSegn ? 'segn' : '');
+      const igW = document.getElementById('chIgieneNote');
+      if (igW) igW.classList.toggle('hidden', !isIgiene);
+      const modo = isDomanda ? 'domanda' : (isSegn ? 'segn' : (isIgiene ? 'igiene' : ''));
       if (modo !== chToccaAModo) {
         chToccaAModo = modo;
         const selA = document.getElementById('chAssegnaA');
@@ -2824,7 +2937,9 @@
             selA.innerHTML = '<option value="">— scegli il titolare —</option>' +
               CH_TITOLARI.map(n => '<option>' + esc(n) + '</option>').join('');
             selA.disabled = false;
-          } else if (modo === 'segn') {
+          } else if (modo === 'segn' || modo === 'igiene') {
+            // Segnalazione igienista e «Igiene da spostare»: la palla nasce
+            // in Segreteria (il server la forza comunque).
             selA.innerHTML = '<option>Segreteria</option>';
             selA.disabled = true;
           } else {
@@ -2939,6 +3054,8 @@
       return html + '</div>';
     }
     async function loadChiamate() {
+      applicaVistaChiamate();
+      if (chVista === 'aso') return; // nessuna lista per le ASO (il server restituirebbe comunque vuoto)
       chInitGiorno();
       buildChiamateFiltri();
       document.querySelectorAll('#chiamateChipsStato .chip').forEach(ch =>
@@ -2946,21 +3063,44 @@
       const box = document.getElementById('chiamateContainer');
       const riepilogo = document.getElementById('chiamateRiepilogo');
       try {
-        const data = await apiPost({
-          action: 'get_chiamate', giorno: chGiorno, stato: chStatoFiltro,
-          tipologia: document.getElementById('chFiltroTipo').value,
-          assegnatario: document.getElementById('chFiltroAss').value,
-          q: document.getElementById('chSearch').value.trim()
-        });
+        // v3.17: parametri per vista — medico: elenco unico delle sue
+        // aperte (nessun filtro, anche giorni precedenti); segreteria:
+        // giorno + filtro coda a 3 voci; altri: filtri completi come prima.
+        let params;
+        if (chVista === 'medico') {
+          params = { action: 'get_chiamate', stato: 'aperte' };
+        } else if (chVista === 'segreteria') {
+          params = {
+            action: 'get_chiamate', giorno: chGiorno, stato: 'aperte', coda: chCodaFiltro,
+            tipologia: document.getElementById('chFiltroTipo').value,
+            q: document.getElementById('chSearch').value.trim()
+          };
+        } else {
+          params = {
+            action: 'get_chiamate', giorno: chGiorno, stato: chStatoFiltro,
+            tipologia: document.getElementById('chFiltroTipo').value,
+            assegnatario: document.getElementById('chFiltroAss').value,
+            q: document.getElementById('chSearch').value.trim()
+          };
+        }
+        const data = await apiPost(params);
         if (!data.ok) { box.innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore caricamento.') + '</p></div>'; return; }
         if (data.assegnatari) { chAssegnatari = data.assegnatari; buildChiamateFiltri(); }
         if (data.referenti) { chReferenti = data.referenti; buildChiamateFiltri(); }
         if (data.persone) { chPersone = data.persone; aggiornaDatalistPersone(); }
         if (typeof data.vedeTutti === 'boolean') chVedeTutti = data.vedeTutti;
+        // v3.17: avviso sonoro se è comparso un ticket nuovo mentre la
+        // sezione è a schermo (la prima lettura semina gli id, non suona).
+        const idsOra = new Set((data.items || []).filter(p => p.stato !== 'Fatta').map(p => p.id));
+        if (chIdsVisti && chSezioneAttiva) {
+          for (const id of idsOra) { if (!chIdsVisti.has(id)) { chSuonaNuovoTicket(); break; } }
+        }
+        chIdsVisti = idsOra;
         const c = data.conteggi || {};
         riepilogo.innerHTML = '<span class="conteggio-grande">Pratiche aperte: ' + (c.aperte || 0) + '</span>' +
           '<p class="meta" style="margin-top:4px;">Per il medico ' + ((c.daRisolvere || 0) + (c.inAttesaIstruzione || 0)) +
           ' · Per segreteria ' + (c.daEseguire || 0) +
+          ((c.igiene || 0) ? ' · Da risolvere igiene ' + c.igiene : '') +
           ' · In attesa ' + (c.inAttesa || 0) +
           ((c.attesaSlot || 0) ? ' · ⏳ In attesa di slot ' + c.attesaSlot : '') +
           ' · Chiuse ' + (c.fatte || 0) + '</p>';
@@ -2974,6 +3114,7 @@
         badgeStatoPratica(p) + badgePriorita(p) + badgeSlot(p) +
         '<span class="tipo-pratica">' + esc(p.tipologia) + '</span>' +
         '<h3>' + esc(p.iniziali || '—') + (p.codiceGso ? ' <span class="meta">' + esc(p.codiceGso) + '</span>' : '') + '</h3>' +
+        (p.origine === 'da igienista' ? '<p class="meta">🦷 Origine: da igienista' + (p.origineNome ? ' · ' + esc(p.origineNome) : '') + '</p>' : '') +
         (p.motivo ? '<p class="clamp2">' + esc(p.motivo) + '</p>' : '') +
         '<p class="meta">' +
         (p.stato !== 'Fatta' && p.toccaA ? 'Tocca a: <strong>' + esc(toccaAVisuale(p)) + '</strong> · ' : '') +
@@ -2990,6 +3131,14 @@
       chiamateUltime = {};
       (items || []).forEach(p => { chiamateUltime[p.id] = p; });
       if (!items.length) { box.innerHTML = '<div class="card"><p>Nessuna pratica con questi filtri in questo giorno.</p></div>'; return; }
+      if (chVista === 'medico') {
+        // v3.17: per il medico elenco unico delle sue pratiche aperte,
+        // senza sezioni per giorno (comprende i giorni precedenti).
+        box.innerHTML = items.map(praticaCard).join('');
+        box.querySelectorAll('[data-apri-pratica]').forEach(el =>
+          el.addEventListener('click', () => apriPratica(el.dataset.apriPratica)));
+        return;
+      }
       const riportate = items.filter(p => p.riportata);
       const delGiorno = items.filter(p => !p.riportata);
       let html = '';
