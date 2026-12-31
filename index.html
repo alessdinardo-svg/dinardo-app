@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.14.4</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.15.0</title>
   <style>
     :root {
       --bg: #f6f3ec; --card: #ffffff; --nero: #0d3540; --oro: #96690a;
@@ -175,7 +175,7 @@
     .storico-list { margin: 6px 0 0; padding-left: 16px; }
     .storico-list li { font-size: 12px; margin-bottom: 5px; line-height: 1.45; }
 
-    /* CHIAMATE/TICKET v3.14.4: colori = CHI HA LA PALLA (regola Alessandro):
+    /* CHIAMATE/TICKET v3.14.1: colori = CHI HA LA PALLA (regola Alessandro):
        arancio Segreteria (anche lista d'attesa), giallo medico/titolare,
        blu chiusa. Le classi .st-attesa/.stato-attesa (viola) e
        .st-triage/.stato-triage NON sono più emesse dal render: restano
@@ -321,7 +321,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.14.4</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.15.0</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -363,11 +363,13 @@
         <button class="side-btn" data-view="laboratori" onclick="switchView('laboratori')"><span class="ico">🔬</span><span class="side-label">Laboratori</span></button>
         <button class="side-btn" data-view="rx" onclick="switchView('rx')"><span class="ico">🩻</span><span class="side-label">Registro RX</span></button>
         <button class="side-btn" data-view="udi" onclick="switchView('udi')"><span class="ico">🏷️</span><span class="side-label">Registro UDI</span></button>
+        <button class="side-btn" data-view="suggerimenti" onclick="switchView('suggerimenti')"><span class="ico">💡</span><span class="side-label">Suggerimenti e segnalazioni</span><span class="side-count" id="sideCountSuggerimenti"></span></button>
         <div class="side-gruppo">Altro</div>
         <button class="side-btn" id="sideProposte" data-view="proposte" onclick="switchView('proposte')"><span class="ico">✎</span><span class="side-label">Proposte protocolli</span></button>
         <button class="side-btn" onclick="apriOrganigramma()"><span class="ico">👥</span><span class="side-label">Organigramma</span></button>
         <button class="side-btn" id="sideAudit" data-view="audit" onclick="switchView('audit')"><span class="ico">🛡️</span><span class="side-label">Accessi &amp; Firme</span></button>
         <button class="side-btn" id="sideScadPag" data-view="scadenze-pagamenti" onclick="switchView('scadenze-pagamenti')"><span class="ico">💶</span><span class="side-label">Scadenze e pagamenti</span></button>
+        <button class="side-btn" id="sideReport" data-view="report" onclick="switchView('report')"><span class="ico">🧭</span><span class="side-label">Report</span><span class="side-count" id="sideCountReport"></span></button>
         <button class="side-btn" id="sidePush" onclick="sendTestPush()"><span class="ico">🔔</span><span class="side-label">Test notifica push</span></button>
         <div class="side-gruppo">Account</div>
         <button class="side-btn" onclick="cambiaPin()"><span class="ico">🔑</span><span class="side-label">Cambia PIN</span></button>
@@ -377,7 +379,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.14.4</div>
+          <div class="hdr-sub">Gestionale · v3.15.0</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -972,6 +974,50 @@
           <div id="udiContainer">Caricamento…</div>
         </section>
 
+        <!-- ========== SUGGERIMENTI E SEGNALAZIONI (v3.15) ========== -->
+        <section id="view-suggerimenti" class="hidden">
+          <div class="sec-title">Suggerimenti e segnalazioni</div>
+          <p class="meta">Hai un'idea per migliorare l'app o hai trovato un errore? Scrivilo qui: lo leggono i titolari (Alessandro e Marika), che possono prenderlo in carico e chiuderlo. Qui sotto trovi le tue segnalazioni e il loro stato.</p>
+          <div class="card">
+            <h3 style="margin-top:0;">Nuova segnalazione</h3>
+            <label>Tipo</label>
+            <select id="sugTipo">
+              <option>Suggerimento</option>
+              <option>Segnalazione errore</option>
+              <option>Altro</option>
+            </select>
+            <label>Modulo interessato</label>
+            <select id="sugModulo"></select>
+            <label>Testo</label>
+            <textarea id="sugTesto" rows="4" placeholder="Descrivi il suggerimento o l'errore: cosa stavi facendo, cosa ti aspettavi, cosa è successo…"></textarea>
+            <button class="btn btn-petrolio" onclick="inviaSuggerimento()">Invia ai titolari</button>
+            <p class="msg" id="sugMsg"></p>
+          </div>
+          <div class="sec-title">Le mie segnalazioni</div>
+          <div id="sugMieContainer">Caricamento…</div>
+          <div id="sugGestioneWrap" class="hidden">
+            <div class="sec-title">Gestione segnalazioni (solo titolari)</div>
+            <p class="meta" id="sugConteggi"></p>
+            <div id="sugGestioneContainer">Caricamento…</div>
+          </div>
+        </section>
+
+        <!-- ========== REPORT TITOLARI (v3.15) ========== -->
+        <section id="view-report" class="hidden">
+          <div class="sec-title">Report — riepilogo operativo</div>
+          <p class="meta">Solo titolari. Stato di ticket, compiti, richieste, coperture, checklist e segnalazioni del team, con le eccezioni che richiedono attenzione.</p>
+          <button class="btn btn-small" onclick="loadReport(true)">↻ Aggiorna ora</button>
+          <p class="meta" id="reportGenerato"></p>
+          <div id="reportContainer">Caricamento…</div>
+          <div class="card">
+            <h3 style="margin-top:0;">Backup automatico dei dati</h3>
+            <p class="meta" id="reportBackupStato">Stato backup: —</p>
+            <p class="meta">Il backup copia ogni giorno (circa 02:30) i fogli dati dell'app nella cartella Drive «Backup App Di Nardo» e conserva gli ultimi 14 giorni. Il pulsante installa il promemoria giornaliero (se manca) ed esegue subito un backup di prova.</p>
+            <button class="btn btn-petrolio" onclick="installaBackup()">Installa / verifica backup automatico</button>
+            <p class="msg" id="reportBackupMsg"></p>
+          </div>
+        </section>
+
         <!-- ========== ALTRO ========== -->
         <section id="view-altro" class="hidden">
           <div class="sec-title">Altro</div>
@@ -990,11 +1036,13 @@
             <button class="tile" id="tileCoperture" onclick="switchView('coperture')"><span class="tile-ico">🧩</span><span class="tile-label">Coperture da risolvere</span><span class="tile-count" id="countCoperture"></span></button>
             <button class="tile" onclick="switchView('comunicazioni')"><span class="tile-ico">📬</span><span class="tile-label">Comunicazioni</span><span class="tile-count" id="countComunicazioni"></span></button>
             <button class="tile" id="tileChecklist" onclick="switchView('checklist')"><span class="tile-ico">✅</span><span class="tile-label">Checklist giornaliere</span><span class="tile-count" id="countChecklist"></span></button>
+            <button class="tile" onclick="switchView('suggerimenti')"><span class="tile-ico">💡</span><span class="tile-label">Suggerimenti e segnalazioni</span><span class="tile-count" id="countSuggerimenti"></span></button>
+            <button class="tile" id="tileReport" onclick="switchView('report')"><span class="tile-ico">🧭</span><span class="tile-label">Report titolari</span><span class="tile-count" id="countReport"></span></button>
           </div>
 
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.14.4</p>
+            <p><strong>Installata:</strong> v3.15.0</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1043,14 +1091,14 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.14.4';
+    const VERSIONE_APP = 'v3.15.0';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
 
     // v3.12.0: cache in memoria delle letture (90 secondi). Cambiare sezione
     // non ricarica dati gia' presi; ogni scrittura riuscita svuota la cache.
-    const AZIONI_LETTURA = { get_turni: 1, get_compiti: 1, get_protocolli: 1, get_laboratori: 1, get_chiamate: 1, get_chiamata: 1, get_scadenziario: 1, get_scadenze_pagamenti: 1, get_richieste: 1, get_coperture: 1, get_comunicazioni: 1, get_rx: 1, get_udi: 1, get_checklist_oggi: 1, get_checklist_admin: 1, get_modelli_checklist: 1, get_proposte: 1, get_audit: 1, get_app_status: 1, get_riepilogo_v37: 1, load_all: 1, get_pratica_lab: 1 };
+    const AZIONI_LETTURA = { get_turni: 1, get_compiti: 1, get_protocolli: 1, get_laboratori: 1, get_chiamate: 1, get_chiamata: 1, get_scadenziario: 1, get_scadenze_pagamenti: 1, get_richieste: 1, get_coperture: 1, get_comunicazioni: 1, get_rx: 1, get_udi: 1, get_checklist_oggi: 1, get_checklist_admin: 1, get_modelli_checklist: 1, get_proposte: 1, get_audit: 1, get_app_status: 1, get_riepilogo_v37: 1, load_all: 1, get_pratica_lab: 1, get_suggerimenti: 1, get_report: 1 };
     const _cacheLetture = {};
     const CACHE_LETTURE_MS = 90000;
     async function apiPost(payload) {
@@ -1144,6 +1192,7 @@
       document.getElementById('btnProponiProto').classList.toggle('hidden', currentUser.isAdmin || currentUser.livello < 2);
       document.getElementById('tileProposte').classList.toggle('hidden', currentUser.livello < 2);
       document.getElementById('tileAudit').classList.toggle('hidden', currentUser.livello < 3);
+      document.getElementById('tileReport').classList.toggle('hidden', currentUser.livello < 3);
       document.getElementById('tileScadPag').classList.toggle('hidden', currentUser.livello < 3);
       document.getElementById('tilePush').classList.toggle('hidden', currentUser.livello < 2);
       document.getElementById('tileCoperture').classList.toggle('hidden',
@@ -1151,6 +1200,7 @@
       // v3.9: stesse regole di visibilità per le voci della sidebar PC.
       document.getElementById('sideProposte').classList.toggle('hidden', currentUser.livello < 2);
       document.getElementById('sideAudit').classList.toggle('hidden', currentUser.livello < 3);
+      document.getElementById('sideReport').classList.toggle('hidden', currentUser.livello < 3);
       document.getElementById('sideScadPag').classList.toggle('hidden', currentUser.livello < 3);
       document.getElementById('sidePush').classList.toggle('hidden', currentUser.livello < 2);
       document.getElementById('sideCoperture').classList.toggle('hidden',
@@ -1202,9 +1252,9 @@
     // --- NAVIGAZIONE (barra nera: Oggi · Compiti · Turni · Chiamate · Altro) ---
     const NAVMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate', altro: 'altro',
                      protocolli: 'altro', protocollo: 'altro', scadenziario: 'altro', proposte: 'altro', audit: 'altro',
-                     richieste: 'altro', coperture: 'altro', comunicazioni: 'altro', checklist: 'altro', 'scadenze-pagamenti': 'altro', laboratori: 'altro', 'pratica-lab': 'altro', rx: 'altro', udi: 'altro', privacy: 'altro' };
+                     richieste: 'altro', coperture: 'altro', comunicazioni: 'altro', checklist: 'altro', 'scadenze-pagamenti': 'altro', laboratori: 'altro', 'pratica-lab': 'altro', rx: 'altro', udi: 'altro', privacy: 'altro', suggerimenti: 'altro', report: 'altro' };
     function switchView(v) {
-      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit', 'richieste', 'coperture', 'comunicazioni', 'checklist', 'scadenze-pagamenti', 'laboratori', 'pratica-lab', 'rx', 'udi', 'privacy']
+      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit', 'richieste', 'coperture', 'comunicazioni', 'checklist', 'scadenze-pagamenti', 'laboratori', 'pratica-lab', 'rx', 'udi', 'privacy', 'suggerimenti', 'report']
         .forEach(id => document.getElementById('view-' + id).classList.toggle('hidden', id !== v));
       const nav = NAVMAP[v];
       ['oggi', 'compiti', 'turni', 'chiamate', 'altro'].forEach(id =>
@@ -1225,12 +1275,14 @@
       if (v === 'laboratori') loadLaboratori();
       if (v === 'rx') loadRx();
       if (v === 'udi') loadUdi();
+      if (v === 'suggerimenti') loadSuggerimenti();
+      if (v === 'report') loadReport();
     }
 
     // --- SIDEBAR PC (v3.9): evidenzia la voce della vista corrente ---
     const SIDEMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate',
                       protocolli: 'protocolli', protocollo: 'protocolli', scadenziario: 'scadenziario', proposte: 'proposte', audit: 'audit',
-                      richieste: 'richieste', coperture: 'coperture', comunicazioni: 'comunicazioni', checklist: 'checklist', 'scadenze-pagamenti': 'scadenze-pagamenti', laboratori: 'laboratori', 'pratica-lab': 'laboratori', rx: 'rx', udi: 'udi', privacy: 'privacy', altro: null };
+                      richieste: 'richieste', coperture: 'coperture', comunicazioni: 'comunicazioni', checklist: 'checklist', 'scadenze-pagamenti': 'scadenze-pagamenti', laboratori: 'laboratori', 'pratica-lab': 'laboratori', rx: 'rx', udi: 'udi', privacy: 'privacy', altro: null, suggerimenti: 'suggerimenti', report: 'report' };
     function syncSidebar(v) {
       const target = SIDEMAP[v];
       document.querySelectorAll('#sidebar .side-btn[data-view]').forEach(b =>
@@ -2346,7 +2398,7 @@
       'Confermare appuntamento', 'Avvisare che il lavoro è pronto', 'Richiamare per controllo o esito',
       'Altro (dettagli nelle note)'];
     const CH_TEMPI_ISTRUZIONE = ['10 min', '15 min', '20 min', '30 min', '45 min', '60 min', '90 min', '120 min'];
-    // v3.14.4: Marika Tanzi NON è in questo elenco — è titolare, non medico
+    // v3.14.2: Marika Tanzi NON è in questo elenco — è titolare, non medico
     // per triage/appuntamenti (menù «Medico appuntamento»). Come titolare
     // resta in CH_TITOLARI (destinataria «Domanda al titolare») e la sua
     // palla resta gialla: vedi pallaPratica, che controlla anche CH_TITOLARI.
@@ -2391,7 +2443,7 @@
       document.getElementById('chGiorno').value = chGiorno;
       loadChiamate();
     }
-    // v3.14.4 — REGOLA COLORI (Alessandro, 30/12): il colore di card e pill
+    // v3.14.1 — REGOLA COLORI (Alessandro, 30/12): il colore di card e pill
     // segue SEMPRE e SOLO chi ha la palla adesso, mai stato/tipologia:
     // Segreteria (incluse le pratiche in lista d'attesa) = ARANCIO,
     // medico/titolare = GIALLO, pratica chiusa = BLU. Il viola NON è un
@@ -2403,7 +2455,7 @@
       const t = String(p.toccaA || 'Segreteria').trim();
       if (/^segreteria/i.test(t)) return 'segreteria';
       if (p.stato === 'In attesa di istruzione') return 'medico'; // toccaA = istruttore (medico)
-      // v3.14.4: giallo per medici E titolari (Marika è fuori da CH_MEDICI
+      // v3.14.2: giallo per medici E titolari (Marika è fuori da CH_MEDICI
       // ma la palla a lei come titolare resta gialla in ogni stato).
       if (CH_MEDICI.some(m => stessoNomeFE(m, t)) || CH_TITOLARI.some(m => stessoNomeFE(m, t))) return 'medico';
       return 'segreteria'; // palla operativa non medica (ASO/altro personale)
@@ -2423,7 +2475,7 @@
       }
     }
     function badgeStatoPratica(p) {
-      // v3.14.4: pill e colore dicono la stessa cosa — PER CHI è la palla.
+      // v3.14.1: pill e colore dicono la stessa cosa — PER CHI è la palla.
       const mappa = { medico: 'st-risolvere', segreteria: 'st-assegnata', chiusa: 'st-fatta' };
       const cls = mappa[pallaPratica(p)] || 'st-assegnata';
       let label;
@@ -3036,7 +3088,7 @@
           '<button class="btn btn-petrolio btn-small" style="margin-top:0;" onclick="azionePratica(\'riattiva_chiamata\', {})">Riattiva ora</button></div>';
       } else if (p.stato === 'In attesa di istruzione') {
         if (possoDecidereTriageFE(p)) {
-          // v3.14.4: il default dell'esecutore è SEMPRE la Segreteria
+          // v3.15.0: il default dell'esecutore è SEMPRE la Segreteria
           // (automatismo approvato da Alessandro): prima il campo era
           // precompilato con l'assegnatario corrente — spesso il medico
           // stesso — e la palla restava a lui per errore.
@@ -3138,7 +3190,7 @@
     function istruisciPratica() {
       const istruzione = document.getElementById('prIstruzione').value.trim();
       if (!istruzione) { alert('Scrivi cosa fare (l\u2019istruzione).'); return; }
-      // v3.14.4 — automatismo palla alla Segreteria: l'esecutore viene
+      // v3.15.0 — automatismo palla alla Segreteria: l'esecutore viene
       // inviato SOLO se il medico lo ha cambiato a mano nel menu (scelta
       // esplicita, marcata da onchange con dataset.scelto). Se il campo
       // è rimasto sul default «Segreteria» senza modifiche, si invia
@@ -4401,6 +4453,154 @@
         document.getElementById('udiParsedMsg').textContent = '';
         loadUdi();
       }
+    }
+
+    // ============ SUGGERIMENTI E SEGNALAZIONI (v3.15) ============
+    function sugBadgeStato(stato) {
+      if (stato === 'Nuova') return '<span class="badge b-giallo">Nuova</span>';
+      if (stato === 'Presa in carico') return '<span class="badge b-blu">Presa in carico</span>';
+      if (stato === 'Chiusa') return '<span class="badge b-ok">Chiusa</span>';
+      return '<span class="badge b-grigio">' + esc(stato || '') + '</span>';
+    }
+    function sugCardHtml(s, gestione) {
+      let h = '<div class="card">' +
+        '<div>' + sugBadgeStato(s.stato) +
+        '<span class="badge b-teal">' + esc(s.tipo) + '</span>' +
+        '<span class="badge b-grigio">' + esc(s.modulo) + '</span></div>' +
+        '<p style="margin:6px 0;white-space:pre-wrap;">' + esc(s.testo) + '</p>' +
+        '<p class="meta">' + esc(s.dataOra) + ' · ' + esc(s.autore) + (s.ruoloAutore ? ' (' + esc(s.ruoloAutore) + ')' : '') + '</p>';
+      if (s.gestitaDa) h += '<p class="meta">Gestita da ' + esc(s.gestitaDa) + ' · ' + esc(s.gestitaIl) + '</p>';
+      if (gestione) {
+        h += '<label>Stato</label><select onchange="cambiaStatoSuggerimento(\'' + esc(s.id) + '\', this.value)">' +
+          ['Nuova', 'Presa in carico', 'Chiusa'].map(st =>
+            '<option' + (st === s.stato ? ' selected' : '') + '>' + st + '</option>').join('') +
+          '</select>';
+      }
+      return h + '</div>';
+    }
+    async function loadSuggerimenti() {
+      const mieBox = document.getElementById('sugMieContainer');
+      const res = await apiPost({ action: 'get_suggerimenti' });
+      if (!res.ok) { mieBox.innerHTML = '<p class="msg msg-err">' + esc(res.error || 'Errore.') + '</p>'; return; }
+      const sel = document.getElementById('sugModulo');
+      if (sel && !sel.options.length) {
+        sel.innerHTML = (res.moduli || ['Generale']).map(m => '<option>' + esc(m) + '</option>').join('');
+      }
+      mieBox.innerHTML = (res.mie && res.mie.length)
+        ? res.mie.map(s => sugCardHtml(s, false)).join('')
+        : '<p class="meta">Non hai ancora inviato segnalazioni.</p>';
+      const wrap = document.getElementById('sugGestioneWrap');
+      if (res.sonoTitolare && res.gestione) {
+        wrap.classList.remove('hidden');
+        const c = res.conteggi || {};
+        document.getElementById('sugConteggi').textContent =
+          'Nuove: ' + (c.nuove || 0) + ' · Prese in carico: ' + (c.preseInCarico || 0) +
+          ' · Chiuse: ' + (c.chiuse || 0) + ' · Totale: ' + (c.totale || 0);
+        document.getElementById('sugGestioneContainer').innerHTML = res.gestione.length
+          ? res.gestione.map(s => sugCardHtml(s, true)).join('')
+          : '<p class="meta">Nessuna segnalazione presente.</p>';
+        const badge = (c.nuove || 0) > 0 ? String(c.nuove) : '';
+        document.getElementById('sideCountSuggerimenti').textContent = badge;
+        document.getElementById('countSuggerimenti').textContent = badge;
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+    async function inviaSuggerimento() {
+      const msg = document.getElementById('sugMsg');
+      const testo = document.getElementById('sugTesto').value.trim();
+      if (!testo) { msg.className = 'msg msg-err'; msg.textContent = 'Scrivi il testo della segnalazione.'; return; }
+      msg.className = 'msg'; msg.textContent = 'Invio in corso…';
+      const res = await apiPost({
+        action: 'crea_suggerimento',
+        tipo: document.getElementById('sugTipo').value,
+        modulo: document.getElementById('sugModulo').value || 'Generale',
+        testo: testo
+      });
+      msg.className = 'msg ' + (res.ok ? 'msg-ok' : 'msg-err');
+      msg.textContent = res.ok ? res.msg : (res.error || 'Errore.');
+      if (res.ok) { document.getElementById('sugTesto').value = ''; loadSuggerimenti(); }
+    }
+    async function cambiaStatoSuggerimento(id, stato) {
+      const res = await apiPost({ action: 'stato_suggerimento', id: id, stato: stato });
+      if (!res.ok) alert(res.error || 'Errore.');
+      loadSuggerimenti();
+    }
+
+    // ============ REPORT TITOLARI (v3.15) ============
+    function repNum(n) { return (n === null || n === undefined) ? '—' : String(n); }
+    async function loadReport(forza) {
+      const box = document.getElementById('reportContainer');
+      if (forza) { for (const k in _cacheLetture) delete _cacheLetture[k]; }
+      box.innerHTML = 'Caricamento…';
+      const res = await apiPost({ action: 'get_report' });
+      if (!res.ok) { box.innerHTML = '<p class="msg msg-err">' + esc(res.error || 'Errore.') + '</p>'; return; }
+      document.getElementById('reportGenerato').textContent = 'Generato il ' + (res.generatoIl || '');
+      let h = '';
+      if (res.eccezioni && res.eccezioni.length) {
+        h += '<div class="closure-panel"><h3>⚠️ Eccezioni — richiedono attenzione</h3>' +
+          res.eccezioni.map(e => '<p>• ' + esc(e) + '</p>').join('') + '</div>';
+      } else {
+        h += '<div class="card"><p>✅ Nessuna eccezione: tutto regolare.</p></div>';
+      }
+      const c = res.chiamate || {};
+      h += '<div class="card"><h3 style="margin-top:0;">📞 Chiamate / Ticket</h3>' +
+        '<p>Aperti: <strong>' + repNum(c.aperte) + '</strong> · Da risolvere: ' + repNum(c.daRisolvere) +
+        ' · In attesa di istruzione: ' + repNum(c.inAttesaIstruzione) + ' · Da eseguire: ' + repNum(c.daEseguire) +
+        ' · In attesa: ' + repNum(c.inAttesa) + ' · Attesa slot: ' + repNum(c.attesaSlot) +
+        ' · Chiusi oggi: ' + repNum(c.fatteOggi) + '</p>';
+      if (c.elencoAperte && c.elencoAperte.length) {
+        h += c.elencoAperte.map(p =>
+          '<p class="meta">' + (p.priorita === 'Urgente' ? '🔴 ' : '') + esc(p.tipologia) + ' — ' + esc(p.stato) +
+          ' · tocca a: <strong>' + esc(p.toccaA || '—') + '</strong> · ' + esc(p.registrataIl || '') + '</p>').join('');
+      }
+      h += '</div>';
+      const t = res.compiti || {};
+      h += '<div class="card"><h3 style="margin-top:0;">☑️ Compiti</h3>' +
+        '<p>Aperti: <strong>' + repNum(t.aperti) + '</strong> · Scaduti: <strong>' + repNum(t.scaduti) + '</strong>' +
+        ' · Completati oggi: ' + repNum(t.completatiOggi) + '</p>';
+      if (t.elencoScaduti && t.elencoScaduti.length) {
+        h += t.elencoScaduti.map(x =>
+          '<p class="meta">⏰ ' + esc(x.titolo) + ' — ' + esc(x.assegnatario || '') + ' · scadenza ' + esc(x.scadenza || '') + '</p>').join('');
+      }
+      h += '</div>';
+      const rq = res.richieste || {}, cp = res.coperture || {};
+      h += '<div class="card"><h3 style="margin-top:0;">🗓️ Richieste e coperture</h3>' +
+        '<p>Richieste in attesa di decisione: <strong>' + repNum(rq.inSospeso) + '</strong>' +
+        ' · Buchi di copertura nei prossimi 14 giorni: <strong>' + repNum(cp.buchi14) + '</strong></p></div>';
+      const cm = res.comunicazioni || {};
+      h += '<div class="card"><h3 style="margin-top:0;">📬 Comunicazioni</h3>' +
+        '<p>Prese visione mancanti: <strong>' + repNum(cm.preseVisioneMancanti) + '</strong>' +
+        ' su ' + repNum(cm.comunicazioniInAttesa) + ' comunicazioni in attesa</p></div>';
+      const ck = res.checklist || {};
+      h += '<div class="card"><h3 style="margin-top:0;">✅ Checklist di oggi</h3>';
+      if (ck.chiuso) h += '<p>Studio chiuso oggi: nessuna checklist prevista.</p>';
+      else if (ck.gruppi && ck.gruppi.length) {
+        h += ck.gruppi.map(g =>
+          '<p class="meta">' + esc(g.ruolo) + ' · ' + esc(g.momento) + ' (entro le ' + esc(g.entroLe || '') + '): <strong>' +
+          repNum(g.pct) + '%</strong>' + (g.scaduta ? ' · <strong>SCADUTA</strong>' : '') + '</p>').join('');
+      } else h += '<p class="meta">Nessun gruppo checklist.</p>';
+      h += '</div>';
+      const sg = res.segnalazioni || {};
+      h += '<div class="card"><h3 style="margin-top:0;">💡 Suggerimenti e segnalazioni</h3>' +
+        '<p>Nuove: <strong>' + repNum(sg.nuove) + '</strong> · Prese in carico: ' + repNum(sg.preseInCarico) +
+        ' · Chiuse: ' + repNum(sg.chiuse) + '</p></div>';
+      box.innerHTML = h;
+      const bk = res.backup;
+      document.getElementById('reportBackupStato').textContent = bk
+        ? 'Ultimo backup: ' + bk.il + ' — esito: ' + bk.esito
+        : 'Stato backup: mai eseguito. Usa il pulsante qui sotto per installarlo.';
+      const eccez = (res.eccezioni || []).length;
+      document.getElementById('sideCountReport').textContent = eccez ? String(eccez) : '';
+      document.getElementById('countReport').textContent = eccez ? String(eccez) : '';
+    }
+    async function installaBackup() {
+      const msg = document.getElementById('reportBackupMsg');
+      msg.className = 'msg'; msg.textContent = 'Installazione e backup di prova in corso (può richiedere un minuto)…';
+      const res = await apiPost({ action: 'setup_backup' });
+      msg.className = 'msg ' + (res.ok ? 'msg-ok' : 'msg-err');
+      msg.textContent = res.ok ? res.msg : (res.error || 'Errore.');
+      if (res.ok) loadReport(true);
     }
 
   </script>
