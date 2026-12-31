@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.17.0</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.17.1</title>
   <style>
     :root {
       --bg: #f2f6fa; --card: #ffffff; --nero: #0a2a47; --oro: #96690a;
@@ -363,7 +363,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.17.0</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.17.1</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -421,7 +421,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.17.0</div>
+          <div class="hdr-sub">Gestionale · v3.17.1</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -1026,8 +1026,20 @@
             <h3 style="margin-top:0;">Nuovo impianto</h3>
             <label>Marca</label><select id="udiMarca"></select>
             <label>Codice UDI (codice a barre)</label>
-            <textarea id="udiCodice" rows="2" placeholder="Scansiona con il lettore o incolla il codice, poi premi «Leggi codice»" onchange="analizzaUdi()"></textarea>
-            <button class="btn btn-small" onclick="analizzaUdi()">Leggi codice</button>
+            <textarea id="udiCodice" rows="2" placeholder="Premi «Leggi codice» e inquadra il codice con la fotocamera, oppure incolla il codice e premi «Leggi codice»" onchange="analizzaUdi()"></textarea>
+            <button class="btn btn-small" onclick="leggiCodiceUdi()">Leggi codice</button>
+            <div id="udiScanner" class="hidden" style="position:fixed;inset:0;background:#000;z-index:200;display:flex;flex-direction:column;">
+              <video id="udiScanVideo" autoplay playsinline muted style="flex:1;width:100%;min-height:0;object-fit:cover;background:#000;"></video>
+              <div style="padding:12px;background:#0d2237;color:#fff;">
+                <p id="udiScanMsg" style="margin:0 0 10px;">Avvio fotocamera…</p>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-small" style="flex:1;" onclick="scattaFotoUdi()">Scatta foto del codice</button>
+                  <button class="btn btn-small" style="flex:1;" onclick="chiudiScannerUdi()">✕ Chiudi</button>
+                </div>
+              </div>
+              <input type="file" id="udiFotoInput" accept="image/*" capture="environment" class="hidden" onchange="fotoUdiScelta(this)">
+              <canvas id="udiScanCanvas" class="hidden"></canvas>
+            </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <div style="flex:1;min-width:140px;"><label>UDI-DI (01)</label><input id="udiDi"></div>
               <div style="flex:1;min-width:120px;"><label>Lotto (10)</label><input id="udiLotto"></div>
@@ -1107,7 +1119,7 @@
           </div>
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.17.0</p>
+            <p><strong>Installata:</strong> v3.17.1</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1156,7 +1168,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.17.0';
+    const VERSIONE_APP = 'v3.17.1';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -4664,6 +4676,185 @@
         ? 'Campi estratti dal codice concatenato: verifica lotto e seriale prima di registrare.'
         : 'Campi estratti dal codice: verifica e registra.';
     }
+
+    // ============ SCANSIONE UDI DA FOTOCAMERA (v3.17.1) ============
+    // «Leggi codice»: se il campo contiene già un codice (incollato a mano o
+    // digitato da un lettore esterno) lo analizza come sempre; se il campo è
+    // vuoto apre la fotocamera con scansione live. Motore primario:
+    // BarcodeDetector nativo (Chrome Android). Dove manca: decodifica ZXing
+    // (caricata al volo) sui fotogrammi video, oppure da foto scattata.
+    // A codice trovato il testo finisce nel campo e parte analizzaUdi(),
+    // quindi il parsing (01)/(10)/(21)/(17) resta quello lato server di sempre.
+    let udiScan = { attivo: false, stream: null, timer: null, detector: null, zxing: null, zxingPromise: null, inCorso: false };
+
+    function leggiCodiceUdi() {
+      const ta = document.getElementById('udiCodice');
+      if (ta.value.trim()) { analizzaUdi(); return; }
+      apriScannerUdi();
+    }
+
+    async function apriScannerUdi() {
+      const box = document.getElementById('udiScanner');
+      const msg = document.getElementById('udiScanMsg');
+      box.classList.remove('hidden');
+      udiScan.attivo = true;
+      msg.textContent = 'Avvio fotocamera…';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        msg.textContent = 'Fotocamera live non disponibile in questo browser: usa «Scatta foto del codice» oppure incolla il codice nel campo.';
+        return;
+      }
+      try {
+        udiScan.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      } catch (e) {
+        msg.textContent = 'Fotocamera non autorizzata o non disponibile: controlla il consenso alla fotocamera, oppure usa «Scatta foto del codice» o incolla il codice.';
+        return;
+      }
+      if (!udiScan.attivo) { fermaStreamUdi(); return; }
+      const video = document.getElementById('udiScanVideo');
+      video.srcObject = udiScan.stream;
+      try { await video.play(); } catch (e) { /* la riproduzione parte da sola */ }
+      msg.textContent = 'Inquadra il codice UDI sulla confezione (DataMatrix o codice a barre)…';
+      if ('BarcodeDetector' in window) {
+        try {
+          let opzioni = undefined;
+          try {
+            const supportati = await window.BarcodeDetector.getSupportedFormats();
+            const voluti = ['data_matrix', 'qr_code', 'code_128', 'code_39', 'code_93', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'itf', 'codabar', 'pdf417', 'aztec'];
+            const usabili = voluti.filter(f => supportati.indexOf(f) >= 0);
+            if (usabili.length) opzioni = { formats: usabili };
+          } catch (e) { /* formati di default del browser */ }
+          udiScan.detector = new window.BarcodeDetector(opzioni);
+          udiScan.timer = setInterval(scanNativoUdi, 300);
+        } catch (e) { avviaScanZxingUdi(); }
+      } else {
+        avviaScanZxingUdi();
+      }
+    }
+
+    async function scanNativoUdi() {
+      if (!udiScan.attivo || !udiScan.detector || udiScan.inCorso) return;
+      const video = document.getElementById('udiScanVideo');
+      if (video.readyState < 2) return;
+      udiScan.inCorso = true;
+      try {
+        const trovati = await udiScan.detector.detect(video);
+        if (trovati && trovati.length && trovati[0].rawValue) codiceUdiTrovato(trovati[0].rawValue);
+      } catch (e) { /* fotogramma non leggibile: si riprova al prossimo giro */ }
+      udiScan.inCorso = false;
+    }
+
+    function caricaZxingUdi() {
+      if (window.ZXing) return Promise.resolve();
+      if (!udiScan.zxingPromise) {
+        udiScan.zxingPromise = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error('Libreria di scansione non caricata'));
+          document.head.appendChild(s);
+        });
+      }
+      return udiScan.zxingPromise;
+    }
+
+    async function avviaScanZxingUdi() {
+      const msg = document.getElementById('udiScanMsg');
+      try {
+        await caricaZxingUdi();
+        if (!udiScan.attivo) return;
+        if (!udiScan.zxing) udiScan.zxing = new window.ZXing.BrowserMultiFormatReader();
+        msg.textContent = 'Inquadra il codice UDI sulla confezione (DataMatrix o codice a barre)…';
+        udiScan.timer = setInterval(scanZxingUdi, 700);
+      } catch (e) {
+        msg.textContent = 'Scansione live non disponibile su questo browser: usa «Scatta foto del codice» oppure incolla il codice nel campo.';
+      }
+    }
+
+    async function scanZxingUdi() {
+      if (!udiScan.attivo || !udiScan.zxing || udiScan.inCorso) return;
+      const video = document.getElementById('udiScanVideo');
+      if (video.readyState < 2 || !video.videoWidth) return;
+      udiScan.inCorso = true;
+      try {
+        const c = document.getElementById('udiScanCanvas');
+        const scala = Math.min(1, 1280 / video.videoWidth);
+        c.width = Math.round(video.videoWidth * scala);
+        c.height = Math.round(video.videoHeight * scala);
+        c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+        const codice = await decodificaImmagineUdi(c.toDataURL('image/jpeg', 0.85));
+        if (codice) codiceUdiTrovato(codice);
+      } catch (e) { /* nessun codice in questo fotogramma: si riprova */ }
+      udiScan.inCorso = false;
+    }
+
+    // Decodifica un'immagine (data URL o object URL): prima BarcodeDetector
+    // se presente, altrimenti ZXing. Ritorna il testo o null.
+    function decodificaImmagineUdi(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = async () => {
+          try {
+            if ('BarcodeDetector' in window) {
+              const det = udiScan.detector || new window.BarcodeDetector();
+              const t = await det.detect(img);
+              if (t && t.length && t[0].rawValue) return resolve(t[0].rawValue);
+              return resolve(null);
+            }
+            await caricaZxingUdi();
+            if (!udiScan.zxing) udiScan.zxing = new window.ZXing.BrowserMultiFormatReader();
+            const r = await udiScan.zxing.decodeFromImageElement(img);
+            resolve(r && r.getText ? r.getText() : null);
+          } catch (e) { reject(e); }
+        };
+        img.onerror = () => reject(new Error('Immagine non leggibile'));
+        img.src = src;
+      });
+    }
+
+    function scattaFotoUdi() {
+      document.getElementById('udiFotoInput').click();
+    }
+
+    async function fotoUdiScelta(input) {
+      const f = input.files && input.files[0];
+      input.value = '';
+      if (!f) return;
+      const msg = document.getElementById('udiScanMsg');
+      msg.textContent = 'Lettura del codice dalla foto…';
+      const url = URL.createObjectURL(f);
+      try {
+        const codice = await decodificaImmagineUdi(url);
+        if (codice) { codiceUdiTrovato(codice); return; }
+        msg.textContent = 'Codice non riconosciuto nella foto: riprova più vicino e a fuoco, oppure incolla il codice nel campo.';
+      } catch (e) {
+        msg.textContent = 'Decodifica non disponibile su questo browser: incolla il codice nel campo (sulla confezione è stampato anche in chiaro).';
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function codiceUdiTrovato(testo) {
+      chiudiScannerUdi();
+      const ta = document.getElementById('udiCodice');
+      ta.value = String(testo || '').trim();
+      analizzaUdi();
+    }
+
+    function fermaStreamUdi() {
+      if (udiScan.stream) {
+        udiScan.stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+        udiScan.stream = null;
+      }
+    }
+
+    function chiudiScannerUdi() {
+      udiScan.attivo = false;
+      if (udiScan.timer) { clearInterval(udiScan.timer); udiScan.timer = null; }
+      fermaStreamUdi();
+      const video = document.getElementById('udiScanVideo');
+      if (video) video.srcObject = null;
+      document.getElementById('udiScanner').classList.add('hidden');
+    }
+
     async function salvaUdi() {
       const msg = document.getElementById('udiMsg');
       const res = await apiPost({
