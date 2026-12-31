@@ -1980,13 +1980,55 @@
       if (isFestivo(parseIsoData(iso))) h += '<span class="badge b-giallo">🎉 Festivo</span>';
       return h;
     }
+    // v3.16: ordine e gerarchia visiva della vista Giorno. Prima le sale
+    // (Blu, Verde, Arancio), dentro ogni sala prima i clinici poi le ASO;
+    // segreteria sempre in fondo. I turni non hanno un campo ruolo: i
+    // clinici (medici e igienisti consulenti) si riconoscono dall'elenco
+    // nomi del team clinico, la segreteria dalla sala/tipo «Segreteria»;
+    // chi sta in sala e non e' clinico e' ASO. Solo ordine di
+    // visualizzazione: dati e funzioni invariati.
+    const TURNI_CLINICI = ['alessandro di nardo', 'marika tanzi', 'isabella favorito',
+      'virginia biferi', 'luigi de luca', 'elena di vincenzo', 'saverio mercogliano'];
+    function turnoNomeNorm(s) {
+      return String(s || '').toLowerCase().replace(/\b(dott|dottssa|dr)\b/g, ' ')
+        .replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function turnoGruppo(t) {
+      const s = String(t.sala || '').toLowerCase();
+      const tipo = String(t.tipo || '').toLowerCase();
+      if (s.indexOf('segreteria') >= 0 || tipo.indexOf('segreteria') === 0) return 'segreteria';
+      if (TURNI_CLINICI.indexOf(turnoNomeNorm(t.persona)) >= 0) return 'clinico';
+      return 'aso';
+    }
+    function turnoOrdineSala(t) {
+      const s = String(t.sala || '').toLowerCase();
+      if (s.indexOf('blu') >= 0) return 0;
+      if (s.indexOf('verde') >= 0) return 1;
+      if (s.indexOf('arancio') >= 0) return 2;
+      return 3;
+    }
+    function ordinaTurniGiorno(turni) {
+      const rango = { clinico: 0, aso: 1, segreteria: 2 };
+      return turni.map((t, i) => [t, i]).sort((a, b) => {
+        const ga = turnoGruppo(a[0]), gb = turnoGruppo(b[0]);
+        const sa = ga === 'segreteria' ? 99 : turnoOrdineSala(a[0]);
+        const sb = gb === 'segreteria' ? 99 : turnoOrdineSala(b[0]);
+        if (sa !== sb) return sa - sb;
+        if (rango[ga] !== rango[gb]) return rango[ga] - rango[gb];
+        return a[1] - b[1];
+      }).map(x => x[0]);
+    }
     function turnoCard(t) {
       const col = coloreSala(t.sala);
-      return '<div class="card" style="border-left:6px solid ' + col.c + ';">' +
-        '<div style="font-weight:800;font-size:15px;color:' + col.c + ';">' + esc(t.persona) + '</div>' +
+      const clinico = turnoGruppo(t) === 'clinico';
+      const pad = clinico ? 'padding:15px 14px;' : '';
+      const fsNome = clinico ? '17px' : '15px';
+      const fsOra = clinico ? '15px' : '14px';
+      return '<div class="card" style="border-left:6px solid ' + col.c + ';' + pad + '">' +
+        '<div style="font-weight:800;font-size:' + fsNome + ';color:' + col.c + ';">' + esc(t.persona) + '</div>' +
         '<p style="margin:2px 0;"><span class="badge" style="background:' + col.bg + ';color:' + col.c + ';">' + esc(t.sala || 'Turno') + '</span>' +
         (t.tipo ? '<span class="meta">' + esc(t.tipo) + '</span>' : '') + '</p>' +
-        '<p style="margin:2px 0;font-size:14px;"><strong>🕘 ' + esc(t.dalle || '') + (t.alle ? ' – ' + esc(t.alle) : '') + '</strong>' +
+        '<p style="margin:2px 0;font-size:' + fsOra + ';"><strong>🕘 ' + esc(t.dalle || '') + (t.alle ? ' – ' + esc(t.alle) : '') + '</strong>' +
         (t.pausa ? ' · ☕ Pausa: ' + esc(t.pausa) : '') + '</p>' +
         '</div>';
     }
@@ -2055,7 +2097,7 @@
           (chiusuraDel(iso) ? 'Studio chiuso: nessun turno.' : 'Nessun turno registrato per questo giorno.') +
           '</p></div>';
       }
-      h += dati.turni.map(turnoCard).join('');
+      h += ordinaTurniGiorno(dati.turni).map(turnoCard).join('');
       return h;
     }
     function renderTurniSettimana(ini) {
