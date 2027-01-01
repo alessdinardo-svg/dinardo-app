@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.21.0</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.22.0</title>
   <style>
     :root {
       --bg: #f2f6fa; --card: #ffffff; --nero: #0a2a47; --oro: #96690a;
@@ -375,7 +375,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.21.0</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.22.0</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -443,7 +443,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.21.0</div>
+          <div class="hdr-sub">Gestionale · v3.22.0</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -1179,6 +1179,13 @@
           <p class="meta" id="reportGenerato"></p>
           <div id="reportContainer">Caricamento…</div>
           <div class="card">
+            <h3 style="margin-top:0;">📊 KPI mensili — solo dati dell'app</h3>
+            <p class="meta">KPI del mese scelto, calcolati solo dai dati registrati nei moduli dell'app. Dove una fonte non esiste in app, il valore è dichiarato «non disponibile»: nessun numero viene stimato o inventato.</p>
+            <p><label>Mese <input type="month" id="kpiMese"></label>
+            <button class="btn btn-small" onclick="loadReportKpi(true)">Mostra KPI del mese</button></p>
+            <div id="kpiContainer">Caricamento…</div>
+          </div>
+          <div class="card">
             <h3 style="margin-top:0;">Backup automatico dei dati</h3>
             <p class="meta" id="reportBackupStato">Stato backup: —</p>
             <p class="meta">Il backup copia ogni giorno (circa 02:30) i fogli dati dell'app nella cartella Drive «Backup App Di Nardo» e conserva gli ultimi 14 giorni. Il pulsante installa il promemoria giornaliero (se manca) ed esegue subito un backup di prova.</p>
@@ -1197,7 +1204,7 @@
           </div>
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.21.0</p>
+            <p><strong>Installata:</strong> v3.22.0</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1270,14 +1277,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.21.0';
+    const VERSIONE_APP = 'v3.22.0';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
 
     // v3.12.0: cache in memoria delle letture (90 secondi). Cambiare sezione
     // non ricarica dati gia' presi; ogni scrittura riuscita svuota la cache.
-    const AZIONI_LETTURA = { get_turni: 1, get_compiti: 1, get_protocolli: 1, get_laboratori: 1, get_chiamate: 1, get_chiamata: 1, get_scadenze_pagamenti: 1, get_richieste: 1, get_coperture: 1, get_comunicazioni: 1, get_rx: 1, get_udi: 1, get_checklist_oggi: 1, get_checklist_admin: 1, get_modelli_checklist: 1, get_checklist_periodi: 1, get_proposte: 1, get_audit: 1, get_app_status: 1, get_riepilogo_v37: 1, load_all: 1, get_pratica_lab: 1, get_suggerimenti: 1, get_report: 1, get_magazzino: 1 };
+    const AZIONI_LETTURA = { get_turni: 1, get_compiti: 1, get_protocolli: 1, get_laboratori: 1, get_chiamate: 1, get_chiamata: 1, get_scadenze_pagamenti: 1, get_richieste: 1, get_coperture: 1, get_comunicazioni: 1, get_rx: 1, get_udi: 1, get_checklist_oggi: 1, get_checklist_admin: 1, get_modelli_checklist: 1, get_checklist_periodi: 1, get_proposte: 1, get_audit: 1, get_app_status: 1, get_riepilogo_v37: 1, load_all: 1, get_pratica_lab: 1, get_suggerimenti: 1, get_report: 1, get_report_kpi: 1, get_magazzino: 1 };
     const _cacheLetture = {};
     const CACHE_LETTURE_MS = 90000;
     async function apiPost(payload) {
@@ -5621,7 +5628,175 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const eccez = (res.eccezioni || []).length;
       document.getElementById('sideCountReport').textContent = eccez ? String(eccez) : '';
       document.getElementById('countReport').textContent = eccez ? String(eccez) : '';
+      loadReportKpi();
     }
+    // ============ REPORT KPI MENSILI (v3.22) ============
+    function kpiPctTxt(v) { return (v === null || v === undefined) ? '—' : (String(v).replace('.', ',') + '%'); }
+    function kpiMinTxt(min) {
+      if (min === null || min === undefined) return '—';
+      if (min < 60) return Math.round(min) + ' min';
+      const h = Math.floor(min / 60), m = Math.round(min % 60);
+      return h + ' h' + (m ? ' ' + m + ' min' : '');
+    }
+    function kpiOreTxt(ore) {
+      if (ore === null || ore === undefined) return '—';
+      if (ore < 24) return String(ore).replace('.', ',') + ' ore';
+      return (Math.round(ore / 24 * 10) / 10 + '').replace('.', ',') + ' giorni';
+    }
+    function kpiAreaVuota(titolo, area) {
+      if (!area) return '<div class="card"><h3 style="margin-top:0;">' + titolo + '</h3><p class="meta">Dato non disponibile.</p></div>';
+      if (area.errore) return '<div class="card"><h3 style="margin-top:0;">' + titolo + '</h3><p class="meta">Lettura non riuscita.</p></div>';
+      if (area.nonDisponibile) return '<div class="card"><h3 style="margin-top:0;">' + titolo + '</h3><p class="meta">Dato non disponibile: ' + esc(area.nonDisponibile) + '.</p></div>';
+      if (area.nessunDato) return '<div class="card"><h3 style="margin-top:0;">' + titolo + '</h3><p class="meta">Nessun dato registrato in questo mese.</p></div>';
+      return null;
+    }
+    async function loadReportKpi() {
+      const box = document.getElementById('kpiContainer');
+      if (!box) return;
+      const inp = document.getElementById('kpiMese');
+      if (!inp.value) {
+        const d = new Date();
+        inp.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+      box.innerHTML = 'Caricamento…';
+      const res = await apiPost({ action: 'get_report_kpi', mese: inp.value });
+      if (!res.ok) { box.innerHTML = '<p class="msg msg-err">' + esc(res.error || 'Errore.') + '</p>'; return; }
+      let h = '<p class="meta">Mese: <strong>' + esc(res.etichetta || res.mese) + '</strong> · generato il ' + esc(res.generatoIl || '') + '</p>';
+      if (res.eccezioni && res.eccezioni.length) {
+        h += '<div class="closure-panel"><h3>⚠️ Eccezioni del mese</h3>' +
+          res.eccezioni.map(e => '<p>• ' + esc(e) + '</p>').join('') + '</div>';
+      } else {
+        h += '<div class="card"><p>✅ Nessuna eccezione nel mese.</p></div>';
+      }
+      // Ticket
+      let v = kpiAreaVuota('📞 Ticket / Chiamate — KPI del mese', res.ticket);
+      if (v) h += v; else {
+        const t = res.ticket;
+        h += '<div class="card"><h3 style="margin-top:0;">📞 Ticket / Chiamate — KPI del mese</h3>' +
+          '<p>Registrati nel mese: <strong>' + repNum(t.registrati) + '</strong> · Chiusi: ' + repNum(t.chiusi) +
+          ' · Presi in carico: ' + repNum(t.presiInCarico) + '</p>' +
+          '<p>Prese in carico entro 30 min: <strong>' + kpiPctTxt(t.pctEntro30) + '</strong>' +
+          ' (' + repNum(t.entro30) + ' su ' + repNum(t.presiInCarico) + ')' +
+          ' · Senza risposta entro 2 ore: <strong>' + repNum(t.senzaRispostaOltre2h) + '</strong></p>' +
+          '<p>Passaggi di palla nel mese: <strong>' + repNum(t.passaggiPalla) + '</strong></p>';
+        if (t.tempiPerPersona && t.tempiPerPersona.length) {
+          h += t.tempiPerPersona.map(x =>
+            '<p class="meta">' + esc(x.nome) + ': ' + repNum(x.prese) + ' prese in carico · tempo medio ' +
+            kpiMinTxt(x.tempoMedioMin) + '</p>').join('');
+        }
+        h += '</div>';
+      }
+      // Checklist
+      v = kpiAreaVuota('✅ Checklist — KPI del mese', res.checklist);
+      if (v) h += v; else {
+        const c = res.checklist;
+        h += '<div class="card"><h3 style="margin-top:0;">✅ Checklist — KPI del mese</h3>' +
+          '<p>Giorni aperti nel mese: ' + repNum(c.giorniAperti) + ' · chiusi: ' + repNum(c.giorniChiusi) + '</p>' +
+          '<p>Completamento complessivo: <strong>' + kpiPctTxt(c.pct) + '</strong>' +
+          ' (' + repNum(c.fatte) + ' su ' + repNum(c.attese) + ' voci attese)</p>' +
+          '<p class="meta">Segreteria (postazione): ' + kpiPctTxt(c.segreteria.pct) + ' (' + repNum(c.segreteria.fatte) + '/' + repNum(c.segreteria.attese) + ')' +
+          ' · ASO (assegnatarie dai Turni): ' + kpiPctTxt(c.aso.pct) + ' (' + repNum(c.aso.fatte) + '/' + repNum(c.aso.attese) + ')' +
+          ' · Voci periodiche: ' + repNum(c.periodicheFatte) + '/' + repNum(c.periodicheAttese) + '</p>';
+        if (c.vociNonFatte && c.vociNonFatte.length) {
+          h += '<p class="meta"><strong>Voci non fatte più frequenti:</strong></p>' + c.vociNonFatte.map(x =>
+            '<p class="meta">• ' + esc(x.voce) + ' (' + esc(x.ruolo) + ' · ' + esc(x.momento) + ') — ' + repNum(x.volte) + ' volte</p>').join('');
+        }
+        h += '</div>';
+      }
+      // Compiti
+      v = kpiAreaVuota('☑️ Compiti — KPI del mese', res.compiti);
+      if (v) h += v; else {
+        const t = res.compiti;
+        h += '<div class="card"><h3 style="margin-top:0;">☑️ Compiti — KPI del mese</h3>' +
+          '<p>Assegnati nel mese: <strong>' + repNum(t.assegnati) + '</strong> · Completati nel mese: <strong>' + repNum(t.completati) + '</strong></p>' +
+          '<p>Completati in tempo: ' + repNum(t.inTempo) + ' · in ritardo: ' + repNum(t.inRitardo) +
+          ' · in tempo: <strong>' + kpiPctTxt(t.pctInTempo) + '</strong></p>' +
+          '<p>Prese visione (nuovi compiti): lette ' + repNum(t.letti) + ' · non lette <strong>' + repNum(t.nonLetti) + '</strong>' +
+          ' · tempo medio di lettura: ' + kpiMinTxt(t.tempoLetturaMedioMin) + '</p>' +
+          '<p>Domande al titolare nel mese: <strong>' + repNum(t.domandeTitolare) + '</strong>' +
+          ' (con proposta: ' + repNum(t.domandeConProposta) + ') — KPI «decisioni che arrivano al titolare», attivo dal 1/2/2027</p>' +
+          '<p>Compiti scaduti e ancora aperti: <strong>' + repNum(t.scadutiAperti) + '</strong></p></div>';
+      }
+      // Coperture
+      v = kpiAreaVuota('🧩 Coperture — KPI del mese', res.coperture);
+      if (v) h += v; else {
+        const c = res.coperture;
+        const tipi = Object.keys(c.perTipo || {}).map(k => k + ': ' + c.perTipo[k]).join(' · ');
+        h += '<div class="card"><h3 style="margin-top:0;">🧩 Coperture — KPI del mese</h3>' +
+          '<p>Buchi nelle date del mese: <strong>' + repNum(c.buchi) + '</strong>' + (tipi ? ' (' + esc(tipi) + ')' : '') + '</p>' +
+          '<p>Proposte di copertura create nel mese: ' + repNum(c.proposteCreate) +
+          ' · <strong>applicate (buchi risolti): ' + repNum(c.proposteApplicate) + '</strong></p>' +
+          '<p class="meta">' + esc(c.notaBuchi || '') + ' ' + esc(c.notaRisolti || '') + '</p>';
+        if (c.elenco && c.elenco.length) {
+          h += c.elenco.map(b =>
+            '<p class="meta">• ' + esc(b.data || '') + ' — ' + esc(b.dettaglio || b.tipo || '') + '</p>').join('');
+        }
+        h += '</div>';
+      }
+      // Comunicazioni
+      v = kpiAreaVuota('📬 Comunicazioni — KPI del mese', res.comunicazioni);
+      if (v) h += v; else {
+        const c = res.comunicazioni;
+        h += '<div class="card"><h3 style="margin-top:0;">📬 Comunicazioni — KPI del mese</h3>' +
+          '<p>Inviate nel mese: <strong>' + repNum(c.inviate) + '</strong> · Consegne ai destinatari: ' + repNum(c.ricevute) + '</p>' +
+          '<p>Lette: <strong>' + kpiPctTxt(c.pctLette) + '</strong> (' + repNum(c.lette) + ' lette · ' + repNum(c.nonLette) + ' non lette)' +
+          ' · Prese visione: ' + repNum(c.pvFatte) + ' fatte · <strong>' + repNum(c.pvMancanti) + ' mancanti</strong> (su ' + repNum(c.pvRichieste) + ' richieste)</p></div>';
+      }
+      // Laboratori
+      v = kpiAreaVuota('🦷 Laboratori — KPI del mese', res.laboratori);
+      if (v) h += v; else {
+        const l = res.laboratori;
+        h += '<div class="card"><h3 style="margin-top:0;">🦷 Laboratori — KPI del mese</h3>' +
+          '<p>Consegne nel mese: <strong>' + repNum(l.consegne) + '</strong> · In data: <strong>' + kpiPctTxt(l.pctInData) + '</strong>' +
+          ' (' + repNum(l.inData) + ' in data · ' + repNum(l.inRitardo) + ' in ritardo, su ' + repNum(l.conScadenza) + ' con scadenza registrata)</p>' +
+          '<p>Rifacimenti nel mese: <strong>' + repNum((l.rifacimenti || []).length) + '</strong></p>';
+        if (l.rifacimenti && l.rifacimenti.length) {
+          h += l.rifacimenti.map(r =>
+            '<p class="meta">• ' + esc(r.lab) + ' · pratica ' + esc(r.num) + ' — causa: ' + esc(r.causa) + '</p>').join('');
+        }
+        h += '</div>';
+      }
+      // Magazzino
+      v = kpiAreaVuota('📦 Magazzino — KPI del mese', res.magazzino);
+      if (v) h += v; else {
+        const m = res.magazzino;
+        const forn = Object.keys(m.perFornitore || {}).map(k => esc(k) + ': ' + m.perFornitore[k]).join(' · ');
+        h += '<div class="card"><h3 style="margin-top:0;">📦 Magazzino — KPI del mese</h3>' +
+          '<p>Richieste nel mese: <strong>' + repNum(m.richieste) + '</strong>' + (forn ? ' (' + forn + ')' : '') + '</p>' +
+          '<p>Ordinati nel mese: ' + repNum(m.ordinati) + ' · di cui parziali: <strong>' + repNum(m.parziali) + '</strong></p>' +
+          '<p>Rientrati nel mese: ' + repNum(m.rientrati) + ' · tempo medio ordine → rientro: ' + kpiOreTxt(m.tempoMedioOrdineRientroOre) +
+          ' · Bolle difformi: <strong>' + repNum(m.bolleDifformi) + '</strong></p>';
+        if (m.elencoDifformi && m.elencoDifformi.length) {
+          h += m.elencoDifformi.map(x =>
+            '<p class="meta">• ' + esc(x.materiale) + ' (' + esc(x.fornitore) + ')' + (x.nota ? ' — ' + esc(x.nota) : '') + '</p>').join('');
+        }
+        h += '</div>';
+      }
+      // Dettaglio per persona
+      if (res.persone && res.persone.length) {
+        h += '<div class="card"><h3 style="margin-top:0;">👥 Dettaglio per persona — ' + esc(res.etichetta || '') + '</h3>' +
+          '<div style="overflow-x:auto;"><table><thead><tr>' +
+          '<th style="text-align:left;">Persona</th><th>Ticket presi (tempo medio)</th><th>Palla ricevute</th>' +
+          '<th>Compiti assegnati · completati</th><th>In tempo · in ritardo</th><th>Letture compiti (tempo medio)</th>' +
+          '<th>Domande al titolare</th><th>Checklist</th><th>Comunicazioni lette · non lette</th>' +
+          '</tr></thead><tbody>';
+        h += res.persone.map(p =>
+          '<tr><td><strong>' + esc(p.nome) + '</strong></td>' +
+          '<td>' + repNum(p.ticketPrese) + ' (' + kpiMinTxt(p.ticketTempoMedioMin) + ')</td>' +
+          '<td>' + repNum(p.pallaRicevute) + '</td>' +
+          '<td>' + repNum(p.compitiAssegnati) + ' · ' + repNum(p.compitiCompletati) + '</td>' +
+          '<td>' + repNum(p.compitiInTempo) + ' · ' + repNum(p.compitiInRitardo) + '</td>' +
+          '<td>' + repNum(p.compitiLetti) + ' letti · ' + repNum(p.compitiNonLetti) + ' non letti (' + kpiMinTxt(p.tempoLetturaMedioMin) + ')</td>' +
+          '<td>' + repNum(p.domandeRicevute) + '</td>' +
+          '<td>' + (p.chkAttese ? kpiPctTxt(p.checklistPct) + ' (' + repNum(p.chkFatte) + '/' + repNum(p.chkAttese) + ')' : '—') + '</td>' +
+          '<td>' + repNum(p.comLette) + ' · ' + repNum(p.comNonLette) + '</td></tr>').join('');
+        h += '</tbody></table></div></div>';
+      } else {
+        h += '<div class="card"><h3 style="margin-top:0;">👥 Dettaglio per persona</h3><p class="meta">Nessuna attività registrata nel mese.</p></div>';
+      }
+      box.innerHTML = h;
+    }
+
     async function installaBackup() {
       const msg = document.getElementById('reportBackupMsg');
       msg.className = 'msg'; msg.textContent = 'Installazione e backup di prova in corso (può richiedere un minuto)…';
