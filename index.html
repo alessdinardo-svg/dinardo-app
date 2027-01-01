@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.19.0</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.20.0</title>
   <style>
     :root {
       --bg: #f2f6fa; --card: #ffffff; --nero: #0a2a47; --oro: #96690a;
@@ -375,7 +375,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.19.0</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.20.0</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -419,7 +419,6 @@
         <button class="side-btn" data-view="turni" onclick="switchView('turni')"><span class="ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect class="ia" x="3" y="4.5" width="18" height="17" rx="2"/><path class="ib" d="M8 2.5v4M16 2.5v4"/><path class="ia" d="M3 9.5h18"/><circle class="fb" cx="8.2" cy="13.5" r="1.15"/><circle class="fb" cx="12" cy="13.5" r="1.15"/><circle class="fb" cx="15.8" cy="13.5" r="1.15"/><circle class="fb" cx="8.2" cy="17.5" r="1.15"/><circle class="fb" cx="12" cy="17.5" r="1.15"/></svg></span><span class="side-label">Turni</span></button>
         <button class="side-btn" data-view="chiamate" onclick="switchView('chiamate')"><span class="ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/><path class="ib" d="M15.8 2.7a7.5 7.5 0 0 1 5.5 5.5"/></svg></span><span class="side-label">Chiamate/Ticket</span></button>
         <button class="side-btn" data-view="protocolli" onclick="switchView('protocolli')"><span class="ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path class="ia" d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path class="ib" d="M8.5 6.5h7"/></svg></span><span class="side-label">Protocolli</span></button>
-        <button class="side-btn" data-view="scadenziario" onclick="switchView('scadenziario')"><span class="ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect class="ia" x="2.5" y="4.5" width="15" height="16" rx="2"/><path class="ib" d="M6.5 2.5v4M13.5 2.5v4"/><path class="ia" d="M2.5 9.5h15"/><circle class="ib" cx="17.2" cy="17.2" r="4.4"/><path class="ib" d="M17.2 14.7v2.5l1.8 1.1"/></svg></span><span class="side-label">Scadenziario</span></button>
         <button class="side-btn" data-view="richieste" onclick="switchView('richieste')"><span class="ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle class="ia" cx="8.5" cy="7" r="4"/><path class="ib" d="M20 8v6M23 11H17"/></svg></span><span class="side-label">Richieste</span><span class="side-count" id="sideCountRichieste"></span></button>
         <button class="side-btn" id="sideCoperture" data-view="coperture" onclick="switchView('coperture')"><span class="ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="m17 1 4 4-4 4"/><path class="ia" d="M3 11V9a4 4 0 0 1 4-4h14"/><path class="ib" d="m7 23-4-4 4-4"/><path class="ib" d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span><span class="side-label">Coperture</span><span class="side-count" id="sideCountCoperture"></span></button>
         <button class="side-btn" data-view="comunicazioni" onclick="switchView('comunicazioni')"><span class="ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect class="ia" x="2" y="4.5" width="20" height="15" rx="2"/><path class="ib" d="m22 6.5-10 7L2 6.5"/></svg></span><span class="side-label">Comunicazioni</span><span class="side-count" id="sideCountComunicazioni"></span></button>
@@ -444,7 +443,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.19.0</div>
+          <div class="hdr-sub">Gestionale · v3.20.0</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -472,7 +471,6 @@
             <button class="mod-tile" onclick="switchView('comunicazioni')"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect class="ia" x="2" y="4.5" width="20" height="15" rx="2"/><path class="ib" d="m22 6.5-10 7L2 6.5"/></svg><span class="mt-label">Comunicazioni</span><span class="tile-count mt-count" id="countComunicazioni"></span></button>
             <button class="mod-tile" onclick="switchView('richieste')"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle class="ia" cx="8.5" cy="7" r="4"/><path class="ib" d="M20 8v6M23 11H17"/></svg><span class="mt-label">Richieste</span><span class="tile-count mt-count" id="countRichieste"></span></button>
             <button class="mod-tile" id="tileCoperture" onclick="switchView('coperture')"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="m17 1 4 4-4 4"/><path class="ia" d="M3 11V9a4 4 0 0 1 4-4h14"/><path class="ib" d="m7 23-4-4 4-4"/><path class="ib" d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span class="mt-label">Coperture</span><span class="tile-count mt-count" id="countCoperture"></span></button>
-            <button class="mod-tile" onclick="switchView('scadenziario')"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect class="ia" x="2.5" y="4.5" width="15" height="16" rx="2"/><path class="ib" d="M6.5 2.5v4M13.5 2.5v4"/><path class="ia" d="M2.5 9.5h15"/><circle class="ib" cx="17.2" cy="17.2" r="4.4"/><path class="ib" d="M17.2 14.7v2.5l1.8 1.1"/></svg><span class="mt-label">Scadenziario</span></button>
             <button class="mod-tile" id="tileProposte" onclick="switchView('proposte')"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/><path class="ib" d="m15 5 4 4"/></svg><span class="mt-label">Proposte protocolli</span></button>
             <button class="mod-tile" onclick="apriOrganigramma()"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle class="ia" cx="9" cy="7" r="4"/><path class="ib" d="M23 21v-2a4 4 0 0 0-3-3.87"/><path class="ib" d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="mt-label">Organigramma</span></button>
             <button class="mod-tile" id="tileAudit" onclick="switchView('audit')"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M12 22s8-3.6 8-10V5.2L12 2 4 5.2V12c0 6.4 8 10 8 10z"/><path class="ib" d="m8.8 11.5 2.4 2.5 4.2-4.4"/></svg><span class="mt-label">Accessi &amp; Firme</span></button>
@@ -508,9 +506,6 @@
             <div id="oggiCompiti"><div class="card"><p class="meta">Caricamento…</p></div></div>
           </div>
 
-          <div class="oggi-col">
-            <div class="sec-title">Le mie scadenze</div>
-            <div id="oggiScadenze"><div class="card"><p class="meta">Caricamento…</p></div></div>
           </div>
 
           <div class="oggi-col">
@@ -770,15 +765,6 @@
           <div id="protocolloDettaglio">Caricamento…</div>
         </section>
 
-        <!-- ========== SCADENZIARIO ========== -->
-        <section id="view-scadenziario" class="hidden">
-          <div class="sec-title">Scadenziario</div>
-          <div class="chips">
-            <button class="chip" id="chipScadTutte" onclick="setScadFiltro(false)">Tutte</button>
-            <button class="chip" id="chipScadMie" onclick="setScadFiltro(true)">Solo le mie</button>
-          </div>
-          <div id="scadenzeContainer">Caricamento…</div>
-        </section>
 
         <!-- ========== PROPOSTE (Enrica / titolari) ========== -->
         <section id="view-proposte" class="hidden">
@@ -881,6 +867,22 @@
         <section id="view-checklist" class="hidden">
           <div class="sec-title">✅ Checklist giornaliere</div>
           <div id="chkMie"></div>
+          <div class="sec-title">Vista per periodo</div>
+          <div class="card">
+            <div class="chips">
+              <button class="chip" id="chipPerG" onclick="setChkPeriodo('Giornaliera')">Giornaliere</button>
+              <button class="chip" id="chipPerS" onclick="setChkPeriodo('Settimanale')">Settimanali</button>
+              <button class="chip" id="chipPerM" onclick="setChkPeriodo('Mensile')">Mensili</button>
+            </div>
+            <div class="turni-nav">
+              <button class="btn-back" style="margin:0;" onclick="chkPeriodoNav(-1)">◀</button>
+              <strong id="chkPeriodoEtichetta" style="flex:1;text-align:center;">…</strong>
+              <button class="btn-back" style="margin:0;" onclick="chkPeriodoNav(1)">▶</button>
+              <button class="btn-back" style="margin:0;" onclick="chkPeriodoOggi()">Oggi</button>
+            </div>
+            <div id="chkPeriodi"><p class="meta">Caricamento…</p></div>
+            <p class="meta">Sfogli i periodi come un'agenda: le voci giornaliere mostrano lo stato del giorno scelto; quelle settimanali e mensili si firmano una sola volta nel periodo e restano firmate. La home «Oggi» mostra sempre e solo le voci di oggi.</p>
+          </div>
           <div id="chkAdmin"></div>
           <div id="chkModelliWrap" class="hidden">
             <div class="sec-title">Modelli checklist (titolari ed Enrica)</div>
@@ -891,6 +893,9 @@
               <select id="chkRuolo"><option>Segreteria</option><option>ASO</option></select>
               <label>Momento</label>
               <select id="chkMomento"><option>Apertura</option><option>Chiusura</option></select>
+              <label>Frequenza</label>
+              <select id="chkFrequenza"><option>Giornaliera</option><option>Settimanale</option><option>Mensile</option></select>
+              <p class="meta" style="margin:2px 0 8px;">Con frequenza Settimanale o Mensile la voce sta nella sua sezione periodica (il Momento viene impostato di conseguenza), non compare nella home e si firma una sola volta nel periodo.</p>
               <label>Voce breve (titolo mostrato in lista)</label>
               <input id="chkVoceBreve" placeholder="Es. Controllare quanti bolli abbiamo">
               <label>Voce — testo completo (dettaglio, dai protocolli)</label>
@@ -1172,7 +1177,7 @@
           </div>
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.19.0</p>
+            <p><strong>Installata:</strong> v3.20.0</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1245,14 +1250,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.19.0';
+    const VERSIONE_APP = 'v3.20.0';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
 
     // v3.12.0: cache in memoria delle letture (90 secondi). Cambiare sezione
     // non ricarica dati gia' presi; ogni scrittura riuscita svuota la cache.
-    const AZIONI_LETTURA = { get_turni: 1, get_compiti: 1, get_protocolli: 1, get_laboratori: 1, get_chiamate: 1, get_chiamata: 1, get_scadenziario: 1, get_scadenze_pagamenti: 1, get_richieste: 1, get_coperture: 1, get_comunicazioni: 1, get_rx: 1, get_udi: 1, get_checklist_oggi: 1, get_checklist_admin: 1, get_modelli_checklist: 1, get_proposte: 1, get_audit: 1, get_app_status: 1, get_riepilogo_v37: 1, load_all: 1, get_pratica_lab: 1, get_suggerimenti: 1, get_report: 1, get_magazzino: 1 };
+    const AZIONI_LETTURA = { get_turni: 1, get_compiti: 1, get_protocolli: 1, get_laboratori: 1, get_chiamate: 1, get_chiamata: 1, get_scadenze_pagamenti: 1, get_richieste: 1, get_coperture: 1, get_comunicazioni: 1, get_rx: 1, get_udi: 1, get_checklist_oggi: 1, get_checklist_admin: 1, get_modelli_checklist: 1, get_checklist_periodi: 1, get_proposte: 1, get_audit: 1, get_app_status: 1, get_riepilogo_v37: 1, load_all: 1, get_pratica_lab: 1, get_suggerimenti: 1, get_report: 1, get_magazzino: 1 };
     const _cacheLetture = {};
     const CACHE_LETTURE_MS = 90000;
     async function apiPost(payload) {
@@ -1523,14 +1528,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       switchView('oggi');
       loadProtocolliLight();
       loadOggiCompiti();
-      loadScadenze();
       loadTurni();
       loadAppStatus();
       loadRiepilogoV37();
       loadChecklistOggi();
       // Refresh automatico leggero ogni 90 secondi (come la sync del gestionale Muse).
       setInterval(() => {
-        if (currentUser && !document.hidden) { loadOggiCompiti(); loadScadenze(); loadAppStatus(); loadRiepilogoV37(); loadChecklistOggi(); }
+        if (currentUser && !document.hidden) { loadOggiCompiti(); loadAppStatus(); loadRiepilogoV37(); loadChecklistOggi(); }
       }, 90000);
       // v3.19: se l'app è stata aperta da un QR di accesso PC, mostro la conferma.
       controllaQrPending();
@@ -1570,10 +1574,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     // --- NAVIGAZIONE (barra nera: Oggi · Compiti · Turni · Chiamate · Altro) ---
     const NAVMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate', altro: 'altro',
-                     protocolli: 'altro', protocollo: 'altro', scadenziario: 'altro', proposte: 'altro', audit: 'altro',
+                     protocolli: 'altro', protocollo: 'altro', proposte: 'altro', audit: 'altro',
                      richieste: 'altro', coperture: 'altro', comunicazioni: 'altro', checklist: 'altro', 'scadenze-pagamenti': 'altro', laboratori: 'altro', 'pratica-lab': 'altro', rx: 'altro', udi: 'altro', privacy: 'altro', suggerimenti: 'altro', report: 'altro' };
     function switchView(v) {
-      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'scadenziario', 'proposte', 'audit', 'richieste', 'coperture', 'comunicazioni', 'checklist', 'scadenze-pagamenti', 'laboratori', 'pratica-lab', 'rx', 'udi', 'privacy', 'suggerimenti', 'report', 'magazzino']
+      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'proposte', 'audit', 'richieste', 'coperture', 'comunicazioni', 'checklist', 'scadenze-pagamenti', 'laboratori', 'pratica-lab', 'rx', 'udi', 'privacy', 'suggerimenti', 'report', 'magazzino']
         .forEach(id => document.getElementById('view-' + id).classList.toggle('hidden', id !== v));
       const nav = NAVMAP[v];
       ['oggi', 'compiti', 'turni', 'chiamate', 'altro'].forEach(id =>
@@ -1584,7 +1588,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (v === 'compiti') loadCompiti();
       if (v === 'chiamate') loadChiamate();
       if (v === 'turni') loadTurni();
-      if (v === 'scadenziario') loadScadenze();
       if (v === 'proposte') loadProposte();
       if (v === 'audit') loadAudit();
       if (v === 'richieste') loadRichieste();
@@ -1602,7 +1605,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     // --- SIDEBAR PC (v3.9): evidenzia la voce della vista corrente ---
     const SIDEMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate',
-                      protocolli: 'protocolli', protocollo: 'protocolli', scadenziario: 'scadenziario', proposte: 'proposte', audit: 'audit',
+                      protocolli: 'protocolli', protocollo: 'protocolli', proposte: 'proposte', audit: 'audit',
                       richieste: 'richieste', coperture: 'coperture', comunicazioni: 'comunicazioni', checklist: 'checklist', 'scadenze-pagamenti': 'scadenze-pagamenti', laboratori: 'laboratori', 'pratica-lab': 'laboratori', rx: 'rx', udi: 'udi', privacy: 'privacy', altro: null, suggerimenti: 'suggerimenti', report: 'report', magazzino: 'magazzino' };
     function syncSidebar(v) {
       const target = SIDEMAP[v];
@@ -2451,61 +2454,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const miei = (m ? m.turni : []).filter(t => t.data === oggiIso && stessoNomeClient(t.persona));
       box.innerHTML = miei.length ? miei.map(turnoCard).join('')
         : '<div class="card"><p class="meta">Nessun turno a tuo nome per oggi (studio chiuso o dato da confermare).</p></div>';
-    }
-
-    // ================= SCADENZIARIO =================
-    let scadenzeData = [];
-    let scadSoloMie = false;
-    function setScadFiltro(mie) {
-      scadSoloMie = mie;
-      document.getElementById('chipScadTutte').classList.toggle('active', !mie);
-      document.getElementById('chipScadMie').classList.toggle('active', mie);
-      renderScadenze();
-    }
-    function scadDiMe(s) {
-      const resp = (s.responsabile || '').toLowerCase();
-      if (!resp) return false;
-      return resp.includes(currentUser.nome.toLowerCase()) ||
-        resp.includes((currentUser.ruolo || '').toLowerCase());
-    }
-    async function loadScadenze() {
-      try {
-        const data = await apiPost({ action: 'get_scadenziario' });
-        if (data.ok) { scadenzeData = data.items || []; renderScadenze(); renderOggiScadenze(); }
-      } catch (e) {}
-    }
-    function scadenzaCard(s) {
-      return '<div class="card">' +
-        '<span class="badge b-teal">' + esc(s.frequenza) + '</span>' +
-        '<span class="badge ' + (s.stato === 'Completata' ? 'b-ok' : 'b-giallo') + '">' + esc(s.stato) + '</span>' +
-        '<h3>' + esc(s.titolo) + '</h3>' +
-        '<p><strong>Scadenza:</strong> ' + esc(s.dataScadenza) + ' · <strong>Resp.:</strong> ' + esc(s.responsabile) + '</p>' +
-        (s.ultimaFirma ? '<p style="color:var(--ok);font-size:12px;"><strong>Firmato da:</strong> ' + esc(s.ultimaFirma) + ' (' + esc(s.dataFirma) + ')</p>' : '') +
-        (s.stato !== 'Completata' ? '<button class="btn btn-petrolio btn-small" data-firma="' + esc(s.id) + '">Firma &amp; Completa</button>' : '') +
-        '</div>';
-    }
-    function bindFirme(box) {
-      box.querySelectorAll('[data-firma]').forEach(b =>
-        b.addEventListener('click', () => firmaScadenza(b.dataset.firma)));
-    }
-    function renderScadenze() {
-      const box = document.getElementById('scadenzeContainer');
-      const items = scadSoloMie ? scadenzeData.filter(scadDiMe) : scadenzeData;
-      box.innerHTML = items.length ? items.map(scadenzaCard).join('')
-        : '<div class="card"><p>Nessuna scadenza registrata.</p></div>';
-      bindFirme(box);
-    }
-    function renderOggiScadenze() {
-      const box = document.getElementById('oggiScadenze');
-      const items = scadenzeData.filter(s => s.stato !== 'Completata' && scadDiMe(s)).slice(0, 5);
-      box.innerHTML = items.length ? items.map(scadenzaCard).join('')
-        : '<div class="card"><p class="meta">Nessuna scadenza aperta a tuo nome.</p></div>';
-      bindFirme(box);
-    }
-    async function firmaScadenza(id) {
-      const res = await apiPost({ action: 'firma_scadenza', id });
-      alert(res.ok ? res.msg : res.error);
-      if (res.ok) loadScadenze(); // ricarico SOLO lo scadenziario
     }
 
     // ================= PROPOSTE =================
@@ -4390,6 +4338,75 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
     }
 
+    // ================= VISTA PER PERIODO CHECKLIST (v3.20) =================
+    // Solo dentro il modulo Checklist: si sfogliano giorni, settimane e
+    // mesi come un'agenda. La home «Oggi» resta senza filtri e mostra
+    // solo le voci del giorno (loadChecklistOggi, invariata).
+    let chkPerFreq = 'Giornaliera';
+    let chkPerRif = isoData(new Date());
+
+    function setChkPeriodo(freq) {
+      chkPerFreq = freq;
+      chkPerRif = isoData(new Date());
+      loadChecklistPeriodi();
+    }
+    function chkPeriodoOggi() {
+      chkPerRif = isoData(new Date());
+      loadChecklistPeriodi();
+    }
+    function chkPeriodoNav(dir) {
+      const d = parseIsoData(chkPerRif);
+      if (chkPerFreq === 'Giornaliera') d.setDate(d.getDate() + dir);
+      else if (chkPerFreq === 'Settimanale') d.setDate(d.getDate() + dir * 7);
+      else d.setMonth(d.getMonth() + dir);
+      chkPerRif = isoData(d);
+      loadChecklistPeriodi();
+    }
+    function chkDataBreve(iso) {
+      if (!iso) return '';
+      const p = String(iso).split('-');
+      return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso;
+    }
+    function chkPeriodoGruppoHtml(g, freq) {
+      const fatte = g.voci.filter(v => v.fatta).length;
+      let h = '<div class="chk-gruppo"><div class="chk-head"><strong>' + esc(g.ruolo) + ' · ' + esc(g.momento) + '</strong>' +
+        '<span class="meta">' + (g.entroLe ? 'entro le ' + esc(g.entroLe) + ' · ' : '') + fatte + '/' + g.voci.length + '</span></div>';
+      g.voci.forEach(v => {
+        const breve = esc(v.voceBreve || v.voce);
+        if (v.fatta) {
+          h += '<div class="chk-row chk-done"><span class="chk-box">✅</span><span class="chk-voce">' + breve +
+            '</span><span class="meta chk-firma">' + esc(v.firma) + (v.dataFirma ? ' · ' + chkDataBreve(v.dataFirma) : '') + (v.orario ? ' ' + esc(v.orario) : '') + '</span>' +
+            '<button class="chk-exp" onclick="toggleChkDet(\'per-' + v.id + '\')">testo ▾</button></div>' + chkDettHtml(v, 'per-' + v.id);
+        } else if (v.puoFirmare) {
+          h += '<div class="chk-row"><button class="chk-main" onclick="completaVoceChk(\'' + v.id + '\', this)"><span class="chk-box">⬜</span><span class="chk-voce">' + breve + '</span></button>' +
+            '<button class="chk-exp" onclick="toggleChkDet(\'per-' + v.id + '\')">testo ▾</button></div>' + chkDettHtml(v, 'per-' + v.id);
+        } else {
+          h += '<div class="chk-row"><span class="chk-box">⬜</span><span class="chk-voce">' + breve + '</span>' +
+            '<button class="chk-exp" onclick="toggleChkDet(\'per-' + v.id + '\')">testo ▾</button></div>' + chkDettHtml(v, 'per-' + v.id);
+        }
+      });
+      return h + '</div>';
+    }
+    async function loadChecklistPeriodi() {
+      const box = document.getElementById('chkPeriodi');
+      if (!box) return;
+      ['Giornaliera', 'Settimanale', 'Mensile'].forEach(f => {
+        const c = document.getElementById('chipPer' + f.charAt(0));
+        if (c) c.classList.toggle('active', f === chkPerFreq);
+      });
+      try {
+        const r = await apiPost({ action: 'get_checklist_periodi', frequenza: chkPerFreq, riferimento: chkPerRif });
+        if (!r || !r.ok) { box.innerHTML = '<p class="meta">Errore di caricamento.</p>'; return; }
+        document.getElementById('chkPeriodoEtichetta').textContent = r.etichetta + (r.corrente ? '' : ' (non è il periodo corrente)');
+        if (r.chiuso) { box.innerHTML = '<p class="meta">Studio chiuso: nessuna checklist prevista per questo giorno.</p>'; return; }
+        if (!r.gruppi || !r.gruppi.length) {
+          box.innerHTML = '<p class="meta">Nessuna voce per questo periodo.</p>';
+          return;
+        }
+        box.innerHTML = r.gruppi.map(g => chkPeriodoGruppoHtml(g, chkPerFreq)).join('');
+      } catch (e) { box.innerHTML = '<p class="meta">Errore di rete.</p>'; }
+    }
+
     async function loadChecklistView() {
       const mie = document.getElementById('chkMie');
       const adm = document.getElementById('chkAdmin');
@@ -4398,6 +4415,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       mie.innerHTML = '<div class="card"><p class="meta">Caricamento…</p></div>';
       adm.innerHTML = '';
       wrap.classList.add('hidden');
+      loadChecklistPeriodi();
       try {
         const r = await apiPost({ action: 'get_checklist_oggi' });
         if (r && r.ok && r.chiuso) {
@@ -4453,7 +4471,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       Object.keys(gruppi).sort().forEach(k => {
         h += '<p style="margin:10px 0 4px;"><strong>' + esc(k) + '</strong></p>';
         gruppi[k].sort((a, b) => a.ordine - b.ordine).forEach(m => {
-          h += '<div class="chk-row"><span class="chk-voce"><strong>' + esc(m.voceBreve || m.voce) + '</strong><br><span class="meta">' + esc(m.voce) + '</span></span><span class="meta">entro ' + esc(m.entroLe) + (m.attiva ? '' : ' · DISATTIVA') + '</span>' +
+          h += '<div class="chk-row"><span class="chk-voce"><strong>' + esc(m.voceBreve || m.voce) + '</strong><br><span class="meta">' + esc(m.voce) + '</span></span><span class="meta">' + (m.frequenza && m.frequenza !== 'Giornaliera' ? esc(m.frequenza) + ' · ' : '') + 'entro ' + esc(m.entroLe) + (m.attiva ? '' : ' · DISATTIVA') + '</span>' +
             '<button class="btn-back" style="margin:0;" onclick="modificaModelloChk(\'' + m.id + '\')">Modifica</button></div>';
         });
       });
@@ -4466,7 +4484,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!m) return;
       document.getElementById('chkId').value = m.id;
       document.getElementById('chkRuolo').value = m.ruolo;
-      document.getElementById('chkMomento').value = m.momento;
+      document.getElementById('chkFrequenza').value = m.frequenza || 'Giornaliera';
+      document.getElementById('chkMomento').value = (m.frequenza && m.frequenza !== 'Giornaliera') ? 'Apertura' : m.momento;
       document.getElementById('chkVoceBreve').value = m.voceBreve || '';
       document.getElementById('chkVoce').value = m.voce;
       document.getElementById('chkOrdine').value = m.ordine;
@@ -4478,6 +4497,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function resetFormModelloChk() {
       document.getElementById('chkId').value = '';
+      document.getElementById('chkFrequenza').value = 'Giornaliera';
       document.getElementById('chkVoceBreve').value = '';
       document.getElementById('chkVoce').value = '';
       document.getElementById('chkOrdine').value = 1;
@@ -4487,11 +4507,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
 
     async function salvaModelloChk() {
+      const freq = document.getElementById('chkFrequenza').value;
       const payload = {
         action: 'salva_modello_checklist',
         id: document.getElementById('chkId').value,
         ruolo: document.getElementById('chkRuolo').value,
-        momento: document.getElementById('chkMomento').value,
+        momento: freq !== 'Giornaliera' ? freq : document.getElementById('chkMomento').value,
+        frequenza: freq,
         voce: document.getElementById('chkVoce').value.trim(),
         voceBreve: document.getElementById('chkVoceBreve').value.trim(),
         ordine: document.getElementById('chkOrdine').value,
