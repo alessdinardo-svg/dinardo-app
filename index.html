@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.26.0</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.27.0</title>
   <style>
     :root {
       --bg: #f2f6fa; --card: #ffffff; --nero: #0a2a47; --oro: #96690a;
@@ -425,7 +425,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.26.0</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.27.0</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -496,7 +496,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.26.0</div>
+          <div class="hdr-sub">Gestionale · v3.27.0</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -1378,7 +1378,7 @@
           </div>
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.26.0</p>
+            <p><strong>Installata:</strong> v3.27.0</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1452,7 +1452,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.26.0';
+    const VERSIONE_APP = 'v3.27.0';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -3283,6 +3283,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         h += '<p class="meta">Nessun movimento nel registro per questa vista: i totali compaiono quando le pratiche vengono chiuse.</p>';
       }
       h += '</div>';
+      const pers = data.spesePersonali || {};
+      if (pers.conteggio > 0) {
+        h += '<div class="card"><strong>💼 Spese personali — canale titolari</strong>' +
+          '<p class="riepilogo-compiti">Totale in attesa di conguaglio: ' + prEuro(pers.totale) + '</p>' +
+          '<p class="meta">Spese personali pagate con strumenti dello studio (e viceversa): fuori dai totali MOL, si chiudono all’incrocio mensile estratto conto ↔ documenti.</p>';
+        if (pers.righe && pers.righe.length) {
+          h += '<div class="table-wrap"><table><tr><th>Data</th><th>Descrizione</th><th>Fornitore</th><th>Note</th><th>Importo</th></tr>' +
+            pers.righe.map(r => '<tr><td>' + prFmt(r[campoData]) + '</td><td>' + esc(r.descrizione) + '</td><td>' +
+              esc(r.fornitore) + '</td><td>' + esc(r.note) + '</td><td>' + prEuro(r.importoNum) + '</td></tr>').join('') +
+            '</table></div>';
+        }
+        h += '</div>';
+      }
       const ecc = data.eccezioni || {};
       if ((ecc.praticheScadute && ecc.praticheScadute.length) || (ecc.senzaClassificazione && ecc.senzaClassificazione.length)) {
         h += '<div class="card" style="border:2px solid #c62828;"><h3 style="margin-top:0;">⚠️ Eccezioni</h3>';
