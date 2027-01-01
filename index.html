@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.25.0</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.26.0</title>
   <style>
     :root {
       --bg: #f2f6fa; --card: #ffffff; --nero: #0a2a47; --oro: #96690a;
@@ -425,7 +425,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.25.0</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.26.0</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -483,6 +483,7 @@
         <button class="side-btn" onclick="apriOrganigramma()"><span class="ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle class="ia" cx="9" cy="7" r="4"/><path class="ib" d="M23 21v-2a4 4 0 0 0-3-3.87"/><path class="ib" d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="side-label">Organigramma</span></button>
         <button class="side-btn" id="sideAudit" data-view="audit" onclick="switchView('audit')"><span class="ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M12 22s8-3.6 8-10V5.2L12 2 4 5.2V12c0 6.4 8 10 8 10z"/><path class="ib" d="m8.8 11.5 2.4 2.5 4.2-4.4"/></svg></span><span class="side-label">Accessi &amp; Firme</span></button>
         <button class="side-btn" id="sideScadPag" data-view="scadenze-pagamenti" onclick="switchView('scadenze-pagamenti')"><span class="ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect class="ia" x="2" y="6" width="20" height="12" rx="2"/><circle class="ib" cx="12" cy="12" r="2.6"/><path class="ib" d="M5.5 9.5h.01M18.5 14.5h.01"/></svg></span><span class="side-label">Scadenze e pagamenti</span></button>
+        <button class="side-btn" id="sideContabilita" data-view="contabilita" onclick="switchView('contabilita')"><span class="ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path class="ia" d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path class="ib" d="M8.5 7h8M8.5 11h5"/></svg></span><span class="side-label">Contabilità</span></button>
         <button class="side-btn" id="sideReport" data-view="report" onclick="switchView('report')"><span class="ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M3.5 20.5h17"/><path class="ia" d="M6 20v-6"/><path class="ib" d="M12 20V5"/><path class="ia" d="M18 20v-9"/></svg></span><span class="side-label">Report</span><span class="side-count" id="sideCountReport"></span></button>
         <button class="side-btn" id="sidePush" onclick="sendTestPush()"><span class="ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M18 8a6 6 0 1 0-12 0c0 7-3 8.5-3 8.5h18S18 15 18 8"/><path class="ib" d="M13.7 20.5a2 2 0 0 1-3.4 0"/></svg></span><span class="side-label">Test notifica push</span></button>
         <div class="side-gruppo">Account</div>
@@ -495,7 +496,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.25.0</div>
+          <div class="hdr-sub">Gestionale · v3.26.0</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -528,6 +529,7 @@
             <button class="mod-tile" id="tileAudit" onclick="switchView('audit')"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M12 22s8-3.6 8-10V5.2L12 2 4 5.2V12c0 6.4 8 10 8 10z"/><path class="ib" d="m8.8 11.5 2.4 2.5 4.2-4.4"/></svg><span class="mt-label">Accessi &amp; Firme</span></button>
             <button class="mod-tile" id="tileReport" onclick="switchView('report')"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M3.5 20.5h17"/><path class="ia" d="M6 20v-6"/><path class="ib" d="M12 20V5"/><path class="ia" d="M18 20v-9"/></svg><span class="mt-label">Report</span><span class="tile-count mt-count" id="countReport"></span></button>
             <button class="mod-tile" id="tileScadPag" onclick="switchView('scadenze-pagamenti')"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect class="ia" x="2" y="6" width="20" height="12" rx="2"/><circle class="ib" cx="12" cy="12" r="2.6"/><path class="ib" d="M5.5 9.5h.01M18.5 14.5h.01"/></svg><span class="mt-label">Scadenze e pagamenti</span></button>
+            <button class="mod-tile" id="tileContabilita" onclick="switchView('contabilita')"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path class="ia" d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path class="ib" d="M8.5 7h8M8.5 11h5"/></svg><span class="mt-label">Contabilità</span></button>
             </div>
           </div>
 
@@ -991,45 +993,165 @@
           <div class="card table-wrap" id="auditContainer">Caricamento…</div>
         </section>
 
-        <!-- ========== SCADENZE E PAGAMENTI (v3.9 — SOLO TITOLARI) ========== -->
+        <!-- ========== SCADENZE E PAGAMENTI (v3.26 — PRATICHE CONTABILI, SOLO TITOLARI) ========== -->
         <section id="view-scadenze-pagamenti" class="hidden">
           <div class="sec-title">Scadenze e pagamenti (solo titolari)</div>
-          <p class="meta">Scadenze burocratiche, pagamenti e voci ricorrenti dello studio. Dati nel foglio riservato Direzione: li vedono solo i titolari.</p>
-          <button class="btn btn-petrolio" style="margin-top:0;" onclick="apriFormScadPag(null)">＋ Nuova scadenza</button>
-          <div id="formScadPag" class="card hidden" style="margin-top:10px;">
-            <h3 id="formScadPagTitolo">Nuova scadenza</h3>
-            <input type="hidden" id="spId">
-            <label>Cosa</label><input id="spCosa" placeholder="Es. F24 mensile">
-            <label>Data / Ricorrenza (testo)</label><input id="spDataTesto" placeholder="Es. 16 del mese · Lun 16 febbraio 2027">
-            <label>Tipo</label><input id="spTipo" list="spTipiList" placeholder="Fiscale · Pagamento · Abbonamento · Burocratica · Previdenziale"><datalist id="spTipiList"></datalist>
-            <label>Importo</label><input id="spImporto" placeholder="Es. € 54,40 + IVA al mese">
-            <label>Metodo / Addebito</label><input id="spMetodo" placeholder="Es. Conto studio · Addebito automatico">
-            <label>Chi prepara o paga</label><input id="spChi" placeholder="Es. Commercialista / Marika">
-            <label>Stato</label>
-            <select id="spStato">
-              <option>Da fare</option><option>Da impostare</option><option>Da verificare</option>
-              <option>Da confermare</option><option>Automatica</option><option>Fatto</option>
+          <p class="meta">Pratiche contabili dello studio: ogni cosa da controllare, pagare o registrare è una pratica con i suoi passi. Le pratiche chiuse alimentano il registro del modulo Contabilità.</p>
+          <div id="prDaImpostareBox"></div>
+          <button class="btn btn-petrolio" style="margin-top:0;" onclick="apriFormPratica(null)">＋ Nuova pratica</button>
+          <button class="btn" style="margin-top:0;" onclick="apriFormModello(null)">＋ Nuovo modello</button>
+
+          <div id="formPratica" class="card hidden" style="margin-top:10px;">
+            <h3 id="formPraticaTitolo">Nuova pratica</h3>
+            <input type="hidden" id="prId">
+            <label>Titolo</label><input id="prTitolo" placeholder="Es. Fattura laboratorio Flacco — gennaio">
+            <label>Categoria</label>
+            <select id="prCategoria">
+              <option value="A">A — Ticket ricorrenti</option>
+              <option value="B" selected>B — Ticket a evento</option>
+              <option value="C">C — Automatici da registrare</option>
+              <option value="D">D — Pagamenti manuali</option>
+              <option value="E">E — Scadenze e adempimenti</option>
             </select>
+            <label>Tipo di pagamento</label>
+            <select id="prTipoPag"><option>Manuale</option><option>Automatico</option><option>Solo registrazione</option></select>
+            <label>Fornitore / beneficiario</label><input id="prFornitore" placeholder="Es. Laboratorio Flacco">
+            <label>Importo</label><input id="prImporto" placeholder="Es. 1.250,00">
+            <label>Scadenza</label><input id="prScadenza" type="date">
+            <label>Documento / riferimento mail</label><input id="prDocumento" placeholder="Es. Fattura n. 12 del 28/12 · mail del 30/12">
+            <label>Categoria MOL</label><input id="prCategoriaMOL" list="prCatMOLList" placeholder="Es. Laboratori"><datalist id="prCatMOLList"></datalist>
+            <label>Competenza (fiscale)</label><input id="prCompetenza" placeholder="Es. 2027 · mese di gennaio">
+            <label>Consumo</label>
+            <select id="prConsumo"><option value="">—</option><option>Consumo</option><option>Non consumo</option></select>
+            <label>Attrezzatura (ammortizzabile)</label>
+            <select id="prAttrezzatura"><option value="">—</option><option>Sì</option><option>No</option></select>
+            <label>Passi (uno per riga: Testo | Chi lo fa)</label>
+            <textarea id="prPassi" rows="4" placeholder="Controllo fattura | Marika&#10;Pagamento | Marika&#10;Registrazione nel registro | Marika"></textarea>
+            <label>Note</label><textarea id="prNote" rows="2"></textarea>
+            <button class="btn btn-petrolio" onclick="salvaPraticaFE()">Salva pratica</button>
+            <button class="btn" onclick="document.getElementById('formPratica').classList.add('hidden')">Annulla</button>
+            <p class="msg" id="prMsg"></p>
+          </div>
+
+          <div id="formModello" class="card hidden" style="margin-top:10px;">
+            <h3 id="formModelloTitolo">Nuovo modello ricorrente</h3>
+            <input type="hidden" id="pmId">
+            <label>Titolo</label><input id="pmTitolo" placeholder="Es. Cedolini dipendenti — stipendi">
+            <label>Categoria</label>
+            <select id="pmCategoria">
+              <option value="A">A — Ticket ricorrenti</option>
+              <option value="C">C — Automatici da registrare</option>
+              <option value="D">D — Pagamenti manuali</option>
+              <option value="E">E — Scadenze e adempimenti</option>
+            </select>
+            <label>Tipo di pagamento</label>
+            <select id="pmTipoPag"><option>Manuale</option><option>Automatico</option><option>Solo registrazione</option></select>
+            <label>Fornitore / beneficiario</label><input id="pmFornitore">
+            <label>Importo (se fisso)</label><input id="pmImporto">
             <label>Ricorrenza</label>
-            <select id="spRicorrenza"><option value="">Una tantum</option><option>Mensile</option><option>Trimestrale</option><option>Annuale</option></select>
-            <label>Prossima data</label><input id="spProssima" type="date">
-            <label>Note</label><textarea id="spNote" rows="2"></textarea>
-            <button class="btn btn-petrolio" onclick="salvaScadPag()">Salva</button>
-            <button class="btn" onclick="chiudiFormScadPag()">Annulla</button>
-            <p class="msg" id="spMsg"></p>
+            <select id="pmRicorrenza"><option value="">—</option><option>Mensile</option><option>Trimestrale</option><option>Annuale</option></select>
+            <label>Prossima data</label><input id="pmProssima" type="date">
+            <label>Categoria MOL</label><input id="pmCategoriaMOL" list="prCatMOLList">
+            <label>Competenza (fiscale)</label><input id="pmCompetenza">
+            <label>Passi (uno per riga: Testo | Chi lo fa)</label>
+            <textarea id="pmPassi" rows="4"></textarea>
+            <label>Note</label><textarea id="pmNote" rows="2"></textarea>
+            <button class="btn btn-petrolio" onclick="salvaModelloFE()">Salva modello</button>
+            <button class="btn" onclick="document.getElementById('formModello').classList.add('hidden')">Annulla</button>
+            <p class="msg" id="pmMsg"></p>
           </div>
+
+          <div id="formChiusura" class="card hidden" style="margin-top:10px;">
+            <h3 id="formChiusuraTitolo">Chiudi pratica</h3>
+            <input type="hidden" id="pcId">
+            <label>Data pagamento</label><input id="pcDataPagamento" type="date">
+            <label>Data fattura / documento</label><input id="pcDataFattura" type="date">
+            <label>Importo</label><input id="pcImporto" placeholder="Es. 1.250,00">
+            <label>Scorporo per codice tributo (solo F24: una riga per codice)</label>
+            <div id="pcScorporo"></div>
+            <button class="btn btn-small" onclick="aggiungiRigaScorporo()">＋ Riga scorporo</button>
+            <div style="margin-top:10px;">
+              <button class="btn btn-petrolio" onclick="confermaChiusuraPratica()">Conferma chiusura e firma</button>
+              <button class="btn" onclick="document.getElementById('formChiusura').classList.add('hidden')">Annulla</button>
+            </div>
+            <p class="msg" id="pcMsg"></p>
+          </div>
+
+          <div id="formImposta" class="card hidden" style="margin-top:10px;">
+            <h3 id="formImpostaTitolo">Imposta voce</h3>
+            <input type="hidden" id="piId">
+            <p class="meta" id="piDettaglio"></p>
+            <label>Titolo</label><input id="piTitolo">
+            <label>Fornitore / beneficiario</label><input id="piFornitore">
+            <label>Categoria</label>
+            <select id="piCategoria">
+              <option value="A">A — Ticket ricorrenti</option>
+              <option value="C">C — Automatici da registrare</option>
+              <option value="D">D — Pagamenti manuali</option>
+              <option value="E">E — Scadenze e adempimenti</option>
+            </select>
+            <label>Tipo di pagamento</label>
+            <select id="piTipoPag"><option>Manuale</option><option>Automatico</option><option>Solo registrazione</option></select>
+            <label>Importo</label><input id="piImporto">
+            <label>Ricorrenza</label>
+            <select id="piRicorrenza"><option>Mensile</option><option>Trimestrale</option><option>Annuale</option></select>
+            <label>Prossima scadenza</label><input id="piProssima" type="date">
+            <label>Note</label><textarea id="piNote" rows="2"></textarea>
+            <button class="btn btn-petrolio" onclick="salvaImpostaFE()">Salva e attiva la regola</button>
+            <button class="btn" onclick="document.getElementById('formImposta').classList.add('hidden')">Annulla</button>
+            <p class="msg" id="piMsg"></p>
+          </div>
+
           <div class="chips" style="margin-top:12px;">
-            <button class="chip active" data-spvista="prossime" onclick="setVistaScadPag('prossime')">Prossime</button>
-            <button class="chip" data-spvista="settimana" onclick="setVistaScadPag('settimana')">Settimana</button>
-            <button class="chip" data-spvista="mese" onclick="setVistaScadPag('mese')">Mese</button>
-            <button class="chip" data-spvista="tutte" onclick="setVistaScadPag('tutte')">Tutte</button>
-            <button class="chip" data-spvista="fatte" onclick="setVistaScadPag('fatte')">Fatte</button>
+            <button class="chip" data-prvista="giorno" onclick="setVistaPratiche('giorno')">Giorno</button>
+            <button class="chip" data-prvista="settimana" onclick="setVistaPratiche('settimana')">Settimana</button>
+            <button class="chip" data-prvista="mese" onclick="setVistaPratiche('mese')">Mese</button>
+            <button class="chip active" data-prvista="tutte" onclick="setVistaPratiche('tutte')">Tutte</button>
+            <button class="chip" data-prvista="fatte" onclick="setVistaPratiche('fatte')">Fatte</button>
           </div>
-          <div style="margin:6px 0;">
-            <select id="spFiltroTipo" onchange="renderScadPag()"><option value="">Tutti i tipi</option></select>
+          <div style="margin:6px 0;display:flex;gap:6px;flex-wrap:wrap;">
+            <select id="prFiltroCategoria" onchange="renderPratiche()" style="flex:1;min-width:130px;">
+              <option value="">Tutte le categorie</option>
+              <option value="A">A — Ricorrenti</option><option value="B">B — A evento</option>
+              <option value="C">C — Automatici</option><option value="D">D — Manuali</option>
+              <option value="E">E — Scadenze/adempimenti</option>
+            </select>
+            <select id="prFiltroStato" onchange="renderPratiche()" style="flex:1;min-width:110px;">
+              <option value="">Tutti gli stati</option><option>Da fare</option><option>In corso</option><option>Scadute</option>
+            </select>
+            <select id="prFiltroTipo" onchange="renderPratiche()" style="flex:1;min-width:130px;">
+              <option value="">Tutti i tipi di pagamento</option><option>Automatico</option><option>Manuale</option><option>Solo registrazione</option>
+            </select>
+            <input type="month" id="prFiltroMese" onchange="renderPratiche()" style="flex:1;min-width:130px;">
           </div>
-          <div id="scadPagContainer">Caricamento…</div>
+          <div id="praticheContainer">Caricamento…</div>
+
+          <div class="sec-title" style="margin-top:20px;">Da impostare</div>
+          <p class="meta">Voci da impostare una a una — è un compito dei titolari: salvando scadenza e ricorrenza, la voce diventa una regola attiva e genera le sue pratiche.</p>
+          <div id="impostaContainer">Caricamento…</div>
+
+          <div class="sec-title" style="margin-top:20px;">Modelli ricorrenti</div>
+          <div id="modelliContainer">Caricamento…</div>
         </section>
+
+        <!-- ========== CONTABILITÀ (v3.26 — SOLO RESOCONTI MOL, SOLO TITOLARI) ========== -->
+        <section id="view-contabilita" class="hidden">
+          <div class="sec-title">Contabilità — resoconti MOL (solo titolari)</div>
+          <p class="meta">Solo resoconti: i movimenti arrivano dalle pratiche chiuse in «Scadenze e pagamenti». Base pagamento = vista MOL/estratto conto; base fattura = controllo fiscale del commercialista.</p>
+          <div class="chips" style="margin-top:8px;">
+            <button class="chip active" data-ctbase="pagamento" onclick="setBaseContabilita('pagamento')">Base pagamento (MOL)</button>
+            <button class="chip" data-ctbase="fattura" onclick="setBaseContabilita('fattura')">Base fattura (fiscale)</button>
+          </div>
+          <div style="margin:8px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input type="month" id="ctMese" onchange="loadContabilita()" style="flex:1;min-width:140px;">
+            <button class="btn btn-small" onclick="document.getElementById('ctMese').value='';loadContabilita()">Tutti i mesi</button>
+            <button class="btn btn-petrolio btn-small" onclick="exportContabilitaExcel()">Export Excel</button>
+            <button class="btn btn-small" onclick="exportContabilitaPdf()">Export PDF</button>
+          </div>
+          <p class="msg" id="ctMsg"></p>
+          <div id="contabilitaContainer">Caricamento…</div>
+        </section>
+
         <!-- ========== LABORATORI (v3.10) ========== -->
         <section id="view-laboratori" class="hidden">
           <div class="sec-title">Laboratori</div>
@@ -1256,7 +1378,7 @@
           </div>
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.25.0</p>
+            <p><strong>Installata:</strong> v3.26.0</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1330,14 +1452,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.25.0';
+    const VERSIONE_APP = 'v3.26.0';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
 
     // v3.12.0: cache in memoria delle letture (90 secondi). Cambiare sezione
     // non ricarica dati gia' presi; ogni scrittura riuscita svuota la cache.
-    const AZIONI_LETTURA = { get_turni: 1, get_compiti: 1, get_protocolli: 1, get_laboratori: 1, get_chiamate: 1, get_chiamata: 1, get_scadenze_pagamenti: 1, get_richieste: 1, get_coperture: 1, get_comunicazioni: 1, get_rx: 1, get_udi: 1, get_checklist_oggi: 1, get_checklist_admin: 1, get_modelli_checklist: 1, get_checklist_periodi: 1, get_proposte: 1, get_audit: 1, get_app_status: 1, get_riepilogo_v37: 1, load_all: 1, get_pratica_lab: 1, get_suggerimenti: 1, get_report: 1, get_report_kpi: 1, get_magazzino: 1 };
+    const AZIONI_LETTURA = { get_turni: 1, get_compiti: 1, get_protocolli: 1, get_laboratori: 1, get_chiamate: 1, get_chiamata: 1, get_scadenze_pagamenti: 1, get_pratiche: 1, get_contabilita: 1, get_richieste: 1, get_coperture: 1, get_comunicazioni: 1, get_rx: 1, get_udi: 1, get_checklist_oggi: 1, get_checklist_admin: 1, get_modelli_checklist: 1, get_checklist_periodi: 1, get_proposte: 1, get_audit: 1, get_app_status: 1, get_riepilogo_v37: 1, load_all: 1, get_pratica_lab: 1, get_suggerimenti: 1, get_report: 1, get_report_kpi: 1, get_magazzino: 1 };
     const _cacheLetture = {};
     const CACHE_LETTURE_MS = 90000;
     async function apiPost(payload) {
@@ -1593,6 +1715,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.getElementById('tileAudit').classList.toggle('hidden', currentUser.livello < 3);
       document.getElementById('tileReport').classList.toggle('hidden', currentUser.livello < 3);
       document.getElementById('tileScadPag').classList.toggle('hidden', currentUser.livello < 3);
+      document.getElementById('tileContabilita').classList.toggle('hidden', currentUser.livello < 3);
       document.getElementById('tilePush').classList.toggle('hidden', currentUser.livello < 2);
       document.getElementById('tileCoperture').classList.toggle('hidden',
         !(currentUser.livello >= 3 || (currentUser.nome || '').toLowerCase().indexOf('enrica de simone') >= 0));
@@ -1601,6 +1724,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       document.getElementById('sideAudit').classList.toggle('hidden', currentUser.livello < 3);
       document.getElementById('sideReport').classList.toggle('hidden', currentUser.livello < 3);
       document.getElementById('sideScadPag').classList.toggle('hidden', currentUser.livello < 3);
+      document.getElementById('sideContabilita').classList.toggle('hidden', currentUser.livello < 3);
       document.getElementById('sidePush').classList.toggle('hidden', currentUser.livello < 2);
       document.getElementById('sideCoperture').classList.toggle('hidden',
         !(currentUser.livello >= 3 || (currentUser.nome || '').toLowerCase().indexOf('enrica de simone') >= 0));
@@ -1662,9 +1786,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // --- NAVIGAZIONE (barra nera: Oggi · Compiti · Turni · Chiamate · Altro) ---
     const NAVMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate', altro: 'altro',
                      protocolli: 'altro', protocollo: 'altro', proposte: 'altro', audit: 'altro',
-                     richieste: 'altro', coperture: 'altro', comunicazioni: 'altro', checklist: 'altro', 'scadenze-pagamenti': 'altro', laboratori: 'altro', 'pratica-lab': 'altro', rx: 'altro', udi: 'altro', privacy: 'altro', suggerimenti: 'altro', report: 'altro' };
+                     richieste: 'altro', coperture: 'altro', comunicazioni: 'altro', checklist: 'altro', 'scadenze-pagamenti': 'altro', contabilita: 'altro', laboratori: 'altro', 'pratica-lab': 'altro', rx: 'altro', udi: 'altro', privacy: 'altro', suggerimenti: 'altro', report: 'altro' };
     function switchView(v) {
-      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'proposte', 'audit', 'richieste', 'coperture', 'comunicazioni', 'checklist', 'scadenze-pagamenti', 'laboratori', 'pratica-lab', 'rx', 'udi', 'privacy', 'suggerimenti', 'report', 'magazzino']
+      ['oggi', 'compiti', 'compito', 'turni', 'chiamate', 'pratica', 'altro', 'protocolli', 'protocollo', 'proposte', 'audit', 'richieste', 'coperture', 'comunicazioni', 'checklist', 'scadenze-pagamenti', 'contabilita', 'laboratori', 'pratica-lab', 'rx', 'udi', 'privacy', 'suggerimenti', 'report', 'magazzino']
         .forEach(id => document.getElementById('view-' + id).classList.toggle('hidden', id !== v));
       const nav = NAVMAP[v];
       ['oggi', 'compiti', 'turni', 'chiamate', 'altro'].forEach(id =>
@@ -1684,7 +1808,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (v === 'coperture') loadCoperture();
       if (v === 'comunicazioni') loadComunicazioni();
       if (v === 'checklist') loadChecklistView();
-      if (v === 'scadenze-pagamenti') loadScadPag();
+      if (v === 'scadenze-pagamenti') loadPratiche();
+      if (v === 'contabilita') loadContabilita();
       if (v === 'laboratori') loadLaboratori();
       if (v === 'rx') loadRx();
       if (v === 'udi') loadUdi();
@@ -1696,7 +1821,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     // --- SIDEBAR PC (v3.9): evidenzia la voce della vista corrente ---
     const SIDEMAP = { oggi: 'oggi', compiti: 'compiti', compito: 'compiti', turni: 'turni', chiamate: 'chiamate', pratica: 'chiamate',
                       protocolli: 'protocolli', protocollo: 'protocolli', proposte: 'proposte', audit: 'audit',
-                      richieste: 'richieste', coperture: 'coperture', comunicazioni: 'comunicazioni', checklist: 'checklist', 'scadenze-pagamenti': 'scadenze-pagamenti', laboratori: 'laboratori', 'pratica-lab': 'laboratori', rx: 'rx', udi: 'udi', privacy: 'privacy', altro: null, suggerimenti: 'suggerimenti', report: 'report', magazzino: 'magazzino' };
+                      richieste: 'richieste', coperture: 'coperture', comunicazioni: 'comunicazioni', checklist: 'checklist', 'scadenze-pagamenti': 'scadenze-pagamenti', contabilita: 'contabilita', laboratori: 'laboratori', 'pratica-lab': 'laboratori', rx: 'rx', udi: 'udi', privacy: 'privacy', altro: null, suggerimenti: 'suggerimenti', report: 'report', magazzino: 'magazzino' };
     function syncSidebar(v) {
       const target = SIDEMAP[v];
       document.querySelectorAll('#sidebar .side-btn[data-view]').forEach(b =>
@@ -2738,178 +2863,476 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           '</tbody></table>';
       } catch (e) { box.innerHTML = '<p>Errore di rete.</p>'; }
     }
-    // ================= SCADENZE E PAGAMENTI (v3.9 — SOLO TITOLARI) =================
-    // Il server concede i dati solo a livello >= 3 e riverifica a ogni
-    // azione; qui in più non si carica nulla per i non titolari.
-    let scadPagData = [];
-    let scadPagPersone = [];
-    let vistaScadPag = 'prossime';
+    // ================= PRATICHE CONTABILI (v3.26 — SOLO TITOLARI) =================
+    // Modello a ticket approvato da Alessandro il 1/1/2027: pratiche con
+    // passi, generate dai modelli ricorrenti o create a evento. Le
+    // chiusure alimentano il Registro contabile (modulo «Contabilità»).
+    const PR_CAT_LABEL = { A: 'A · Ricorrente', B: 'B · A evento', C: 'C · Automatico', D: 'D · Manuale', E: 'E · Scadenza', F: 'F · Da impostare' };
+    let prPratiche = [];
+    let prModelli = [];
+    let vistaPratiche = 'tutte';
 
-    function spData(iso) {
+    function prData(iso) {
       if (!iso) return null;
       const d = new Date(iso + 'T00:00:00');
       return isNaN(d.getTime()) ? null : d;
     }
-    function spFmt(iso) {
-      const d = spData(iso);
+    function prFmt(iso) {
+      const d = prData(iso);
       if (!d) return '';
       return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
     }
+    function prEuro(n) {
+      const v = Number(n) || 0;
+      return '€ ' + v.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function prPassiTesto(passi) {
+      return (passi || []).map(p => p.testo + (p.chi ? ' | ' + p.chi : '')).join('\n');
+    }
+    function prPassiDaTesto(txt) {
+      return String(txt || '').split('\n').map(r => r.trim()).filter(Boolean).map(r => {
+        const parti = r.split('|');
+        return { testo: (parti[0] || '').trim(), chi: (parti[1] || '').trim(), fatto: false, tipo: '', compitoId: '' };
+      }).filter(p => p.testo);
+    }
 
-    async function loadScadPag() {
-      const box = document.getElementById('scadPagContainer');
+    async function loadPratiche() {
+      const box = document.getElementById('praticheContainer');
       if (!currentUser || currentUser.livello < 3) {
         box.innerHTML = '<div class="card"><p>Sezione riservata ai Titolari (Livello 3).</p></div>';
         return;
       }
       try {
-        const data = await apiPost({ action: 'get_scadenze_pagamenti' });
+        const data = await apiPost({ action: 'get_pratiche' });
         if (!data.ok) { box.innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore.') + '</p></div>'; return; }
-        scadPagData = data.items || [];
-        scadPagPersone = data.persone || [];
-        const tipi = data.tipi || [];
-        const sel = document.getElementById('spFiltroTipo');
-        const valCorrente = sel.value;
-        sel.innerHTML = '<option value="">Tutti i tipi</option>' + tipi.map(t => '<option>' + esc(t) + '</option>').join('');
-        sel.value = valCorrente;
-        document.getElementById('spTipiList').innerHTML = tipi.map(t => '<option value="' + esc(t) + '">').join('');
-        renderScadPag();
+        prPratiche = data.pratiche || [];
+        prModelli = data.modelli || [];
+        const cats = {};
+        prPratiche.forEach(p => { if (p.categoriaMOL) cats[p.categoriaMOL] = true; });
+        prModelli.forEach(m => { if (m.categoriaMOL) cats[m.categoriaMOL] = true; });
+        document.getElementById('prCatMOLList').innerHTML =
+          Object.keys(cats).sort().map(c => '<option value="' + esc(c) + '">').join('');
+        renderPratiche();
+        renderDaImpostare(data.conteggi);
+        renderModelli();
       } catch (e) { box.innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
     }
 
-    function setVistaScadPag(v) {
-      vistaScadPag = v;
-      document.querySelectorAll('[data-spvista]').forEach(ch =>
-        ch.classList.toggle('active', ch.getAttribute('data-spvista') === v));
-      renderScadPag();
+    function setVistaPratiche(v) {
+      vistaPratiche = v;
+      document.querySelectorAll('[data-prvista]').forEach(ch =>
+        ch.classList.toggle('active', ch.getAttribute('data-prvista') === v));
+      renderPratiche();
     }
 
-    function scadPagFiltrate() {
-      const tipo = document.getElementById('spFiltroTipo').value;
+    function praticheFiltrate() {
+      const cat = document.getElementById('prFiltroCategoria').value;
+      const stato = document.getElementById('prFiltroStato').value;
+      const tipo = document.getElementById('prFiltroTipo').value;
+      const mese = document.getElementById('prFiltroMese').value;
       const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
       const fineSettimana = new Date(oggi); fineSettimana.setDate(fineSettimana.getDate() + 7);
       const fineMese = new Date(oggi.getFullYear(), oggi.getMonth() + 1, 0);
-      return scadPagData.filter(s => {
-        if (tipo && s.tipo !== tipo) return false;
-        const d = spData(s.prossimaData);
-        if (vistaScadPag === 'fatte') return s.fatta;
-        if (s.fatta) return false;
-        if (vistaScadPag === 'tutte') return true;
-        if (vistaScadPag === 'prossime') return true;
-        if (vistaScadPag === 'settimana') return d !== null && d <= fineSettimana;
-        if (vistaScadPag === 'mese') return d !== null && d <= fineMese;
+      return prPratiche.filter(p => {
+        if (cat && p.categoria !== cat) return false;
+        if (tipo && p.tipoPagamento !== tipo) return false;
+        if (mese && String(p.scadenza || '').substring(0, 7) !== mese) return false;
+        if (stato === 'Scadute') { if (!(p.scaduta && p.stato !== 'Fatto')) return false; }
+        else if (stato && p.stato !== stato) return false;
+        const d = prData(p.scadenza);
+        if (vistaPratiche === 'fatte') return p.stato === 'Fatto';
+        if (p.stato === 'Fatto') return false;
+        if (vistaPratiche === 'tutte') return true;
+        if (vistaPratiche === 'giorno') return p.scadenza === chOggiISO() || p.scaduta;
+        if (vistaPratiche === 'settimana') return d !== null && (d <= fineSettimana || p.scaduta);
+        if (vistaPratiche === 'mese') return d !== null && (d <= fineMese || p.scaduta);
         return true;
       });
     }
 
-    function scadPagCard(s) {
-      const badgeStato = s.fatta ? '<span class="badge b-ok">' + esc(s.stato) + '</span>'
-        : s.scaduta ? '<span class="badge b-rosso">Scaduta</span><span class="badge b-giallo">' + esc(s.stato) + '</span>'
-        : '<span class="badge b-giallo">' + esc(s.stato) + '</span>';
-      const opzioniPersone = scadPagPersone.map(p => '<option>' + esc(p) + '</option>').join('');
-      return '<div class="card">' +
-        '<span class="badge b-teal">' + esc(s.tipo || 'Scadenza') + '</span>' + badgeStato +
-        (s.ricorrenza ? '<span class="badge b-teal">' + esc(s.ricorrenza) + '</span>' : '') +
-        '<h3>' + esc(s.cosa) + '</h3>' +
-        '<p><strong>Quando:</strong> ' + esc(s.dataRicorrenza) +
-          (s.prossimaData ? ' · <strong>Prossima:</strong> ' + spFmt(s.prossimaData) : '') + '</p>' +
-        (s.importo ? '<p><strong>Importo:</strong> ' + esc(s.importo) + '</p>' : '') +
-        (s.metodo ? '<p><strong>Metodo:</strong> ' + esc(s.metodo) + '</p>' : '') +
-        (s.chiPrepara ? '<p><strong>Chi:</strong> ' + esc(s.chiPrepara) + '</p>' : '') +
-        (s.note ? '<p class="meta">' + esc(s.note) + '</p>' : '') +
-        (s.ultimoFatto ? '<p style="color:var(--ok);font-size:12px;"><strong>Ultimo fatto:</strong> ' + esc(s.ultimoFatto) + '</p>' : '') +
-        '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
-          '<button class="btn btn-petrolio btn-small" onclick="fattoScadPag(\'' + esc(s.id) + '\')">✓ Fatto</button>' +
-          '<button class="btn btn-small" onclick="apriFormScadPag(\'' + esc(s.id) + '\')">Modifica</button>' +
-          '<button class="btn btn-small" onclick="eliminaScadPag(\'' + esc(s.id) + '\')">Elimina</button>' +
-        '</div>' +
-        '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
-          '<select id="spDem-' + esc(s.id) + '" style="flex:1;min-width:140px;">' + opzioniPersone + '</select>' +
-          '<button class="btn btn-small" onclick="demandaScadPag(\'' + esc(s.id) + '\')">Demanda come compito</button>' +
-        '</div>' +
-        '</div>';
-    }
-
-    function renderScadPag() {
-      const box = document.getElementById('scadPagContainer');
-      if (!box) return;
-      const items = scadPagFiltrate();
-      box.innerHTML = items.length ? items.map(scadPagCard).join('')
-        : '<div class="card"><p>Nessuna voce in questa vista.</p></div>';
-    }
-
-    async function fattoScadPag(id) {
-      const res = await apiPost({ action: 'fatto_scadenza_pagamento', id });
-      alert(res.ok ? res.msg : res.error);
-      if (res.ok) loadScadPag();
-    }
-
-    async function eliminaScadPag(id) {
-      const s = scadPagData.find(x => x.id === id);
-      if (!confirm('Eliminare «' + (s ? s.cosa : id) + '»?')) return;
-      const res = await apiPost({ action: 'elimina_scadenza_pagamento', id });
-      alert(res.ok ? res.msg : res.error);
-      if (res.ok) loadScadPag();
-    }
-
-    async function demandaScadPag(id) {
-      const sel = document.getElementById('spDem-' + id);
-      const assegnatario = sel ? sel.value : '';
-      if (!assegnatario) { alert('Nessuna persona selezionabile.'); return; }
-      const res = await apiPost({ action: 'demanda_scadenza_pagamento', id, assegnatario });
-      alert(res.ok ? (res.msg || 'Compito creato.') : res.error);
-    }
-
-    function apriFormScadPag(id) {
-      const s = id ? scadPagData.find(x => x.id === id) : null;
-      document.getElementById('formScadPagTitolo').textContent = s ? 'Modifica scadenza' : 'Nuova scadenza';
-      document.getElementById('spId').value = s ? s.id : '';
-      document.getElementById('spCosa').value = s ? s.cosa : '';
-      document.getElementById('spDataTesto').value = s ? s.dataRicorrenza : '';
-      document.getElementById('spTipo').value = s ? s.tipo : '';
-      document.getElementById('spImporto').value = s ? s.importo : '';
-      document.getElementById('spMetodo').value = s ? s.metodo : '';
-      document.getElementById('spChi').value = s ? s.chiPrepara : '';
-      const selStato = document.getElementById('spStato');
-      selStato.value = s ? s.stato : 'Da fare';
-      if (selStato.selectedIndex < 0) { // stato libero presente nei dati (es. «Ricorrente mensile»)
-        const opt = document.createElement('option');
-        opt.textContent = s.stato; opt.value = s.stato;
-        selStato.appendChild(opt);
-        selStato.value = s.stato;
+    function praticaCard(p) {
+      const badgeStato = p.stato === 'Fatto'
+        ? '<span class="badge b-ok">Fatto</span>' + (p.pagato === 'Sì' ? '<span class="badge b-teal">Pagato</span>' : '')
+        : p.scaduta ? '<span class="badge b-rosso">Scaduta</span><span class="badge b-giallo">' + esc(p.stato) + '</span>'
+        : '<span class="badge b-giallo">' + esc(p.stato) + '</span>';
+      let passiHtml = '';
+      if (p.passi && p.passi.length) {
+        passiHtml = '<div style="margin:8px 0;">' + p.passi.map((s, i) =>
+          '<div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;">' +
+          (p.stato === 'Fatto'
+            ? '<span>' + (s.fatto ? '✅' : '⬜') + '</span>'
+            : '<button class="btn btn-small ' + (s.fatto ? 'btn-petrolio' : '') + '" onclick="togglePassoPratica(\'' + esc(p.id) + '\',' + i + ',' + (s.fatto ? 'false' : 'true') + ')">' + (s.fatto ? '✓' : '○') + '</button>') +
+          '<span style="' + (s.fatto ? 'text-decoration:line-through;color:var(--muted);' : '') + '">' + esc(s.testo) +
+          (s.chi ? ' <span class="meta">(' + esc(s.chi) + ')</span>' : '') +
+          (s.tipo === 'CONTROLLO_LAB' ? ' <span class="badge b-teal">via Compito</span>' : '') +
+          '</span></div>').join('') + '</div>' +
+          '<p class="meta">Passi: ' + p.passiFatti + '/' + p.passi.length + '</p>';
       }
-      document.getElementById('spRicorrenza').value = s ? s.ricorrenza : '';
-      document.getElementById('spProssima').value = s ? (s.prossimaData || '') : '';
-      document.getElementById('spNote').value = s ? s.note : '';
-      document.getElementById('spMsg').textContent = '';
-      document.getElementById('formScadPag').classList.remove('hidden');
+      return '<div class="card">' +
+        '<span class="badge b-teal">' + esc(PR_CAT_LABEL[p.categoria] || p.categoria) + '</span>' +
+        '<span class="badge">' + esc(p.tipoPagamento) + '</span>' + badgeStato +
+        '<h3>' + esc(p.titolo) + '</h3>' +
+        (p.fornitore ? '<p><strong>' + esc(p.fornitore) + '</strong></p>' : '') +
+        '<p><strong>Scadenza:</strong> ' + prFmt(p.scadenza) +
+          (p.importo ? ' · <strong>Importo:</strong> ' + esc(p.importo) : '') + '</p>' +
+        (p.documento ? '<p class="meta">Documento: ' + esc(p.documento) + '</p>' : '') +
+        (p.categoriaMOL ? '<p class="meta">Categoria MOL: ' + esc(p.categoriaMOL) + (p.competenza ? ' · Competenza: ' + esc(p.competenza) : '') + '</p>' : '') +
+        (p.consumo ? '<p class="meta">' + esc(p.consumo) + (p.attrezzatura === 'Sì' ? ' · Attrezzatura (ammortizzabile)' : '') + '</p>' : '') +
+        passiHtml +
+        (p.note ? '<p class="meta">' + esc(p.note) + '</p>' : '') +
+        (p.stato === 'Fatto' && p.chiusaIl ? '<p style="color:var(--ok);font-size:12px;"><strong>Chiusa:</strong> ' + esc(p.chiusaIl) + '</p>' : '') +
+        '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">' +
+          (p.stato !== 'Fatto'
+            ? '<button class="btn btn-petrolio btn-small" onclick="apriChiusuraPratica(\'' + esc(p.id) + '\')">Chiudi pratica</button>' +
+              '<button class="btn btn-small" onclick="apriFormPratica(\'' + esc(p.id) + '\')">Modifica</button>' +
+              '<button class="btn btn-small" onclick="eliminaPraticaFE(\'' + esc(p.id) + '\')">Elimina</button>'
+            : '<button class="btn btn-small" onclick="riapriPraticaFE(\'' + esc(p.id) + '\')">Riapri</button>') +
+        '</div></div>';
+    }
+
+    function renderPratiche() {
+      const box = document.getElementById('praticheContainer');
+      if (!box) return;
+      const items = praticheFiltrate();
+      box.innerHTML = items.length ? items.map(praticaCard).join('')
+        : '<div class="card"><p>Nessuna pratica in questa vista.</p></div>';
+    }
+
+    function renderDaImpostare(conteggi) {
+      const box = document.getElementById('impostaContainer');
+      const banner = document.getElementById('prDaImpostareBox');
+      const daImp = prModelli.filter(m => m.statoModello === 'Da impostare');
+      if (banner) {
+        banner.innerHTML = daImp.length
+          ? '<div class="card" style="border-color:var(--oro);"><strong>📝 ' + daImp.length +
+            ' voci da impostare</strong><p class="meta">Compito dei titolari: scorri fino a «Da impostare» e completa scadenza e ricorrenza di ogni voce.</p></div>'
+          : '';
+      }
+      if (!box) return;
+      box.innerHTML = daImp.length ? daImp.map(m =>
+        '<div class="card"><span class="badge b-giallo">Da impostare</span>' +
+        (m.area ? '<span class="badge b-teal">' + esc(m.area) + '</span>' : '') +
+        '<h3>' + esc(m.titolo) + '</h3>' +
+        (m.note ? '<p class="meta">' + esc(m.note) + '</p>' : '') +
+        '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">' +
+        '<button class="btn btn-petrolio btn-small" onclick="apriImposta(\'' + esc(m.id) + '\')">Imposta</button>' +
+        '<button class="btn btn-small" onclick="eliminaModelloFE(\'' + esc(m.id) + '\')">Elimina</button>' +
+        '</div></div>').join('')
+        : '<div class="card"><p>Tutte le voci sono state impostate. ✅</p></div>';
+    }
+
+    function renderModelli() {
+      const box = document.getElementById('modelliContainer');
+      if (!box) return;
+      const attivi = prModelli.filter(m => m.statoModello === 'Attivo');
+      box.innerHTML = attivi.length ? attivi.map(m =>
+        '<div class="card"><span class="badge b-teal">' + esc(PR_CAT_LABEL[m.categoria] || m.categoria) + '</span>' +
+        (m.ricorrenza ? '<span class="badge">' + esc(m.ricorrenza) + '</span>' : '') +
+        '<h3>' + esc(m.titolo) + '</h3>' +
+        (m.fornitore ? '<p><strong>' + esc(m.fornitore) + '</strong></p>' : '') +
+        '<p class="meta">Prossima pratica: ' + (m.prossimaData ? prFmt(m.prossimaData) : 'data da impostare') +
+        (m.importo ? ' · Importo: ' + esc(m.importo) : '') + '</p>' +
+        '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">' +
+        '<button class="btn btn-small" onclick="apriFormModello(\'' + esc(m.id) + '\')">Modifica</button>' +
+        '<button class="btn btn-small" onclick="eliminaModelloFE(\'' + esc(m.id) + '\')">Elimina</button>' +
+        '</div></div>').join('')
+        : '<div class="card"><p>Nessun modello attivo.</p></div>';
+    }
+
+    async function togglePassoPratica(id, indice, fatto) {
+      const res = await apiPost({ action: 'passo_pratica', id, indice, fatto });
+      if (!res.ok) { alert(res.error || 'Errore.'); return; }
+      loadPratiche();
+    }
+
+    function apriFormPratica(id) {
+      const p = id ? prPratiche.find(x => x.id === id) : null;
+      document.getElementById('formPraticaTitolo').textContent = p ? 'Modifica pratica' : 'Nuova pratica';
+      document.getElementById('prId').value = p ? p.id : '';
+      document.getElementById('prTitolo').value = p ? p.titolo : '';
+      document.getElementById('prCategoria').value = p ? p.categoria : 'B';
+      document.getElementById('prTipoPag').value = p ? p.tipoPagamento : 'Manuale';
+      document.getElementById('prFornitore').value = p ? p.fornitore : '';
+      document.getElementById('prImporto').value = p ? p.importo : '';
+      document.getElementById('prScadenza').value = p ? (p.scadenza || '') : '';
+      document.getElementById('prDocumento').value = p ? p.documento : '';
+      document.getElementById('prCategoriaMOL').value = p ? p.categoriaMOL : '';
+      document.getElementById('prCompetenza').value = p ? p.competenza : '';
+      document.getElementById('prConsumo').value = p ? p.consumo : '';
+      document.getElementById('prAttrezzatura').value = p ? p.attrezzatura : '';
+      document.getElementById('prPassi').value = p ? prPassiTesto(p.passi) : '';
+      document.getElementById('prNote').value = p ? p.note : '';
+      document.getElementById('prMsg').textContent = '';
+      document.getElementById('formPratica').classList.remove('hidden');
       window.scrollTo(0, 0);
     }
 
-    function chiudiFormScadPag() {
-      document.getElementById('formScadPag').classList.add('hidden');
+    async function salvaPraticaFE() {
+      const payload = {
+        action: 'salva_pratica',
+        id: document.getElementById('prId').value,
+        titolo: document.getElementById('prTitolo').value.trim(),
+        categoria: document.getElementById('prCategoria').value,
+        tipoPagamento: document.getElementById('prTipoPag').value,
+        fornitore: document.getElementById('prFornitore').value.trim(),
+        importo: document.getElementById('prImporto').value.trim(),
+        scadenza: document.getElementById('prScadenza').value,
+        documento: document.getElementById('prDocumento').value.trim(),
+        categoriaMOL: document.getElementById('prCategoriaMOL').value.trim(),
+        competenza: document.getElementById('prCompetenza').value.trim(),
+        consumo: document.getElementById('prConsumo').value,
+        attrezzatura: document.getElementById('prAttrezzatura').value,
+        passi: prPassiDaTesto(document.getElementById('prPassi').value),
+        note: document.getElementById('prNote').value.trim()
+      };
+      if (!payload.titolo) { alert('Inserisci il titolo.'); return; }
+      if (!payload.scadenza) { alert('Inserisci la scadenza.'); return; }
+      const res = await apiPost(payload);
+      const msg = document.getElementById('prMsg');
+      if (res.ok) { document.getElementById('formPratica').classList.add('hidden'); loadPratiche(); }
+      else { msg.className = 'msg msg-err'; msg.textContent = res.error || 'Errore.'; }
     }
 
-    async function salvaScadPag() {
+    function apriFormModello(id) {
+      const m = id ? prModelli.find(x => x.id === id) : null;
+      document.getElementById('formModelloTitolo').textContent = m ? 'Modifica modello' : 'Nuovo modello ricorrente';
+      document.getElementById('pmId').value = m ? m.id : '';
+      document.getElementById('pmTitolo').value = m ? m.titolo : '';
+      document.getElementById('pmCategoria').value = m ? m.categoria : 'A';
+      document.getElementById('pmTipoPag').value = m ? m.tipoPagamento : 'Manuale';
+      document.getElementById('pmFornitore').value = m ? m.fornitore : '';
+      document.getElementById('pmImporto').value = m ? m.importo : '';
+      document.getElementById('pmRicorrenza').value = m ? m.ricorrenza : '';
+      document.getElementById('pmProssima').value = m ? (m.prossimaData || '') : '';
+      document.getElementById('pmCategoriaMOL').value = m ? m.categoriaMOL : '';
+      document.getElementById('pmCompetenza').value = m ? m.competenza : '';
+      document.getElementById('pmPassi').value = m ? prPassiTesto(m.passi) : '';
+      document.getElementById('pmNote').value = m ? m.note : '';
+      document.getElementById('pmMsg').textContent = '';
+      document.getElementById('formModello').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    async function salvaModelloFE() {
       const payload = {
-        action: 'salva_scadenza_pagamento',
-        id: document.getElementById('spId').value,
-        cosa: document.getElementById('spCosa').value.trim(),
-        dataRicorrenza: document.getElementById('spDataTesto').value.trim(),
-        tipo: document.getElementById('spTipo').value.trim(),
-        importo: document.getElementById('spImporto').value.trim(),
-        metodo: document.getElementById('spMetodo').value.trim(),
-        chiPrepara: document.getElementById('spChi').value.trim(),
-        stato: document.getElementById('spStato').value,
-        ricorrenza: document.getElementById('spRicorrenza').value,
-        prossimaData: document.getElementById('spProssima').value,
-        note: document.getElementById('spNote').value.trim()
+        action: 'salva_modello',
+        id: document.getElementById('pmId').value,
+        titolo: document.getElementById('pmTitolo').value.trim(),
+        categoria: document.getElementById('pmCategoria').value,
+        tipoPagamento: document.getElementById('pmTipoPag').value,
+        fornitore: document.getElementById('pmFornitore').value.trim(),
+        importo: document.getElementById('pmImporto').value.trim(),
+        ricorrenza: document.getElementById('pmRicorrenza').value,
+        prossimaData: document.getElementById('pmProssima').value,
+        categoriaMOL: document.getElementById('pmCategoriaMOL').value.trim(),
+        competenza: document.getElementById('pmCompetenza').value.trim(),
+        passi: prPassiDaTesto(document.getElementById('pmPassi').value),
+        note: document.getElementById('pmNote').value.trim()
       };
-      if (!payload.cosa) { alert('Inserisci almeno la voce «Cosa».'); return; }
+      if (!payload.titolo) { alert('Inserisci il titolo.'); return; }
       const res = await apiPost(payload);
-      const msg = document.getElementById('spMsg');
-      if (res.ok) { chiudiFormScadPag(); loadScadPag(); }
+      const msg = document.getElementById('pmMsg');
+      if (res.ok) { document.getElementById('formModello').classList.add('hidden'); loadPratiche(); }
       else { msg.className = 'msg msg-err'; msg.textContent = res.error || 'Errore.'; }
+    }
+
+    async function eliminaModelloFE(id) {
+      const m = prModelli.find(x => x.id === id);
+      if (!confirm('Eliminare la voce «' + (m ? m.titolo : id) + '»?')) return;
+      const res = await apiPost({ action: 'elimina_modello', id });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) loadPratiche();
+    }
+
+    function apriImposta(id) {
+      const m = prModelli.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('formImpostaTitolo').textContent = 'Imposta: ' + m.titolo;
+      document.getElementById('piId').value = m.id;
+      document.getElementById('piDettaglio').textContent = (m.area ? m.area + ' · ' : '') + (m.note || '');
+      document.getElementById('piTitolo').value = m.titolo;
+      document.getElementById('piFornitore').value = m.fornitore || '';
+      document.getElementById('piCategoria').value = ['A', 'C', 'D', 'E'].indexOf(m.categoria) >= 0 ? m.categoria : 'E';
+      document.getElementById('piTipoPag').value = m.tipoPagamento || 'Manuale';
+      document.getElementById('piImporto').value = m.importo || '';
+      document.getElementById('piRicorrenza').value = m.ricorrenza || 'Annuale';
+      document.getElementById('piProssima').value = m.prossimaData || '';
+      document.getElementById('piNote').value = '';
+      document.getElementById('piMsg').textContent = '';
+      document.getElementById('formImposta').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    async function salvaImpostaFE() {
+      const payload = {
+        action: 'imposta_modello',
+        id: document.getElementById('piId').value,
+        titolo: document.getElementById('piTitolo').value.trim(),
+        fornitore: document.getElementById('piFornitore').value.trim(),
+        categoria: document.getElementById('piCategoria').value,
+        tipoPagamento: document.getElementById('piTipoPag').value,
+        importo: document.getElementById('piImporto').value.trim(),
+        ricorrenza: document.getElementById('piRicorrenza').value,
+        prossimaData: document.getElementById('piProssima').value,
+        note: document.getElementById('piNote').value.trim()
+      };
+      if (!payload.prossimaData) { alert('Indica la prossima scadenza.'); return; }
+      const res = await apiPost(payload);
+      const msg = document.getElementById('piMsg');
+      if (res.ok) { document.getElementById('formImposta').classList.add('hidden'); loadPratiche(); }
+      else { msg.className = 'msg msg-err'; msg.textContent = res.error || 'Errore.'; }
+    }
+
+    function aggiungiRigaScorporo() {
+      const box = document.getElementById('pcScorporo');
+      const riga = document.createElement('div');
+      riga.style.cssText = 'display:flex;gap:6px;margin:4px 0;flex-wrap:wrap;';
+      riga.innerHTML = '<input placeholder="Codice tributo" class="scCodice" style="flex:1;min-width:110px;">' +
+        '<input placeholder="Importo" class="scImporto" style="flex:1;min-width:90px;">' +
+        '<input placeholder="Categoria MOL" class="scCategoria" style="flex:1;min-width:120px;">' +
+        '<button class="btn btn-small" onclick="this.parentNode.remove()">✕</button>';
+      box.appendChild(riga);
+    }
+
+    function apriChiusuraPratica(id) {
+      const p = prPratiche.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('formChiusuraTitolo').textContent = 'Chiudi pratica: ' + p.titolo;
+      document.getElementById('pcId').value = p.id;
+      document.getElementById('pcDataPagamento').value = p.tipoPagamento === 'Solo registrazione' || p.tipoPagamento === 'Automatico' ? chOggiISO() : '';
+      document.getElementById('pcDataFattura').value = '';
+      document.getElementById('pcImporto').value = p.importo || '';
+      document.getElementById('pcScorporo').innerHTML = '';
+      document.getElementById('pcMsg').textContent = '';
+      document.getElementById('formChiusura').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    async function confermaChiusuraPratica() {
+      const scorporo = [];
+      document.querySelectorAll('#pcScorporo > div').forEach(r => {
+        const codice = r.querySelector('.scCodice').value.trim();
+        const importo = r.querySelector('.scImporto').value.trim();
+        const categoria = r.querySelector('.scCategoria').value.trim();
+        if (codice || importo) scorporo.push({ codice, importo, categoriaMOL: categoria });
+      });
+      const payload = {
+        action: 'chiudi_pratica',
+        id: document.getElementById('pcId').value,
+        dataPagamento: document.getElementById('pcDataPagamento').value,
+        dataFattura: document.getElementById('pcDataFattura').value,
+        importo: document.getElementById('pcImporto').value.trim(),
+        scorporo
+      };
+      const res = await apiPost(payload);
+      const msg = document.getElementById('pcMsg');
+      if (res.ok) { document.getElementById('formChiusura').classList.add('hidden'); loadPratiche(); }
+      else { msg.className = 'msg msg-err'; msg.textContent = res.error || 'Errore.'; }
+    }
+
+    async function riapriPraticaFE(id) {
+      const res = await apiPost({ action: 'riapri_pratica', id });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) loadPratiche();
+    }
+
+    async function eliminaPraticaFE(id) {
+      const p = prPratiche.find(x => x.id === id);
+      if (!confirm('Eliminare la pratica «' + (p ? p.titolo : id) + '»?')) return;
+      const res = await apiPost({ action: 'elimina_pratica', id });
+      alert(res.ok ? res.msg : res.error);
+      if (res.ok) loadPratiche();
+    }
+
+    // ================= CONTABILITÀ (v3.26 — SOLO RESOCONTI MOL) =================
+    let ctBase = 'pagamento';
+
+    function setBaseContabilita(b) {
+      ctBase = b;
+      document.querySelectorAll('[data-ctbase]').forEach(ch =>
+        ch.classList.toggle('active', ch.getAttribute('data-ctbase') === b));
+      loadContabilita();
+    }
+
+    async function loadContabilita() {
+      const box = document.getElementById('contabilitaContainer');
+      if (!currentUser || currentUser.livello < 3) {
+        box.innerHTML = '<div class="card"><p>Sezione riservata ai Titolari (Livello 3).</p></div>';
+        return;
+      }
+      try {
+        const mese = document.getElementById('ctMese').value || '';
+        const data = await apiPost({ action: 'get_contabilita', base: ctBase, mese });
+        if (!data.ok) { box.innerHTML = '<div class="card"><p>' + esc(data.error || 'Errore.') + '</p></div>'; return; }
+        renderContabilita(data);
+      } catch (e) { box.innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
+    }
+
+    function renderContabilita(data) {
+      const box = document.getElementById('contabilitaContainer');
+      const campoData = data.base === 'fattura' ? 'dataFattura' : 'dataPagamento';
+      let h = '<div class="card"><p class="riepilogo-compiti">Totale ' +
+        (data.base === 'fattura' ? 'base fattura' : 'base pagamento') +
+        (data.mese ? ' · ' + esc(data.mese) : ' · tutti i mesi') + ': ' + prEuro(data.totale) + '</p>';
+      const cats = Object.keys(data.perCategoria || {}).sort();
+      if (cats.length) {
+        h += '<div class="table-wrap"><table><tr><th>Categoria MOL</th><th>Totale</th></tr>' +
+          cats.map(c => '<tr><td>' + esc(c) + '</td><td>' + prEuro(data.perCategoria[c]) + '</td></tr>').join('') +
+          '</table></div>';
+      } else {
+        h += '<p class="meta">Nessun movimento nel registro per questa vista: i totali compaiono quando le pratiche vengono chiuse.</p>';
+      }
+      h += '</div>';
+      const ecc = data.eccezioni || {};
+      if ((ecc.praticheScadute && ecc.praticheScadute.length) || (ecc.senzaClassificazione && ecc.senzaClassificazione.length)) {
+        h += '<div class="card" style="border:2px solid #c62828;"><h3 style="margin-top:0;">⚠️ Eccezioni</h3>';
+        (ecc.praticheScadute || []).forEach(p => {
+          h += '<p style="margin:4px 0;">🔴 Pratica scaduta non chiusa: <strong>' + esc(p.titolo) + '</strong> — scadenza ' + prFmt(p.scadenza) + (p.importo ? ' · ' + esc(p.importo) : '') + '</p>';
+        });
+        (ecc.senzaClassificazione || []).forEach(r => {
+          h += '<p style="margin:4px 0;">🟠 Movimento senza classificazione MOL: ' + esc(r.descrizione) + ' — ' + esc(r.importo) + '</p>';
+        });
+        h += '</div>';
+      }
+      if (data.attrezzature && data.attrezzature.conteggio > 0) {
+        h += '<div class="card"><strong>🏗️ Attrezzature (base ammortamenti)</strong>' +
+          '<p class="meta">' + data.attrezzature.conteggio + ' movimenti «non consumo» con flag attrezzatura, totale ' +
+          prEuro(data.attrezzature.totale) + ': sono la base del piano ammortamenti del file MOL fiscale.</p></div>';
+      }
+      if (data.righe && data.righe.length) {
+        h += '<div class="card table-wrap"><h3 style="margin-top:0;">Dettaglio movimenti</h3><table>' +
+          '<tr><th>Data</th><th>Descrizione</th><th>Fornitore</th><th>Categoria MOL</th><th>Competenza</th><th>Tributo</th><th>Consumo</th><th>Importo</th></tr>' +
+          data.righe.map(r => '<tr><td>' + prFmt(r[campoData]) + '</td><td>' + esc(r.descrizione) + '</td><td>' +
+            esc(r.fornitore) + '</td><td>' + esc(r.categoriaMOL) + '</td><td>' + esc(r.competenza) + '</td><td>' +
+            esc(r.codiceTributo) + '</td><td>' + esc(r.consumo) + (r.attrezzatura === 'Sì' ? ' · Attrezz.' : '') +
+            '</td><td>' + prEuro(r.importoNum) + '</td></tr>').join('') +
+          '</table></div>';
+      }
+      box.innerHTML = h;
+    }
+
+    async function exportContabilitaExcel() {
+      const msg = document.getElementById('ctMsg');
+      msg.className = 'msg'; msg.textContent = 'Creo l’export Excel…';
+      const res = await apiPost({ action: 'export_contabilita_excel' });
+      if (res.ok && res.url) { msg.textContent = 'Export creato: ' + res.nome; window.open(res.url, '_blank'); }
+      else { msg.className = 'msg msg-err'; msg.textContent = res.error || 'Export non riuscito.'; }
+    }
+
+    async function exportContabilitaPdf() {
+      const msg = document.getElementById('ctMsg');
+      msg.className = 'msg'; msg.textContent = 'Genero il PDF…';
+      const res = await apiPost({ action: 'export_contabilita_pdf' });
+      if (res.ok && res.base64) {
+        const bytes = Uint8Array.from(atob(res.base64), c => c.charCodeAt(0));
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = res.nome || 'Contabilita-resoconto.pdf';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        msg.textContent = 'PDF scaricato: ' + (res.nome || '');
+      } else { msg.className = 'msg msg-err'; msg.textContent = res.error || 'Export non riuscito.'; }
     }
 
     // ================= REGISTRO CHIAMATE SMART (v3.5 — modello a ticket) =================
@@ -4106,6 +4529,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             h += '<div class="card" style="border:2px solid #c62828;"><strong>⚠️ ' + data.pvInAttesa +
               ' prese visione in attesa</strong><p class="meta">Richiami formali o procedure che richiedono la tua conferma di presa visione.</p>' +
               '<button class="btn btn-outline btn-small" onclick="switchView(\'comunicazioni\')">Vai alle Comunicazioni</button></div>';
+          }
+          if (data.scadenzeOggi && (data.scadenzeOggi.length || data.scadenzeScadute > 0)) {
+            h += '<div class="card" style="border-color:var(--oro);"><strong>💶 Scadenze e pagamenti — oggi</strong>' +
+              (data.scadenzeScadute > 0 ? '<p class="meta">' + data.scadenzeScadute + ' pratiche scadute da chiudere.</p>' : '') +
+              data.scadenzeOggi.map(s => '<p style="margin:4px 0;">• ' + esc(s.titolo) + (s.importo ? ' — ' + esc(s.importo) : '') + '</p>').join('') +
+              '<button class="btn btn-outline btn-small" onclick="switchView(\'scadenze-pagamenti\')">Apri Scadenze e pagamenti</button></div>';
           }
           box.innerHTML = h;
         }
