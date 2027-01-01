@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.27.0</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.28.0</title>
   <style>
     :root {
       --bg: #f2f6fa; --card: #ffffff; --nero: #0a2a47; --oro: #96690a;
@@ -425,7 +425,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.27.0</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.28.0</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -496,7 +496,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.27.0</div>
+          <div class="hdr-sub">Gestionale · v3.28.0</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -553,8 +553,11 @@
             <div id="oggiCompiti"><div class="card"><p class="meta">Caricamento…</p></div></div>
           </div>
 
-          </div>
-
+          <!-- v3.28.0: rimosso un </div> eccedente che chiudeva in anticipo
+               .app-main e <main>: tutte le sezioni dopo Oggi finivano fuori da
+               <main>, figlie flex di #appContent — su desktop la vista attiva
+               veniva spinta a destra e tagliata, l'header si schiacciava in
+               una striscia e la scheda «Sessione attiva» restava sovrapposta. -->
           <div class="oggi-col">
             <div class="card">
               <p class="meta" id="syncLabel">Sessione attiva</p>
@@ -1378,7 +1381,7 @@
           </div>
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.27.0</p>
+            <p><strong>Installata:</strong> v3.28.0</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1452,7 +1455,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.27.0';
+    const VERSIONE_APP = 'v3.28.0';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
