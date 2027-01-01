@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.20.0</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.21.0</title>
   <style>
     :root {
       --bg: #f2f6fa; --card: #ffffff; --nero: #0a2a47; --oro: #96690a;
@@ -375,7 +375,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.20.0</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.21.0</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -443,7 +443,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.20.0</div>
+          <div class="hdr-sub">Gestionale · v3.21.0</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -488,13 +488,6 @@
             <p class="meta">Nessun reperibile 24–26/12/2026.</p>
           </div>
 
-          <div class="oggi-col">
-            <div class="sec-title">Scorciatoie</div>
-            <div class="grid-2">
-              <button class="tile" onclick="apriCartellaClinici(false)"><span class="tile-ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path class="ia" d="M14 2.5v6h5.5"/><path class="ib" d="M12 11.5v6M9 14.5h6"/></svg></span><span class="tile-label">Protocolli clinici 2027</span><span class="tile-count" id="countClinici">…</span></button>
-              <button class="tile" onclick="apriCartellaClinici(true)"><span class="tile-ico"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path class="ia" d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2.5 12.5V2.5h10L20.6 10.6a2 2 0 0 1 0 2.8z"/><circle class="fb" cx="7.5" cy="7.5" r="1.4"/></svg></span><span class="tile-label">Listini consultabili</span><span class="tile-count" id="countListini">…</span></button>
-            </div>
-          </div>
 
           <div class="oggi-col">
             <div class="sec-title">Il mio turno di oggi</div>
@@ -524,29 +517,56 @@
               <select id="filtroPersona" onchange="loadCompiti()"></select>
             </div>
             <div>
-              <label>Stato</label>
+              <label>Scadenza</label>
               <select id="filtroStato" onchange="loadCompiti()">
                 <option value="tutti">Tutti</option>
-                <option value="aperto">In corso</option>
+                <option value="oggi">Oggi</option>
                 <option value="scaduto">Scaduti</option>
+                <option value="futuri">Futuri</option>
                 <option value="completato">Completati</option>
               </select>
             </div>
           </div>
           <div class="chips">
             <button class="chip" data-stato="tutti" onclick="setStatoChip('tutti')">Tutti</button>
-            <button class="chip" data-stato="aperto" onclick="setStatoChip('aperto')">🟡 In corso</button>
+            <button class="chip" data-stato="oggi" onclick="setStatoChip('oggi')">📅 Oggi</button>
             <button class="chip" data-stato="scaduto" onclick="setStatoChip('scaduto')">🔴 Scaduti</button>
+            <button class="chip" data-stato="futuri" onclick="setStatoChip('futuri')">🗓️ Futuri</button>
             <button class="chip" data-stato="completato" onclick="setStatoChip('completato')">🔵 Completati</button>
           </div>
           <button class="btn btn-petrolio" style="margin-top:0;" onclick="toggleFormCompito()">＋ Nuovo compito</button>
           <div id="formCompito" class="card hidden" style="margin-top:10px;">
             <h3>Nuovo compito (con firma)</h3>
-            <label>Titolo</label><input id="cTit" placeholder="Cosa va fatto">
-            <label>Dettaglio</label><textarea id="cDet" rows="2" placeholder="Dettagli utili…"></textarea>
-            <label>Assegnatario</label><select id="cAss"></select>
-            <label>Scadenza</label><input type="date" id="cScad">
+            <label>Tipo</label>
+            <select id="cTipo" onchange="togglePropostaCompito()">
+              <option value="compito">Compito</option>
+              <option value="scadenza">Scadenza</option>
+              <option value="domanda_titolare">Domanda al titolare</option>
+            </select>
+            <label>Titolo *</label><input id="cTit" placeholder="Cosa va fatto">
+            <label>Nota — il compito assegnato *</label><textarea id="cDet" rows="2" placeholder="Scrivi il compito da svolgere…"></textarea>
+            <div id="cPropostaWrap" class="hidden">
+              <label>La tua proposta *</label>
+              <textarea id="cProp" rows="2" placeholder="Come la risolveresti tu…"></textarea>
+              <p class="meta" style="margin:2px 0 8px;">La domanda al titolare (organizzativa o amministrativa) richiede sempre una proposta: il titolare decide, ma la domanda arriva con la tua soluzione. Per le domande cliniche su un paziente usa i Ticket.</p>
+            </div>
+            <label>Destinatario *</label><select id="cAss"></select>
+            <label>Data di scadenza *</label><input type="date" id="cScad">
+            <p class="meta" style="margin:2px 0 8px;">Destinatario, scadenza e nota sono obbligatori. Chiunque del team può assegnare un compito a chiunque; il destinatario riceve un avviso e deve segnare la presa visione.</p>
             <button class="btn btn-petrolio" onclick="creaCompito()">Crea compito</button>
+          </div>
+          <div class="chips" style="margin-top:12px;">
+            <button class="chip active" id="chipVistaElenco" onclick="setVistaCompiti('elenco')">Elenco</button>
+            <button class="chip" id="chipVistaGiorno" onclick="setVistaCompiti('giorno')">Giorno</button>
+            <button class="chip" id="chipVistaSettimana" onclick="setVistaCompiti('settimana')">Settimana</button>
+            <button class="chip" id="chipVistaMese" onclick="setVistaCompiti('mese')">Mese</button>
+            <button class="chip" id="chipVistaAnno" onclick="setVistaCompiti('anno')">Anno</button>
+          </div>
+          <div id="compitiAgendaNav" class="turni-nav hidden">
+            <button class="btn-back" style="margin:0;" onclick="compitiAgendaNav(-1)">◀</button>
+            <strong id="compitiAgendaEtichetta" style="flex:1;text-align:center;">…</strong>
+            <button class="btn-back" style="margin:0;" onclick="compitiAgendaNav(1)">▶</button>
+            <button class="btn-back" style="margin:0;" onclick="compitiAgendaOggi()">Oggi</button>
           </div>
           <div id="compitiContainer" style="margin-top:12px;">Caricamento…</div>
         </section>
@@ -1177,7 +1197,7 @@
           </div>
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.20.0</p>
+            <p><strong>Installata:</strong> v3.21.0</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1250,7 +1270,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.20.0';
+    const VERSIONE_APP = 'v3.21.0';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -1533,8 +1553,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       loadRiepilogoV37();
       loadChecklistOggi();
       // Refresh automatico leggero ogni 90 secondi (come la sync del gestionale Muse).
+      // v3.21: ricarica anche l'elenco del modulo Compiti se è la vista a
+      // schermo (prima restava fermo al caricamento iniziale: un compito
+      // assegnato mentre si era già dentro non compariva mai).
       setInterval(() => {
-        if (currentUser && !document.hidden) { loadOggiCompiti(); loadAppStatus(); loadRiepilogoV37(); loadChecklistOggi(); }
+        if (currentUser && !document.hidden) {
+          loadOggiCompiti(); loadAppStatus(); loadRiepilogoV37(); loadChecklistOggi();
+          const vc = document.getElementById('view-compiti');
+          if (vc && !vc.classList.contains('hidden')) loadCompiti();
+        }
       }, 90000);
       // v3.19: se l'app è stata aperta da un QR di accesso PC, mostro la conferma.
       controllaQrPending();
@@ -1585,6 +1612,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       syncSidebar(v);
       chSezioneAttiva = (v === 'chiamate' || v === 'pratica');
       window.scrollTo(0, 0);
+      // v3.21: ricarica a OGNI ingresso nella vista (anche rientrando):
+      // un compito appena assegnato compare senza riavviare l'app.
+      if (v === 'oggi') { loadOggiCompiti(); loadChecklistOggi(); loadRiepilogoV37(); }
       if (v === 'compiti') loadCompiti();
       if (v === 'chiamate') loadChiamate();
       if (v === 'turni') loadTurni();
@@ -1663,6 +1693,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     // ================= COMPITI =================
     let compitiPersone = [];
+    // v3.21: vista Elenco oppure Agenda per periodo (giorno/settimana/mese/anno).
+    let compitiVista = 'elenco';
+    let compitiAgendaData = null; // ISO yyyy-mm-dd di ancoraggio dell'agenda
+    let compitiUltimiItems = [];  // ultimi items caricati, per navigare l'agenda senza ricaricare
     function buildPersonaOptions() {
       const sel = document.getElementById('filtroPersona');
       const corrente = sel.value || 'tutti';
@@ -1674,14 +1708,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function buildAssegnatarioOptions() {
       const sel = document.getElementById('cAss');
       if (!currentUser) return;
-      if (currentUser.livello < 2) {
-        sel.innerHTML = '<option value="' + esc(currentUser.nome) + '">' + esc(currentUser.nome) + ' (tu)</option>';
-        sel.disabled = true;
-        return;
-      }
+      // v3.21: chiunque del team può assegnare un compito a chiunque.
       sel.disabled = false;
+      const corrente = sel.value;
       const nomi = new Set([currentUser.nome, ...compitiPersone]);
       sel.innerHTML = [...nomi].map(p => '<option value="' + esc(p) + '">' + esc(p) + '</option>').join('');
+      if (corrente && [...sel.options].some(o => o.value === corrente)) sel.value = corrente;
+    }
+    function togglePropostaCompito() {
+      const tipo = document.getElementById('cTipo').value;
+      document.getElementById('cPropostaWrap').classList.toggle('hidden', tipo !== 'domanda_titolare');
     }
     function setStatoChip(s) {
       document.getElementById('filtroStato').value = s;
@@ -1697,7 +1733,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       const sel = document.getElementById('filtroPersona');
       let persona = sel.value || 'tutti';
       if (persona === 'me') persona = currentUser.nome;
-      const stato = document.getElementById('filtroStato').value;
+      // In agenda si vedono tutti gli stati: i completati restano visibili con il loro stato.
+      const stato = compitiVista !== 'elenco' ? 'tutti' : document.getElementById('filtroStato').value;
       const box = document.getElementById('compitiContainer');
       try {
         const data = await apiPost({ action: 'get_compiti', persona: persona === 'tutti' ? '' : persona, stato });
@@ -1710,19 +1747,44 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         renderCompiti(data.items || [], box);
       } catch (e) { box.innerHTML = '<div class="card"><p>Errore di rete.</p></div>'; }
     }
+    // v3.21: badge tipo, presa visione ed esito del compito.
+    function badgeTipoCompito(c) {
+      if (c.tipo === 'scadenza') return ' <span class="badge b-viola">📌 Scadenza</span>';
+      if (c.tipo === 'domanda_titolare') return ' <span class="badge b-viola">❓ Domanda al titolare</span>';
+      return '';
+    }
+    function badgeDaLeggere(c) {
+      return c.daLeggere ? ' <span class="badge b-arancio">🔔 Da leggere</span>' : '';
+    }
+    function btnLettoCompito(c) {
+      // La presa visione la segna solo il destinatario (il server lo verifica).
+      if (c.daLeggere && !c.completato && currentUser && c.assegnatario === currentUser.nome) {
+        return '<button class="btn btn-outline btn-small" data-compito="' + esc(c.id) + '" data-azione="segna_letto_compito">👁 Segna come letto</button> ';
+      }
+      return '';
+    }
+    function metaLetturaEsito(c) {
+      let h = '';
+      if (c.lettoIl) h += '<p class="meta">👁 Presa visione: ' + esc(c.lettoIl) + '</p>';
+      if (c.completato && c.esito === 'in_tempo') h += '<p class="meta">✅ Completato in tempo</p>';
+      if (c.completato && c.esito === 'in_ritardo') h += '<p class="meta">⏰ Completato in ritardo</p>';
+      if (c.tipo === 'domanda_titolare' && c.proposta) h += '<p class="meta">💡 Proposta: ' + esc(c.proposta) + '</p>';
+      return h;
+    }
     function compitoCard(c, compatto) {
       const badge = c.completato ? '<span class="badge b-blu">Completato</span>'
         : c.scaduto ? '<span class="badge b-rosso">Scaduto</span>'
         : '<span class="badge b-giallo">In corso</span>';
       const canAct = currentUser.livello >= 2 || c.assegnatario === currentUser.nome;
-      let btn = '';
-      if (canAct && !c.completato) btn = '<button class="btn btn-petrolio btn-small" data-compito="' + esc(c.id) + '" data-azione="completa_compito">Segna completato</button>';
-      if (canAct && c.completato) btn = '<button class="btn btn-outline btn-small" data-compito="' + esc(c.id) + '" data-azione="riapri_compito">Riapri</button>';
-      return '<div class="card">' + badge +
+      let btn = btnLettoCompito(c);
+      if (canAct && !c.completato) btn += '<button class="btn btn-petrolio btn-small" data-compito="' + esc(c.id) + '" data-azione="completa_compito">Segna completato</button>';
+      if (canAct && c.completato) btn += '<button class="btn btn-outline btn-small" data-compito="' + esc(c.id) + '" data-azione="riapri_compito">Riapri</button>';
+      return '<div class="card">' + badge + badgeTipoCompito(c) + badgeDaLeggere(c) +
         '<h3>' + esc(c.titolo) + '</h3>' +
         (c.dettaglio ? '<p>' + esc(c.dettaglio) + '</p>' : '') +
         '<p class="meta">Assegnatario: <strong>' + esc(c.assegnatario) + '</strong> · Creato da: ' + esc(c.creatoDa) +
         (c.scadenza ? ' · Scadenza: <strong>' + esc(formatData(c.scadenza)) + '</strong>' : ' · Senza scadenza') + '</p>' +
+        metaLetturaEsito(c) +
         (c.completato && c.firma ? '<p class="meta">✍️ ' + esc(c.firma) + '</p>' : '') +
         btn + '</div>';
     }
@@ -1746,7 +1808,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         : '<span class="badge b-giallo">In corso</span>';
     }
     function compitoCardCompatta(c) {
-      return '<div class="card compito-card" data-apri-compito="' + esc(c.id) + '">' + badgeCompito(c) +
+      return '<div class="card compito-card" data-apri-compito="' + esc(c.id) + '">' + badgeCompito(c) + badgeTipoCompito(c) + badgeDaLeggere(c) +
         '<h3 class="clamp2">' + esc(c.titolo) + '</h3>' +
         (c.dettaglio ? '<p class="clamp3">' + esc(c.dettaglio) + '</p>' : '') +
         '<p class="meta">Assegnatario: <strong>' + esc(c.assegnatario) + '</strong>' +
@@ -1756,6 +1818,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function renderCompiti(items, box) {
       compitiUltimi = {};
       (items || []).forEach(c => { compitiUltimi[c.id] = c; });
+      compitiUltimiItems = items || [];
+      if (compitiVista !== 'elenco') { renderAgendaCompiti(compitiUltimiItems, box); return; }
       if (!items.length) { box.innerHTML = '<div class="card"><p>Nessun compito con questi filtri.</p></div>'; return; }
       const oggiStr = oggiStrLocale();
       const gruppiDef = [
@@ -1785,19 +1849,108 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       box.querySelectorAll('[data-apri-compito]').forEach(el =>
         el.addEventListener('click', () => apriCompito(el.dataset.apriCompito)));
     }
+    // --- COMPITI v3.21: vista Agenda per periodo (stile Turni) ---
+    function isoDaDataLocale(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function dataDaIso(iso) {
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
+    }
+    // Intervallo [dal, al] in ISO ed etichetta italiana del periodo ancorato.
+    function compitiPeriodo() {
+      const anchor = dataDaIso(compitiAgendaData || oggiStrLocale());
+      let dal, al, etichetta;
+      if (compitiVista === 'giorno') {
+        dal = al = new Date(anchor);
+        etichetta = anchor.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      } else if (compitiVista === 'settimana') {
+        dal = new Date(anchor); dal.setDate(dal.getDate() - ((dal.getDay() + 6) % 7));
+        al = new Date(dal); al.setDate(al.getDate() + 6);
+        etichetta = 'Settimana ' + dal.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
+          ' – ' + al.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      } else if (compitiVista === 'mese') {
+        dal = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+        al = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0);
+        etichetta = anchor.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+        etichetta = etichetta.charAt(0).toUpperCase() + etichetta.slice(1);
+      } else { // anno
+        dal = new Date(anchor.getFullYear(), 0, 1);
+        al = new Date(anchor.getFullYear(), 11, 31);
+        etichetta = String(anchor.getFullYear());
+      }
+      return { dal: isoDaDataLocale(dal), al: isoDaDataLocale(al), etichetta: etichetta };
+    }
+    function setVistaCompiti(v) {
+      compitiVista = v;
+      if (!compitiAgendaData) compitiAgendaData = oggiStrLocale();
+      ['elenco', 'giorno', 'settimana', 'mese', 'anno'].forEach(x => {
+        const ch = document.getElementById('chipVista' + x.charAt(0).toUpperCase() + x.slice(1));
+        if (ch) ch.classList.toggle('active', x === v);
+      });
+      document.getElementById('compitiAgendaNav').classList.toggle('hidden', v === 'elenco');
+      loadCompiti();
+    }
+    function compitiAgendaNav(dir) {
+      const d = dataDaIso(compitiAgendaData || oggiStrLocale());
+      if (compitiVista === 'giorno') d.setDate(d.getDate() + dir);
+      else if (compitiVista === 'settimana') d.setDate(d.getDate() + 7 * dir);
+      else if (compitiVista === 'mese') d.setMonth(d.getMonth() + dir);
+      else if (compitiVista === 'anno') d.setFullYear(d.getFullYear() + dir);
+      compitiAgendaData = isoDaDataLocale(d);
+      renderCompiti(compitiUltimiItems, document.getElementById('compitiContainer'));
+    }
+    function compitiAgendaOggi() {
+      compitiAgendaData = oggiStrLocale();
+      renderCompiti(compitiUltimiItems, document.getElementById('compitiContainer'));
+    }
+    function renderAgendaCompiti(items, box) {
+      const per = compitiPeriodo();
+      document.getElementById('compitiAgendaEtichetta').textContent = per.etichetta;
+      const nelPeriodo = (items || []).filter(c => {
+        const sc = String(c.scadenza || '').slice(0, 10);
+        return sc && sc >= per.dal && sc <= per.al;
+      });
+      nelPeriodo.sort((a, b) => String(a.scadenza).localeCompare(String(b.scadenza)));
+      const perGiorno = {};
+      nelPeriodo.forEach(c => {
+        const k = String(c.scadenza).slice(0, 10);
+        (perGiorno[k] = perGiorno[k] || []).push(c);
+      });
+      let html = '';
+      const giorni = Object.keys(perGiorno).sort();
+      if (!giorni.length) {
+        html += '<div class="card"><p>Nessun compito in scadenza in questo periodo.</p></div>';
+      }
+      giorni.forEach(g => {
+        const d = dataDaIso(g);
+        html += '<div class="gruppo-title">📅 ' + esc(d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })) + ' · ' + perGiorno[g].length + '</div>' +
+          perGiorno[g].map(c => compitoCardCompatta(c)).join('');
+      });
+      const senza = (items || []).filter(c => !c.scadenza && !c.completato);
+      if (senza.length) {
+        html += '<div class="gruppo-title">📌 Senza scadenza (aperti) · ' + senza.length + '</div>' +
+          senza.map(c => compitoCardCompatta(c)).join('');
+      }
+      html += '<p class="meta" style="margin-top:8px;">Ogni compito compare nella sua data di scadenza; i completati restano visibili con il loro stato.</p>';
+      box.innerHTML = html;
+      box.querySelectorAll('[data-apri-compito]').forEach(el =>
+        el.addEventListener('click', () => apriCompito(el.dataset.apriCompito)));
+    }
     function apriCompito(id) {
       const c = compitiUltimi[id];
       if (!c) { switchView('compiti'); return; }
       const canAct = currentUser.livello >= 2 || c.assegnatario === currentUser.nome;
-      let btn = '';
-      if (canAct && !c.completato) btn = '<button class="btn btn-petrolio btn-small" data-compito="' + esc(c.id) + '" data-azione="completa_compito">Segna completato</button>';
-      if (canAct && c.completato) btn = '<button class="btn btn-outline btn-small" data-compito="' + esc(c.id) + '" data-azione="riapri_compito">Riapri</button>';
+      let btn = btnLettoCompito(c);
+      if (canAct && !c.completato) btn += '<button class="btn btn-petrolio btn-small" data-compito="' + esc(c.id) + '" data-azione="completa_compito">Segna completato</button>';
+      if (canAct && c.completato) btn += '<button class="btn btn-outline btn-small" data-compito="' + esc(c.id) + '" data-azione="riapri_compito">Riapri</button>';
       document.getElementById('compitoDettaglio').innerHTML =
-        '<div class="card">' + badgeCompito(c) +
+        '<div class="card">' + badgeCompito(c) + badgeTipoCompito(c) + badgeDaLeggere(c) +
         '<h3>' + esc(c.titolo) + '</h3>' +
         (c.dettaglio ? '<div class="testo">' + esc(c.dettaglio) + '</div>' : '') +
         '<p class="meta">Assegnatario: <strong>' + esc(c.assegnatario) + '</strong> · Creato da: ' + esc(c.creatoDa) +
         (c.scadenza ? ' · Scadenza: <strong>' + esc(formatData(c.scadenza)) + '</strong>' : ' · Senza scadenza') + '</p>' +
+        metaLetturaEsito(c) +
         (c.completato && c.firma ? '<p class="meta">✍️ ' + esc(c.firma) + '</p>' : '') +
         btn + '</div>';
       bindCompitoDettaglioButtons();
@@ -1824,17 +1977,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async function creaCompito() {
       const payload = {
         action: 'crea_compito',
+        tipo: document.getElementById('cTipo').value,
         titolo: document.getElementById('cTit').value.trim(),
         dettaglio: document.getElementById('cDet').value.trim(),
+        proposta: document.getElementById('cProp').value.trim(),
         assegnatario: document.getElementById('cAss').value,
         scadenza: document.getElementById('cScad').value
       };
+      // v3.21: destinatario, scadenza e nota sono obbligatori per tutti.
       if (!payload.titolo) { alert('Inserisci il titolo.'); return; }
+      if (!payload.dettaglio) { alert('Scrivi la nota: il compito assegnato.'); return; }
+      if (!payload.assegnatario) { alert('Scegli il destinatario.'); return; }
+      if (!payload.scadenza) { alert('Imposta la data di scadenza.'); return; }
+      if (payload.tipo === 'domanda_titolare' && !payload.proposta) { alert('La domanda al titolare richiede la tua proposta.'); return; }
       const res = await apiPost(payload);
       alert(res.ok ? res.msg : res.error);
       if (res.ok) {
         document.getElementById('cTit').value = '';
         document.getElementById('cDet').value = '';
+        document.getElementById('cProp').value = '';
         document.getElementById('formCompito').classList.add('hidden');
         loadCompiti();
         loadOggiCompiti();
@@ -1901,12 +2062,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         protoItems = data.items || [];
         const ck = cartellaCliniciKey();
         if (ck) {
-          document.getElementById('countClinici').textContent = countSubtree(ck) + ' protocolli';
+          // v3.21: le card Scorciatoie in home sono state tolte; i contatori
+          // si aggiornano solo se gli elementi esistono ancora nel DOM.
+          const elClinici = document.getElementById('countClinici');
+          if (elClinici) elClinici.textContent = countSubtree(ck) + ' protocolli';
           const listini = protoItems.filter(it => {
             const pk = parentKey(it);
             return (pk === ck || pk.startsWith(ck + ' / ')) && (it.stato || '').toLowerCase() === 'attivo';
           }).length;
-          document.getElementById('countListini').textContent = listini + ' voci';
+          const elListini = document.getElementById('countListini');
+          if (elListini) elListini.textContent = listini + ' voci';
         }
         renderProtocolli();
       } catch (e) {}
