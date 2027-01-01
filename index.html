@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- v3.13.5: font Poppins ospitato in locale (cartella fonts/), nessuna chiamata a Google Fonts -->
-  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.22.0</title>
+  <title>Studio Odontoiatrico Di Nardo — Gestionale v3.23.0</title>
   <style>
     :root {
       --bg: #f2f6fa; --card: #ffffff; --nero: #0a2a47; --oro: #96690a;
@@ -142,6 +142,11 @@
     .b-grigio { background: #eeeeee; color: #555; }
     .b-arancio { background: #fde8d7; color: #b35400; }
     .b-viola { background: #f3e5f5; color: #6a1b9a; }
+
+    /* Toast non modale (esiti notifiche e messaggi rapidi, v3.23) */
+    #toastMsg { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(16px); max-width: min(92vw, 520px); background: var(--petrolio); color: #fff; border-radius: 14px; padding: 12px 16px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.28); opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; z-index: 9999; text-align: center; }
+    #toastMsg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toastMsg.err { background: var(--red); }
 
     /* Banner aggiornamento + pannello chiusura */
     .update-banner { background: #fdf3d7; border: 1px solid var(--oro); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
@@ -375,7 +380,7 @@
       <div class="login-card">
         <div class="login-band">
           <div class="logo-card"><img src="logo-studio.svg" alt="Studio Odontoiatrico Di Nardo"></div>
-          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.22.0</div>
+          <div class="brand-sub">Gestionale · Accesso protetto 2FA · v3.23.0</div>
         </div>
         <div class="login-body">
           <div id="step1">
@@ -443,7 +448,7 @@
       <header>
         <div>
           <div class="hdr-title">Studio Odontoiatrico Di Nardo</div>
-          <div class="hdr-sub">Gestionale · v3.22.0</div>
+          <div class="hdr-sub">Gestionale · v3.23.0</div>
         </div>
         <div class="hdr-user" id="hdrUser"></div>
       </header>
@@ -910,7 +915,7 @@
               <div id="chkModelli">Caricamento…</div>
               <h3 id="chkFormTitolo">Aggiungi voce</h3>
               <label>Ruolo</label>
-              <select id="chkRuolo"><option>Segreteria</option><option>ASO</option></select>
+              <select id="chkRuolo"><option>Segreteria</option><option>ASO</option><option>Back office</option></select>
               <label>Momento</label>
               <select id="chkMomento"><option>Apertura</option><option>Chiusura</option></select>
               <label>Frequenza</label>
@@ -1204,7 +1209,7 @@
           </div>
           <div class="sec-title">Versione app</div>
           <div class="card" id="versioniCard">
-            <p><strong>Installata:</strong> v3.22.0</p>
+            <p><strong>Installata:</strong> v3.23.0</p>
             <p class="meta" id="versionePubblicata">Controllo aggiornamenti…</p>
             <div id="altroUpdate"></div>
           </div>
@@ -1277,7 +1282,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyC-bXS2lOCZ3D7MvWXBDKBh2fvH7LfI5QqQgJ5v8JPsjr-2C2Rt4wmSDA95wGpCOfu/exec';
-    const VERSIONE_APP = 'v3.22.0';
+    const VERSIONE_APP = 'v3.23.0';
     const TOKEN_KEY = 'dn_session_token';
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_KEY) || null;
@@ -3883,9 +3888,32 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
     }
 
+    // v3.23: esiti delle notifiche SOLO con toast non modale (mai
+    // alert(): l'esito del push è asincrono e un alert modale compariva
+    // «da solo» mentre si faceva altro). L'esito resta in audit lato server.
+    let toastTimer = null;
+    function mostraToast(testo, isErr) {
+      let el = document.getElementById('toastMsg');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'toastMsg';
+        document.body.appendChild(el);
+      }
+      el.textContent = testo;
+      el.classList.toggle('err', !!isErr);
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 4200);
+    }
     async function sendTestPush() {
-      const res = await apiPost({ action: 'push' });
-      alert(res.ok ? 'Notifica di test inviata!' : (res.error || 'Errore invio notifica.'));
+      mostraToast('Invio notifica di test…');
+      try {
+        const res = await apiPost({ action: 'push' });
+        if (res && res.ok) mostraToast('Notifica di test inviata!');
+        else mostraToast((res && res.error) || 'Errore invio notifica.', true);
+      } catch (e) {
+        mostraToast('Errore di rete durante l\u2019invio della notifica.', true);
+      }
     }
 
     // ================= DETTA =================
